@@ -4,6 +4,7 @@ Atualizado em 25/12/2026. Leia este arquivo antes de qualquer análise ou altera
 
 ## Fonte de verdade e identidade do projeto
 - Este repositório `heitorvirgilio011-rgb/DBU` é o espaço de coordenação/documentação do **DBU 2.0 autoral**.
+- O arquivo **STATUS-ATUAL.md** registra o último estado verificado para sincronização de ferramentas que leem arquivos, mas não issues/comentários.
 - A issue **#30** é a fonte oficial vigente de planejamento, gates, decisões estruturais e cronograma: https://github.com/heitorvirgilio011-rgb/DBU/issues/30
 - Issues #27 (modelagem/direção visual), #32 (arquitetura), #35 (roadmap), #37 (sprint visual) e demais issues relacionadas complementam #30; em conflito, sinalize a divergência e não escolha silenciosamente.
 - Não confundir este projeto com o repositório privado `DBUltimate`, que contém histórico/infraestrutura da linha antiga 1.5.x. Não importar código, assets, branches ou saves da linha antiga para DBU 2.0.
