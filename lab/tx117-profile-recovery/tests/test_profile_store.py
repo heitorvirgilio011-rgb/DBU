@@ -37,6 +37,13 @@ class ProfileStoreTests(unittest.TestCase):
         self.assertEqual(result.state, LoadState.RECOVERED_BACKUP)
         self.assertEqual(result.profile["attributes"]["level"], 4)
         self.assertEqual(self.path.read_text(), "{broken")
+    def test_recovery_candidate_cannot_be_overwritten_implicitly(self):
+        self.store.save(profile(level=4))
+        self.store.save(profile(level=5))
+        self.path.write_text("{broken")
+        with self.assertRaises(UnsafeProfileWrite):
+            self.store.save(profile(level=99))
+        self.assertEqual(self.path.read_text(), "{broken")
     def test_invalid_without_backup_is_not_overwritten(self):
         self.path.write_text("not-json")
         with self.assertRaises(UnsafeProfileWrite):
