@@ -71,9 +71,14 @@ class AtomicProfileStore:
             raise UnsafeProfileWrite("only current schema envelopes may be written")
         if not isinstance(profile.get("playerId"), str) or not profile["playerId"].strip() or not isinstance(profile.get("attributes"), dict):
             raise UnsafeProfileWrite("invalid profile envelope")
-        current = self.load()
-        if current.state in (LoadState.INVALID, LoadState.FUTURE):
-            raise UnsafeProfileWrite(f"refusing to overwrite {current.state.value} profile")
+        # Inspect the primary independently: load() may expose a backup candidate
+        # while the primary is still corrupt. Never let that status authorize a write.
+        if self.path.exists():
+            primary = self._decode(self.path)
+            if primary.state != LoadState.VALID:
+                raise UnsafeProfileWrite(f"refusing to overwrite primary in state {primary.state.value}")
+        elif self.backup.exists():
+            raise UnsafeProfileWrite("backup exists without primary; explicit recovery is required")
         self.path.parent.mkdir(parents=True, exist_ok=True)
         payload = (json.dumps(profile, sort_keys=True, separators=(",", ":")) + "\n").encode()
         fd, temp_name = tempfile.mkstemp(prefix=self.path.name + ".", suffix=".tmp", dir=self.path.parent)
