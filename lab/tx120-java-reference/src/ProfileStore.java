@@ -61,6 +61,8 @@ public final class ProfileStore {
         if (Files.exists(primary)) {
             LoadResult current = decode(primary);
             if (current.state != State.VALID) throw new IOException("refusing overwrite: primary state=" + current.state);
+            if (!current.profile.playerId().equals(profile.playerId()))
+                throw new IOException("refusing overwrite: player UUID does not match existing profile");
         } else if (Files.exists(backup)) {
             throw new IOException("backup exists without primary; explicit recovery required");
         }
