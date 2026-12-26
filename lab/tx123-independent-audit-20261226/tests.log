@@ -1,0 +1,12 @@
+TX123 local evidence
+Environment: OpenJDK 21.0.12.1 / javac 21.0.12.1
+Command: javac --release 17 -Xlint:all
+TX120 baseline: 8/8 PASS
+Identity adversarial test before guard: RED (AssertionError: identity overwrite was not prevented)
+After applying TX122 UUID guard:
+TX120 regression: 8/8 PASS
+Identity adversarial test: 1/1 PASS
+javap bytecode major version: 61 (Java 17)
+Forge build/game/server tests: NOT RUN
+JDK 17 runtime: NOT AVAILABLE
+Remote clean checkout: NOT PERFORMED
