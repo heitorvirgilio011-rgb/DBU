@@ -35,7 +35,9 @@ class AtomicProfileStore:
         try:
             raw = path.read_text(encoding="utf-8")
             data = json.loads(raw)
-            if not isinstance(data, dict) or not isinstance(data.get("schemaVersion"), int):
+            if (not isinstance(data, dict)
+                    or not isinstance(data.get("schemaVersion"), int)
+                    or isinstance(data.get("schemaVersion"), bool)):
                 return LoadResult(LoadState.INVALID, detail="missing envelope/schemaVersion")
             version = data["schemaVersion"]
             if version > CURRENT_SCHEMA:
@@ -67,7 +69,9 @@ class AtomicProfileStore:
         return LoadResult(LoadState.ABSENT)
 
     def save(self, profile: dict[str, Any], *, fail_before_replace: bool = False) -> None:
-        if not isinstance(profile, dict) or profile.get("schemaVersion") != CURRENT_SCHEMA:
+        if (not isinstance(profile, dict)
+                or isinstance(profile.get("schemaVersion"), bool)
+                or profile.get("schemaVersion") != CURRENT_SCHEMA):
             raise UnsafeProfileWrite("only current schema envelopes may be written")
         if not isinstance(profile.get("playerId"), str) or not profile["playerId"].strip() or not isinstance(profile.get("attributes"), dict):
             raise UnsafeProfileWrite("invalid profile envelope")
