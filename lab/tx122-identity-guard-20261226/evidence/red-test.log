@@ -1,0 +1,3 @@
+identity-mismatch-rejected=false
+original-profile-preserved=false
+Exception in thread "main" java.lang.AssertionError: profile identity overwrite was accepted
