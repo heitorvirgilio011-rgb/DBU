@@ -49,6 +49,14 @@ class ProfileStoreTests(unittest.TestCase):
         with self.assertRaises(UnsafeProfileWrite):
             self.store.save(profile())
         self.assertEqual(self.path.read_text(), "not-json")
+    def test_boolean_schema_version_is_invalid_on_load(self):
+        self.path.write_text(json.dumps({"schemaVersion": True, "playerId": "p", "attributes": {}}))
+        self.assertEqual(self.store.load().state, LoadState.INVALID)
+
+    def test_boolean_schema_version_is_rejected_on_save(self):
+        with self.assertRaises(UnsafeProfileWrite):
+            self.store.save({"schemaVersion": True, "playerId": "p", "attributes": {}})
+
     def test_bad_envelope_rejected(self):
         with self.assertRaises(UnsafeProfileWrite):
             self.store.save({"schemaVersion": 1, "playerId": "", "attributes": {}})
