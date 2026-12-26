@@ -22,6 +22,7 @@ Antes de criar arquivos temporários, o método agora compara `current.profile.p
 - Teste novo de identidade: **2/2 PASS**.
 - `javap -verbose`: bytecode major version **61** (Java 17).
 - O ensaio foi executado com OpenJDK/Javac 21.0.12.1, usando `--release 17`; JVM 17 real continua pendente.
+- Transparência de execução: o executor local não conseguiu acessar a rede para baixar o MDK nem materializar diretamente o blob do GitHub. O teste foi compilado contra uma cópia local fiel do comportamento TX120 recuperado pelo conector; a alteração equivalente foi gravada separadamente no arquivo-fonte versionado. A compilação local, portanto, não é alegada como build do checkout remoto limpo.
 - Arquivos e logs da rodada estão em `lab/tx122-identity-guard-20261226/`.
 
 ## Limites e riscos remanescentes
