@@ -16,12 +16,21 @@ Corrigir TX129-F1: impedir que uma thread diferente da proprietária feche o loc
 ## Testes executados
 Ambiente: OpenJDK 21.0.12.1; compilação javac --release 17; execução no Java 21.
 
-Comando equivalente:
+Comando:
 ```sh
 javac --release 17 -d out src/org/dbu/persistence/*.java
 java -cp out org.dbu.persistence.Tx130OwnershipTest
 ```
 
+### RED — implementação anterior (TX127)
+O mesmo teste foi executado contra uma cópia local da implementação TX127, sem a validação de ownership. Resultado esperado: falha. Saída observada:
+```text
+AssertionError: cross-thread close must be rejected before releasing resources
+Caused by: IllegalMonitorStateException
+RED_EXIT=1
+```
+
+### GREEN — implementação TX130
 Saída observada:
 ```text
 PASS cross-thread close rejected: IllegalStateException
@@ -37,10 +46,10 @@ PASS owner close releases lock and permits reacquisition
 - Sem validação independente OMEGA/ARGUS, o resultado é aguardando validação externa.
 
 ## Critério de aceite
-O teste deve falhar contra a versão TX127 e passar com a alteração TX130; o proprietário ainda consegue fechar e um novo lock pode ser adquirido. O teste foi executado apenas contra a versão corrigida nesta rodada; reprodução RED contra TX127 fica pendente.
+O teste falha contra a implementação TX127 com IllegalMonitorStateException e passa com TX130. O proprietário ainda consegue fechar o lock e uma nova aquisição funciona. Critério local atendido; revisão independente e execução em JDK 17 permanecem pendentes.
 
 ## Próximo responsável
-PHOENIX deve executar o teste contra TX127 e confirmar RED; OMEGA deve repetir o teste em checkout limpo; ARGUS deve auditar o diff e logs. Depois, abordar F2 sem remover locks de forma insegura.
+OMEGA deve repetir em checkout limpo; ARGUS deve auditar o diff e logs. Depois, abordar F2 sem remover locks de forma insegura.
 
 ## Segurança
 Nenhuma alteração em main, DBUltimate legado, saves reais, publicação ou integração oficial.
