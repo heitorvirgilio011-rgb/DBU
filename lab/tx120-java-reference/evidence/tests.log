@@ -1,0 +1,9 @@
+PASS absent
+PASS round-trip
+PASS backup-created
+PASS corrupt-primary-backup-candidate
+PASS corrupt-primary-not-overwritten
+PASS future-schema-preserved
+PASS invalid-attribute-rejected
+PASS backup-without-primary-blocks-save
+RESULT 8/8 PASS
