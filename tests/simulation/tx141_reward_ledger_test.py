@@ -15,6 +15,9 @@ class SimulatedCrash(RuntimeError):
 
 
 class RewardLedger:
+    # Reward values are server-owned configuration, never client parameters.
+    SERVER_REWARDS = {"tp-first-clear": 100}
+
     def __init__(self, db_path):
         self.db_path = str(db_path)
         with self.connect() as db:
@@ -43,10 +46,11 @@ class RewardLedger:
     def key(player_id, mission_instance_id, reward_id):
         return ":".join((player_id, mission_instance_id, reward_id))
 
-    def grant(self, player_id, mission_instance_id, reward_id, amount,
+    def grant(self, player_id, mission_instance_id, reward_id,
               fail_before_commit=False, lose_response_after_commit=False):
-        if amount <= 0:
-            raise ValueError("server reward amount must be positive")
+        amount = self.SERVER_REWARDS.get(reward_id)
+        if amount is None:
+            raise ValueError("unknown server-configured reward")
         key = self.key(player_id, mission_instance_id, reward_id)
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
@@ -96,7 +100,7 @@ class RewardLedgerTests(unittest.TestCase):
         self.temp.cleanup()
 
     def test_single_grant(self):
-        result = self.ledger.grant(self.player, self.mission, self.reward, 100)
+        result = self.ledger.grant(self.player, self.mission, self.reward)
         self.assertFalse(result["replayed"])
         self.assertEqual(self.ledger.balance(self.player), 100)
         self.assertEqual(self.ledger.receipt_count(self.player), 1)
@@ -127,7 +131,7 @@ class RewardLedgerTests(unittest.TestCase):
 
     def test_crash_before_commit_rolls_back_everything(self):
         with self.assertRaises(SimulatedCrash):
-            self.ledger.grant(self.player, self.mission, self.reward, 100,
+            self.ledger.grant(self.player, self.mission, self.reward,
                               fail_before_commit=True)
         self.assertEqual(self.ledger.balance(self.player), 0)
         self.assertEqual(self.ledger.receipt_count(self.player), 0)
@@ -136,7 +140,7 @@ class RewardLedgerTests(unittest.TestCase):
 
     def test_lost_response_after_commit_replay_returns_original_receipt(self):
         with self.assertRaises(SimulatedCrash):
-            self.ledger.grant(self.player, self.mission, self.reward, 100,
+            self.ledger.grant(self.player, self.mission, self.reward,
                               lose_response_after_commit=True)
         self.assertEqual(self.ledger.balance(self.player), 100)
         replay = self.ledger.grant(self.player, self.mission, self.reward, 100)
@@ -146,7 +150,7 @@ class RewardLedgerTests(unittest.TestCase):
 
     def test_invalid_reward_rejected(self):
         with self.assertRaises(ValueError):
-            self.ledger.grant(self.player, self.mission, self.reward, 0)
+            self.ledger.grant(self.player, self.mission, "client-invented-reward")
         self.assertEqual(self.ledger.balance(self.player), 0)
 
 
