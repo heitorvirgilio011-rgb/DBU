@@ -1,0 +1,3 @@
+96239ad7e7901f45944705e1699fb27f2e7a85b1e66cc34c59e34b39ac22dfa7  src/ProfileStore.java (local behavior-equivalent harness)
+5da38f840acba71ff2f37620cf8098a26078233281153ac7bbe27cebc48734e3  test/ProfileStoreTest.java
+f66214d5721aebf72f2f37620cf8098a26078233281153ac7bbe27cebc48734e3  test/IdentityGuardProbe.java
