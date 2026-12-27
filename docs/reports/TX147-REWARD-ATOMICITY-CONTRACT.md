@@ -17,30 +17,30 @@ Arquivo: `docs/lab/tx147/test_reward_atomicity.py`
 
 ## Evidência executada
 Comando: `python3 docs/lab/tx147/test_reward_atomicity.py`
-Resultado: 6 testes PASS, 0 FAIL, duração observada 0.231 s no executor desta rodada.
-Casos:
-1. primeira reivindicação credita uma vez;
-2. duplicata não credita novamente;
-3. interrupção antes do commit reverte ledger e carteira;
-4. reabertura após commit preserva claim e saldo;
-5. missões diferentes são independentes;
-6. jogador inexistente é rejeitado por FK.
+Resultado inicial: 6 testes PASS, 0 FAIL, duração observada 0.231 s.
+Casos: primeira reivindicação; duplicata; rollback pré-commit; reabertura após commit; missões distintas; jogador inexistente.
+SHA-256 do script: `b6bbaf6ba47faf1fd5506d9bd6341848b869777322d15fbb5cf451d4add796ed`.
+SHA-256 da primeira saída: `9b22430a22898e8452caa77a9ad18c9792a48c6362d739bacae0d04fcfaa8f58`.
 
-SHA-256 do script executado: `b6bbaf6ba47faf1fd5506d9bd6341848b869777322d15fbb5cf451d4add796ed`.
-SHA-256 da saída de teste capturada localmente: `9b22430a22898e8452caa77a9ad18c9792a48c6362d739bacae0d04fcfaa8f58`.
+## Repetição OMEGA
+O mesmo script foi copiado para um diretório temporário limpo e executado novamente.
+Resultado: 6 PASS, 0 FAIL, 0.161 s.
+SHA-256 da saída de repetição: `9ee528645968a6f753d988d4a0c781cb516cf459b158f6efd4de1ef4e57cd418`.
+A repetição foi realizada pelo mesmo runtime; não equivale a auditoria humana/agente independente. ARGUS continua pendente.
 
 ## Limites da evidência
-Este é um contrato/probe SQLite isolado em Python, NÃO é backend Java/Forge, não testa concorrência com múltiplos processos, falha abrupta do SO/energia, cliente-servidor Minecraft, nem prova de integração no jogo. A saída local foi capturada e seu hash calculado; não é log Forge.
+Probe SQLite em Python, NÃO backend Java/Forge. Não testa concorrência multi-processo, falha abrupta do SO/energia, cliente-servidor Minecraft, nem integração in-game. Os logs não são logs Forge.
 
-## Estado da Frente B nesta rodada
-Foi repetido o diagnóstico do executor: Debian 13 x86_64, OpenJDK/Javac 21.0.12.1, Gradle ausente; resolução DNS para aka.ms, learn.microsoft.com, files.minecraftforge.net e maven.minecraftforge.net não retornou endereços. Não houve download de JDK 17/MDK, build, JAR ou inicialização. Forge oficial lista 1.20.1-47.4.32 como Latest e Recommended, com MDK SHA-1 bddc4cafd9e0d28d504e59a77e2eb092d7516502 (consulta pública de 2026-12-27).
+## Frente B — bloqueio observado nesta rodada
+Executor: Debian 13 x86_64; OpenJDK/Javac 21.0.12.1; Gradle ausente. DNS para aka.ms, learn.microsoft.com, files.minecraftforge.net e maven.minecraftforge.net não retornou endereços. Não houve download JDK17/MDK, build, JAR ou inicialização.
+Consulta pública: Forge 1.20.1-47.4.32 está listado como Latest e Recommended; MDK SHA-1 oficial `bddc4cafd9e0d28d504e59a77e2eb092d7516502`.
 
-## Próximo responsável e critério de aceite
-- VAULT/CODEX: traduzir o contrato para desenho de persistência Java após definição/aprovação do repositório técnico.
-- PHOENIX: criar teste negativo que demonstre a falha de uma implementação sem chave única/atomicidade.
-- OMEGA: repetir os seis testes em checkout limpo e comparar hashes.
-- ARGUS: auditoria independente ainda pendente.
-- TOOLSMITH: desbloquear DNS/rede do executor; JUSTICE autentica JDK 17; FORGE/DEVOPS compilam MDK verificado; SENTINEL valida JAR e inicialização cliente/servidor.
+## Próximos responsáveis e aceite
+- VAULT/CODEX: converter o contrato em desenho de persistência Java após aprovação/definição do repositório técnico.
+- PHOENIX: teste negativo para implementação sem chave única/atomicidade.
+- OMEGA: repetição concluída neste runtime; aguarda ambiente distinto para validação mais forte.
+- ARGUS: auditoria independente pendente.
+- TOOLSMITH: corrigir DNS/rede; JUSTICE autenticar JDK17; FORGE/DEVOPS compilar MDK verificado; SENTINEL testar JAR e inicialização cliente/servidor.
 
 ## Governança
-Base de planejamento: issue #30. Laboratório TX147 não toca main, saves reais ou projeto legado. Nenhum código DMZ/DBC foi copiado. Sem publicação, monetização, merge ou alteração do projeto oficial. TX147 é prova de contrato isolada e não fecha Gate 2.
+Base de planejamento: issue #30. Laboratório TX147 não toca main, saves reais ou projeto legado. Nenhum código DMZ/DBC copiado. Sem publicação, monetização, merge ou alteração do projeto oficial. TX147 não fecha Gate 2.
