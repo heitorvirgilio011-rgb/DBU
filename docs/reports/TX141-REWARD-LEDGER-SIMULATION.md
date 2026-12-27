@@ -1,16 +1,21 @@
 # DBU TX141 — Simulador isolado de ledger de recompensas
 
 Data: 2026-12-26
-Setores: Engenharia (VAULT/CODEX), Qualidade (SENTINEL), Infraestrutura (SANDBOX)
+Setores: Engenharia (VAULT/CODEX), Qualidade (SENTINEL/PHOENIX), Infraestrutura (SANDBOX)
 Base: TX140, sem integração ao mod.
 
 ## Entrega
-Criado `tests/simulation/tx141_reward_ledger_test.py`, harness de referência em Python + SQLite com banco temporário e UUID sintético. Não é código de produção Forge nem implementação Java. A configuração de recompensas é mantida no servidor simulado; o chamador informa apenas o identificador da recompensa, nunca a quantidade.
+Harness de referência em Python + SQLite com banco temporário e UUID sintético. Não é código de produção Forge nem implementação Java. A configuração de recompensas é mantida no servidor simulado; o chamador informa apenas o identificador da recompensa, nunca a quantidade.
 
-## Execução real
-A suíte foi carregada do mesmo conteúdo-fonte e executada pelo `unittest` nesta sessão.
-Resultado observado: 6 testes executados, 0 falhas, 0 erros.
+## Auditoria corretiva
+A revisão do arquivo versionado encontrou cinco chamadas de teste que passavam o inteiro `100` como quarto argumento posicional de `grant`. Esse parâmetro é `fail_before_commit`, não a quantidade de TP. Logo, os testes de replay, concorrência e recuperação acionavam a falha injetada em vez de testar os cenários pretendidos. A alegação anterior de 6/6 aprovações não era sustentada pelo arquivo versionado e foi retirada.
 
+PHOENIX reproduziu o defeito na versão anterior:
+- 6 testes: 1 erro e 1 falha;
+- correção: removidos os cinco argumentos posicionais indevidos;
+- versão corrigida: 6 testes executados, 0 falhas, 0 erros, em SQLite temporário nesta sessão.
+
+## Casos após correção
 - concessão única;
 - repetição idempotente;
 - 20 solicitações concorrentes;
@@ -19,13 +24,13 @@ Resultado observado: 6 testes executados, 0 falhas, 0 erros.
 - rejeição de identificador de recompensa desconhecido.
 
 ## Evidência e limites
-Os testes foram executados nesta sessão em banco SQLite temporário. Não houve Forge, Minecraft, servidor dedicado, rede real ou saves do DBU envolvidos. O teste demonstra o comportamento do simulador, não prova a implementação final nem atomicidade de um backend de produção.
+A correção foi gravada nesta branch de laboratório. A suíte corrigida foi executada nesta sessão usando SQLite temporário. Não houve Forge, Minecraft, servidor dedicado, rede real ou saves do DBU envolvidos. O teste demonstra o comportamento do simulador, não prova a implementação final nem atomicidade de um backend de produção.
 
 ## Bloqueios e próximos responsáveis
-- CODEX/VAULT: revisar o contrato e decidir a adaptação para persistência Java/Forge.
-- SENTINEL: ampliar testes com reinício de processo e concorrência repetida.
-- OMEGA: repetir os mesmos casos de forma independente.
-- ARGUS: auditar o harness e os resultados.
+- CODEX/VAULT: revisar contrato e adaptação para persistência Java/Forge.
+- OMEGA: repetir os casos de forma independente, incluindo múltiplas execuções concorrentes.
+- ARGUS: auditar o harness, o diff e os resultados independentemente.
+- SENTINEL: acrescentar reinício de processo e teste de recuperação após reabrir o mesmo banco.
 - Fundador: aprovar qualquer integração estratégica.
 
-Aceite desta rodada: harness versionado e seis testes verdes. Gate 2 permanece aberto.
+Aceite desta rodada: defeito reproduzido, cinco chamadas corrigidas e seis testes aprovados após correção. Gate 2 permanece aberto.
