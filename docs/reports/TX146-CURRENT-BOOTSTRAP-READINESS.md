@@ -44,3 +44,15 @@ Aceite do bootstrap: JDK 17 autenticado + MDK verificado + Gradle build concluí
 ## Governança e segurança
 A contagem do organograma fornecido continua sendo 12 setores e 58 funções (soma das quantidades listadas), apesar da meta de 14 setores e 60 funções. ATHENA deve registrar a divergência e solicitar definição estratégica; não inventar duas funções ou dois setores.
 Escopo exclusivamente laboratorial. Não alterar main, não importar código legado, não tocar saves reais, não copiar DMZ/DBC, não publicar nem monetizar. Merge/integracão somente após parecer e aprovação do fundador.
+
+
+## Governança — leitura obrigatória concluída nesta rodada
+Issue #1 foi lida. Ela aponta a issue #30 como fonte oficial do DBU 2.0 e registra a decisão do fundador de não misturar o legado com o novo projeto. Issue #28 foi lida e está explicitamente marcada como histórica/substituída por #30. Issue #30 foi lida: o roadmap prevê Etapa 1 (fundação técnica limpa) entre 2026-12-08 e 2027-01-04, com Gate de build reproduzível, JAR com log/hash e inicialização em mundo descartável; não existe novo repositório/JAR 2.0 verificado segundo o texto da issue. Issue #31 confirma DMZ-LAB separado e proíbe importação automática de código/assets ao núcleo.
+
+A autorização mais recente do fundador neste chat permite programação experimental em laboratório isolado, mas não elimina os gates, a exigência de repositório/escopo controlado nem a proibição de merge/publicação. Portanto, a execução experimental deve ficar numa branch/laboratório explicitamente separado; não criar nem alterar um repositório oficial novo por presunção.
+
+## Decisão de arquitetura/escopo desta rodada
+Não iniciar implementação Forge no repositório antigo: README e issue #30 indicam que o novo repositório do DBU 2.0 ainda precisa de definição com o fundador. A rodada se limita ao diagnóstico verificável e ao registro de blockers. A próxima entrega de código só deve ocorrer num laboratório isolado autorizado e identificado, sem tocar main/legado/saves.
+
+## Cobertura organizacional
+A estrutura fornecida nesta conversa soma 58 funções distribuídas em 12 setores, embora o plano exija 60 funções em 14 setores. A divergência foi registrada; não foram inventados nomes, funções ou setores. ATHENA deve reconciliar a estrutura com o fundador antes de declarar cobertura integral.
