@@ -1,0 +1,14 @@
+PASS first claim grants
+PASS first claim credits balance
+PASS first claim creates one receipt
+PASS duplicate is idempotent
+PASS duplicate leaves state unchanged
+PASS duplicate credits zero TP
+PASS different mission credits independently
+PASS same mission is independent per player
+PASS input state remains immutable
+PASS negative reward rejected
+PASS blank player rejected
+PASS blank mission rejected
+PASS balance overflow rejected
+RESULT 13/13 PASS
