@@ -106,8 +106,8 @@ class RewardLedgerTests(unittest.TestCase):
         self.assertEqual(self.ledger.receipt_count(self.player), 1)
 
     def test_duplicate_replay_does_not_duplicate_reward(self):
-        first = self.ledger.grant(self.player, self.mission, self.reward, 100)
-        second = self.ledger.grant(self.player, self.mission, self.reward, 100)
+        first = self.ledger.grant(self.player, self.mission, self.reward)
+        second = self.ledger.grant(self.player, self.mission, self.reward)
         self.assertEqual(first["receipt_id"], second["receipt_id"])
         self.assertTrue(second["replayed"])
         self.assertEqual(self.ledger.balance(self.player), 100)
@@ -119,7 +119,7 @@ class RewardLedgerTests(unittest.TestCase):
         def worker():
             try:
                 barrier.wait()
-                self.ledger.grant(self.player, self.mission, self.reward, 100)
+                self.ledger.grant(self.player, self.mission, self.reward)
             except Exception as exc:
                 errors.append(exc)
         threads = [threading.Thread(target=worker) for _ in range(20)]
@@ -135,7 +135,7 @@ class RewardLedgerTests(unittest.TestCase):
                               fail_before_commit=True)
         self.assertEqual(self.ledger.balance(self.player), 0)
         self.assertEqual(self.ledger.receipt_count(self.player), 0)
-        self.ledger.grant(self.player, self.mission, self.reward, 100)
+        self.ledger.grant(self.player, self.mission, self.reward)
         self.assertEqual(self.ledger.balance(self.player), 100)
 
     def test_lost_response_after_commit_replay_returns_original_receipt(self):
@@ -143,7 +143,7 @@ class RewardLedgerTests(unittest.TestCase):
             self.ledger.grant(self.player, self.mission, self.reward,
                               lose_response_after_commit=True)
         self.assertEqual(self.ledger.balance(self.player), 100)
-        replay = self.ledger.grant(self.player, self.mission, self.reward, 100)
+        replay = self.ledger.grant(self.player, self.mission, self.reward)
         self.assertTrue(replay["replayed"])
         self.assertEqual(self.ledger.balance(self.player), 100)
         self.assertEqual(self.ledger.receipt_count(self.player), 1)
