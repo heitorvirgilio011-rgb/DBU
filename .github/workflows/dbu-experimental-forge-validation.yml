@@ -1,0 +1,42 @@
+name: DBU Experimental Forge Validation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dbu-experimental-forge-validation
+  cancel-in-progress: false
+
+jobs:
+  build-and-gametests:
+    name: Build and Forge GameTests (Java 17)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mod
+    steps:
+      - name: Checkout experimental branch
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Verify toolchain
+        run: |
+          java -version
+          javac -version
+          chmod +x ./gradlew
+          ./gradlew --version
+
+      - name: Run unit/self-test suites and build
+        run: ./gradlew --no-daemon --stacktrace clean build
+
+      - name: Run Forge GameTests
+        run: ./gradlew --no-daemon --stacktrace runGameTestServer
