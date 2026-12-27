@@ -1,0 +1,223 @@
+Starting a Gradle Daemon (subsequent builds will be faster)
+Parallel Configuration Cache is an incubating feature.
+Configuration on demand is an incubating feature.
+Calculating task graph as no cached configuration is available for tasks: build
+
+> Configure project :
+Java: 17.0.21.1, JVM: 17.0.21.1+2 (Eclipse Adoptium), Arch: amd64
+Minecraft Mavenizer 0.5.21 by Forge Development LLC
+  Output:             %USERPROFILE%\Downloads\DBU-dev\lab\TX153-BOOTSTRAP\projeto\.gradle\mavenizer\repo
+  Output JSON:        %USERPROFILE%\Downloads\DBU-dev\lab\TX153-BOOTSTRAP\projeto\.gradle\mavenizer\dependencies\default.json
+  Dependencies Only:  false
+  Cache:              %USERPROFILE%\Downloads\DBU-dev\lab\TX153-BOOTSTRAP\gradle-home\caches\minecraftforge\forgegradle\mavenizer\caches
+  JDK Cache:          %USERPROFILE%\Downloads\DBU-dev\lab\TX153-BOOTSTRAP\gradle-home\caches\minecraftforge\forgegradle\mavenizer\caches
+  Offline:            false
+  Cache Only:         false
+  Ignore Cache:       false
+  Mappings:           official-1.20.1
+  Foreign Repos:      [https://maven.minecraftforge.net/, https://libraries.minecraft.net/]
+  GradleVariantHack:  true
+  Disable Gradle:     false
+  Stub Jars:          false
+
+Processing Minecraft dependency: net.minecraftforge:forge:1.20.1-47.4.32
+Processing Minecraft Forge (userdev): 1.20.1-47.4.32
+  Cache miss!
+  java.lang.Exception: Cache miss! Stacktrace for Information Only
+  	at net.minecraftforge.mcmaven.impl.Mavenizer.assertNotCacheOnly(Mavenizer.java:60)
+  	at net.minecraftforge.mcmaven.impl.cache.MavenCache.download(MavenCache.java:271)
+  	at net.minecraftforge.mcmaven.impl.cache.MavenCache.download(MavenCache.java:101)
+  	at net.minecraftforge.mcmaven.impl.repo.forge.Patcher.<init>(Patcher.java:94)
+  	at net.minecraftforge.mcmaven.impl.repo.forge.ForgeRepo.processV3(ForgeRepo.java:257)
+  	at net.minecraftforge.mcmaven.impl.repo.forge.ForgeRepo.process(ForgeRepo.java:144)
+  	at net.minecraftforge.mcmaven.impl.MinecraftMaven.createForge(MinecraftMaven.java:240)
+  	at net.minecraftforge.mcmaven.impl.MinecraftMaven.run(MinecraftMaven.java:119)
+  	at net.minecraftforge.mcmaven.cli.MavenTask.run(MavenTask.java:218)
+  	at net.minecraftforge.mcmaven.cli.Main.run(Main.java:70)
+  	at net.minecraftforge.mcmaven.cli.Main.main(Main.java:23)
+Mappings Zip
+  extract[mappings]
+  downloadLauncherManifest
+  downloadVersionJson[1.20.1]
+  download[1.20.1][client_mappings]
+  mergeMappings
+  download[1.20.1][server_mappings]
+  srg2names[official-1.20.1]
+Mappings POM
+  pom[mappings_official]
+Mappings map2obf
+  mapped2obf[official-1.20.1]
+Mappings map2srg
+  mapped2srg[official-1.20.1]
+Client Extra
+  download[1.20.1][client]
+  extract[mappings]
+  mergeMappings
+  extra[client]
+Client Maven POM
+  pom[client-extra]
+Sources
+  listLibraries
+  stripClient
+  download[1.20.1][server]
+  extractServer
+  stripServer
+  merge
+  rename
+  modifyAccess
+  stripSides
+  decompile
+  extract[inject]
+  inject
+  patch
+  patch[forge]
+  downloadSources
+  injectSources[forge]
+  remap[forge][official-1.20.1][javadoc]
+  remap[forge][official-1.20.1][javadoc][variants]
+Classes
+  recompile[forge][official-1.20.1]
+  injectData[forge][official-1.20.1]
+  injectData[forge][official-1.20.1][variants]
+Maven POM
+  pom[forge]
+Metadata
+  metadata[forge]
+  metadata[forge][variants]
+Minecraft Maven has finished, took 8:51.010
+
+> Task :processTestResources NO-SOURCE
+> Task :processResources
+
+> Task :compileJava
+%USERPROFILE%\Downloads\DBU-dev\lab\TX153-BOOTSTRAP\projeto\src\main\java\br\com\dbu\experimental\forge\client\ClientState.java:111: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+            ResourceLocation id = new ResourceLocation(DbuExperimentalMod.MODID, "look/" + nextTexture++);
+                                  ^
+%USERPROFILE%\Downloads\DBU-dev\lab\TX153-BOOTSTRAP\projeto\src\main\java\br\com\dbu\experimental\forge\net\DbuNet.java:52: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+        new ResourceLocation(DbuExperimentalMod.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
+        ^
+%USERPROFILE%\Downloads\DBU-dev\lab\TX153-BOOTSTRAP\projeto\src\main\java\br\com\dbu\experimental\forge\client\TraitLayer.java:40: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+    private static final ResourceLocation WHITE = new ResourceLocation(DbuExperimentalMod.MODID, "trait_white");
+                                                  ^
+%USERPROFILE%\Downloads\DBU-dev\lab\TX153-BOOTSTRAP\projeto\src\main\java\br\com\dbu\experimental\forge\DbuExperimentalMod.java:73: warning: [removal] get() in ModLoadingContext has been deprecated and marked for removal
+        ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
+                         ^
+%USERPROFILE%\Downloads\DBU-dev\lab\TX153-BOOTSTRAP\projeto\src\main\java\br\com\dbu\experimental\forge\DbuExperimentalMod.java:74: warning: [removal] get() in ModLoadingContext has been deprecated and marked for removal
+        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, ServerConfig.SPEC);
+                         ^
+%USERPROFILE%\Downloads\DBU-dev\lab\TX153-BOOTSTRAP\projeto\src\main\java\br\com\dbu\experimental\forge\story\Saga.java:364: warning: [removal] ResourceLocation(String) in ResourceLocation has been deprecated and marked for removal
+            EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(new ResourceLocation(boss.body()));
+                                                                       ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+6 warnings
+
+> Task :classes
+> Task :jar
+> Task :compileTestJava
+> Task :testClasses
+> Task :renameJar
+> Task :assemble
+
+> Task :suiteCombatSelfTest
+CombatSelfTest: 219/219 PASS
+
+> Task :suiteProgressionSelfTest
+ProgressionSelfTest: 287/287 PASS
+
+> Task :suiteFormSelfTest
+FormSelfTest: 59/59 PASS
+
+> Task :suiteStorySelfTest
+PASS saga passa no validador
+PASS saga tem três decisões e quatro finais
+     caminhos por final: {longo_silencio=2, mare_solta=4, mil_comportas=1, nova_medideira=4}
+PASS todos os caminhos chegam a um final, com save em cada passo
+PASS um único save vê os quatro finais e nunca recebe duas vezes
+PASS ações inválidas não mudam o estado
+PASS saves corrompidos ou futuros são recusados
+PASS recompensa retirada dos dados continua marcada como paga
+PASS Mestre e Batedor têm rosto, roupa e traço que servem na raça
+PASS todo objetivo e todo chefe da saga têm regra de jogo
+PASS todo objetivo de conversa tem quem fale e fala na cena
+PASS toda cena de conversa pertence a um objetivo ou nó e aparece no jogo
+PASS todo papel das conversas tem nome e rosto
+PASS sem vir junto, Bento some da Comporta-Mãe e da última medida
+PASS validador encontra defeitos
+PASS condições em ciclo
+PASS primeira transição verdadeira vence
+PASS leitor recusa texto inválido e informa a linha
+RESULTADO: 17 PASS, 0 FAIL
+
+> Task :suiteCoreSelfTest
+PASS: 79 verificações do núcleo Java 17 (simulação sem Forge)
+
+> Task :suiteCustomizationSelfTest
+PASS modelo
+PASS visual inicial
+PASS racas
+PASS treino
+PASS gravacao
+PASS edicao
+PASS predefinicoes
+PASS codigo de visual
+PASS troca de raca
+1871 verificações, 0 falhas
+
+> Task :test
+> Task :check
+> Task :build
+You have 1 new message from ForgeGradle.
+
+---   Message 1/1   ---
+Welcome to ForgeGradle 7.0!
+
+Here are some release highlights:
+- Now requires Gradle 9.3.0.
+- A new message board that will display any new messages (only on the next
+  successful build) from ForgeGradle, including release highlights and
+  project-wide warnings.
+- Complete rewrite of the plugin and underlying code.
+- Complete overhaul of DSL objects and registrations.
+- Slimmed down the plugin, which now delegates many actions to separate tools.
+- Support for declaring defaults in settings.gradle (experimental).
+- Support for all Forge versions that are supported by ForgeGradle 6.
+  - Minecraft 1.20.6+ are natively supported with no additional setup.
+  - Minecraft 1.13.2 - 1.20.4 (along with certain versions of 1.12.2) are
+    supported alongside the usage of the Renamer plugin (experimental).
+
+A couple of important things to note:
+- Many plugins that worked with ForgeGradle 6, such as Parchments Librarian,
+  do not work with ForgeGradle 7. For most cases (such as parchment), we have
+  implemented native support.
+- Many things that ForgeGradle 6 and older used to do are now decentralized
+  away from the plugin. This means that your project will need to apply
+  net.minecraftforge.jarjar if you wish to use Forges Jar-in-Jar system.
+  If you are on an older version (1.20.4 and older), you will need the
+  net.minecraftforge.renamer plugin. Many of these come with our provided
+  MDK, so this should not be an issue for you.
+- If you come across any lingering bugs, please report them to our GitHub
+  issue tracker. Please do not use Discord as a means to report issues, as
+  they will get lost in the discussion very easily.
+- If you would like to see additional examples of ForgeGradle 7 usages,
+  please see our MDKExamples repo (https://github.com/MinecraftForge/MDKExamples).
+  If would like to request a specific usage for ForgeGradle 7, please file an
+  issue on the GitHub issue tracker for it.
+
+For our GitHub issue tracker, see https://github.com/MinecraftForge/ForgeGradle/issues
+
+Proper documentation for ForgeGradle 7 is coming soon. For now, feel free to
+ask any questions you may have on the following platforms:
+- Forums (https://forums.minecraftforge.net/)
+- Discord (https://discord.minecraftforge.net/)
+
+This message will not display again until ForgeGradle 7.1 or the below file is
+deleted:
+%USERPROFILE%\Downloads\DBU-dev\lab\TX153-BOOTSTRAP\gradle-home\caches\minecraftforge\forgegradle\messages\7_0_WELCOME_1
+--- End of Message ---
+
+[Incubating] Problems report is available at: file:///%USERPROFILE%/Downloads/DBU-dev/lab/TX153-BOOTSTRAP/projeto/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 11m 20s
+12 actionable tasks: 12 executed
+Configuration cache entry stored.

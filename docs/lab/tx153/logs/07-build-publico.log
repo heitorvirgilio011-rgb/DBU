@@ -1,0 +1,104 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Parallel Configuration Cache is an incubating feature.
+Configuration on demand is an incubating feature.
+Calculating task graph as no cached configuration is available for tasks: build
+
+> Configure project :
+Java: 17.0.21.1, JVM: 17.0.21.1+2 (Eclipse Adoptium), Arch: amd64
+Minecraft Mavenizer 0.5.21 by Forge Development LLC
+  Output:             %USERPROFILE%\Downloads\DBU-dev\lab\TX153-BOOTSTRAP\teste-publico\.gradle\mavenizer\repo
+  Output JSON:        %USERPROFILE%\Downloads\DBU-dev\lab\TX153-BOOTSTRAP\teste-publico\.gradle\mavenizer\dependencies\default.json
+  Dependencies Only:  false
+  Cache:              %USERPROFILE%\Downloads\DBU-dev\lab\TX153-BOOTSTRAP\gradle-home\caches\minecraftforge\forgegradle\mavenizer\caches
+  JDK Cache:          %USERPROFILE%\Downloads\DBU-dev\lab\TX153-BOOTSTRAP\gradle-home\caches\minecraftforge\forgegradle\mavenizer\caches
+  Offline:            false
+  Cache Only:         false
+  Ignore Cache:       false
+  Mappings:           official-1.20.1
+  Foreign Repos:      [https://maven.minecraftforge.net/, https://libraries.minecraft.net/]
+  GradleVariantHack:  true
+  Disable Gradle:     false
+  Stub Jars:          false
+
+Processing Minecraft dependency: net.minecraftforge:forge:1.20.1-47.4.32
+Processing Minecraft Forge (userdev): 1.20.1-47.4.32
+Mappings Zip
+  downloadLauncherManifest
+  downloadVersionJson[1.20.1]
+  download[1.20.1][client_mappings]
+  extract[mappings]
+  mergeMappings
+  download[1.20.1][server_mappings]
+  srg2names[official-1.20.1]
+Mappings POM
+  pom[mappings_official]
+Mappings map2obf
+  mapped2obf[official-1.20.1]
+Mappings map2srg
+  mapped2srg[official-1.20.1]
+Client Extra
+  download[1.20.1][client]
+  extract[mappings]
+  mergeMappings
+  extra[client]
+Client Maven POM
+  pom[client-extra]
+Sources
+  listLibraries
+  stripClient
+  download[1.20.1][server]
+  extractServer
+  stripServer
+  merge
+  rename
+  modifyAccess
+  stripSides
+  decompile
+  extract[inject]
+  inject
+  patch
+  patch[forge]
+  downloadSources
+  injectSources[forge]
+  remap[forge][official-1.20.1][javadoc]
+  remap[forge][official-1.20.1][javadoc][variants]
+Cache miss!
+java.lang.Exception: Cache miss! Stacktrace for Information Only
+	at net.minecraftforge.mcmaven.impl.Mavenizer.assertNotCacheOnly(Mavenizer.java:60)
+	at net.minecraftforge.mcmaven.impl.Mavenizer.checkCache(Mavenizer.java:94)
+	at net.minecraftforge.mcmaven.impl.MinecraftMaven.finalize(MinecraftMaven.java:416)
+	at net.minecraftforge.mcmaven.impl.MinecraftMaven.createForge(MinecraftMaven.java:241)
+	at net.minecraftforge.mcmaven.impl.MinecraftMaven.run(MinecraftMaven.java:119)
+	at net.minecraftforge.mcmaven.cli.MavenTask.run(MavenTask.java:218)
+	at net.minecraftforge.mcmaven.cli.Main.run(Main.java:70)
+	at net.minecraftforge.mcmaven.cli.Main.main(Main.java:23)
+Classes
+  recompile[forge][official-1.20.1]
+  injectData[forge][official-1.20.1]
+  injectData[forge][official-1.20.1][variants]
+Maven POM
+  pom[forge]
+Metadata
+  metadata[forge]
+  metadata[forge][variants]
+Minecraft Maven has finished, took 0:02.631
+
+> Task :processTestResources NO-SOURCE
+> Task :processResources
+> Task :compileJava
+> Task :classes
+> Task :compileTestJava NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :test NO-SOURCE
+> Task :check UP-TO-DATE
+> Task :jar
+> Task :renameJar
+> Task :assemble
+> Task :build
+
+[Incubating] Problems report is available at: file:///%USERPROFILE%/Downloads/DBU-dev/lab/TX153-BOOTSTRAP/teste-publico/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 32s
+4 actionable tasks: 4 executed
+Configuration cache entry stored.

@@ -1,0 +1,576 @@
+Parallel Configuration Cache is an incubating feature.
+Configuration on demand is an incubating feature.
+Calculating task graph as no cached configuration is available for tasks: runGameTestServer
+
+> Configure project :
+Java: 17.0.21.1, JVM: 17.0.21.1+2 (Eclipse Adoptium), Arch: amd64
+Minecraft Mavenizer 0.5.21 by Forge Development LLC
+  Output:             %USERPROFILE%\Downloads\DBU-dev\lab\TX153-BOOTSTRAP\projeto\.gradle\mavenizer\repo
+  Output JSON:        %USERPROFILE%\Downloads\DBU-dev\lab\TX153-BOOTSTRAP\projeto\.gradle\mavenizer\dependencies\default.json
+  Dependencies Only:  false
+  Cache:              %USERPROFILE%\Downloads\DBU-dev\lab\TX153-BOOTSTRAP\gradle-home\caches\minecraftforge\forgegradle\mavenizer\caches
+  JDK Cache:          %USERPROFILE%\Downloads\DBU-dev\lab\TX153-BOOTSTRAP\gradle-home\caches\minecraftforge\forgegradle\mavenizer\caches
+  Offline:            false
+  Cache Only:         false
+  Ignore Cache:       false
+  Mappings:           official-1.20.1
+  Foreign Repos:      [https://maven.minecraftforge.net/, https://libraries.minecraft.net/]
+  GradleVariantHack:  true
+  Disable Gradle:     false
+  Stub Jars:          false
+
+Processing Minecraft dependency: net.minecraftforge:forge:1.20.1-47.4.32
+Processing Minecraft Forge (userdev): 1.20.1-47.4.32
+Mappings Zip
+  downloadLauncherManifest
+  downloadVersionJson[1.20.1]
+  download[1.20.1][client_mappings]
+  extract[mappings]
+  mergeMappings
+  download[1.20.1][server_mappings]
+  srg2names[official-1.20.1]
+Mappings POM
+  pom[mappings_official]
+Mappings map2obf
+  mapped2obf[official-1.20.1]
+Mappings map2srg
+  mapped2srg[official-1.20.1]
+Client Extra
+  download[1.20.1][client]
+  extract[mappings]
+  mergeMappings
+  extra[client]
+Client Maven POM
+  pom[client-extra]
+Sources
+  listLibraries
+  stripClient
+  download[1.20.1][server]
+  extractServer
+  stripServer
+  merge
+  rename
+  modifyAccess
+  stripSides
+  decompile
+  extract[inject]
+  inject
+  patch
+  patch[forge]
+  downloadSources
+  injectSources[forge]
+  remap[forge][official-1.20.1][javadoc]
+  remap[forge][official-1.20.1][javadoc][variants]
+Classes
+  recompile[forge][official-1.20.1]
+  injectData[forge][official-1.20.1]
+  injectData[forge][official-1.20.1][variants]
+Maven POM
+  pom[forge]
+Metadata
+  metadata[forge]
+    Cache miss!
+    java.lang.Exception: Cache miss! Stacktrace for Information Only
+    	at net.minecraftforge.mcmaven.impl.Mavenizer.assertNotCacheOnly(Mavenizer.java:60)
+    	at net.minecraftforge.mcmaven.impl.Mavenizer.checkCache(Mavenizer.java:94)
+    	at net.minecraftforge.mcmaven.impl.repo.forge.ForgeRepo.lambda$metadata$0(ForgeRepo.java:365)
+    	at net.minecraftforge.mcmaven.impl.util.Task$Simple.execute(Task.java:145)
+    	at net.minecraftforge.mcmaven.impl.repo.Repo$PendingArtifact.get(Repo.java:243)
+    	at net.minecraftforge.mcmaven.impl.MinecraftMaven.finalize(MinecraftMaven.java:408)
+    	at net.minecraftforge.mcmaven.impl.MinecraftMaven.createForge(MinecraftMaven.java:241)
+    	at net.minecraftforge.mcmaven.impl.MinecraftMaven.run(MinecraftMaven.java:119)
+    	at net.minecraftforge.mcmaven.cli.MavenTask.run(MavenTask.java:218)
+    	at net.minecraftforge.mcmaven.cli.Main.run(Main.java:70)
+    	at net.minecraftforge.mcmaven.cli.Main.main(Main.java:23)
+  metadata[forge][variants]
+Minecraft Maven has finished, took 0:02.410
+
+> Task :processResources UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :slimeLauncherMetadataForForge
+
+> Task :runGameTestServer
+Slime Launcher setup is up-to-date, took 2965ms
+Launching using main class: cpw.mods.bootstraplauncher.BootstrapLauncher
+2026-12-27 09:43:32,970 main WARN Advanced terminal features are not available in this environment
+[09:43:33] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgegametestserveruserdev, --gameDir, ., --fml.forgeVersion, 47.4.32, --fml.mcVersion, 1.20.1, --fml.forgeGroup, net.minecraftforge, --fml.mcpVersion, 20230612.114412]
+[09:43:33] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 10.0.9+10.0.9+main.dcd20f30 starting: java version 17.0.21.1 by Eclipse Adoptium; OS Windows 11 arch amd64 version 10.0
+[09:43:33] [main/WARN] [ne.mi.fm.lo.FMLConfig/CORE]: Configuration file %USERPROFILE%\Downloads\DBU-dev\lab\TX153-BOOTSTRAP\projeto\run\config\fml.toml is not correct. Correcting
+[09:43:33] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSkipGLVersions] was corrected from null to []
+[09:43:33] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowLogHelpMessage] was corrected from null to true
+[09:43:33] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSquir] was corrected from null to false
+[09:43:33] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowShowCPU] was corrected from null to false
+[09:43:33] [main/INFO] [ne.mi.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgegametestserveruserdev
+[09:43:33] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.5 Source=union:/%USERPROFILE%/Downloads/DBU-dev/lab/TX153-BOOTSTRAP/gradle-home/caches/modules-2/files-2.1/org.spongepowered/mixin/0.8.5/9d1c0c3a304ae6697ecd477218fa61b850bf57fc/mixin-0.8.5.jar%23178!/ Service=ModLauncher Env=SERVER
+[09:43:33] [main/WARN] [ne.mi.fm.lo.mo.ModFileParser/LOADING]: Mod file %USERPROFILE%\Downloads\DBU-dev\lab\TX153-BOOTSTRAP\gradle-home\caches\modules-2\files-2.1\net.minecraftforge\javafmllanguage\1.20.1-47.4.32\ca381894cd39dc555605207633aa0664a8c53a33\javafmllanguage-1.20.1-47.4.32.jar is missing mods.toml file
+[09:43:33] [main/WARN] [ne.mi.fm.lo.mo.ModFileParser/LOADING]: Mod file %USERPROFILE%\Downloads\DBU-dev\lab\TX153-BOOTSTRAP\gradle-home\caches\modules-2\files-2.1\net.minecraftforge\lowcodelanguage\1.20.1-47.4.32\e158423b4ea3f6cfdd576262d01d883664b5ebd2\lowcodelanguage-1.20.1-47.4.32.jar is missing mods.toml file
+[09:43:33] [main/WARN] [ne.mi.fm.lo.mo.ModFileParser/LOADING]: Mod file %USERPROFILE%\Downloads\DBU-dev\lab\TX153-BOOTSTRAP\gradle-home\caches\modules-2\files-2.1\net.minecraftforge\mclanguage\1.20.1-47.4.32\747b631a8d5ce92761ff7bf4b27210b4da2da973\mclanguage-1.20.1-47.4.32.jar is missing mods.toml file
+[09:43:33] [main/WARN] [ne.mi.fm.lo.mo.ModFileParser/LOADING]: Mod file %USERPROFILE%\Downloads\DBU-dev\lab\TX153-BOOTSTRAP\gradle-home\caches\modules-2\files-2.1\net.minecraftforge\fmlcore\1.20.1-47.4.32\8b4addadcbb4e349c6ddbaad1bce5a3f3918f1f0\fmlcore-1.20.1-47.4.32.jar is missing mods.toml file
+[09:43:33] [main/INFO] [ne.mi.fm.lo.mo.JarInJarDependencyLocator/]: No dependencies to load found. Skipping!
+[09:43:34] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgegametestserveruserdev' with arguments [--gameDir, .]
+[09:43:39] [modloading-worker-0/INFO] [ne.mi.co.ForgeMod/FORGEMOD]: Forge mod loading, version 47.4.32, for MC 1.20.1 with MCP 20230612.114412
+[09:43:39] [modloading-worker-0/INFO] [ne.mi.co.MinecraftForge/FORGE]: MinecraftForge v47.4.32 Initialized
+[09:43:39] [Forge Version Check/INFO] [ne.mi.fm.VersionChecker/]: [forge] Starting version check at https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json
+[09:43:40] [Forge Version Check/INFO] [ne.mi.fm.VersionChecker/]: [forge] Found status: UP_TO_DATE Current: 47.4.32 Target: null
+[09:43:40] [main/ERROR] [minecraft/Settings]: Failed to load properties from file: server.properties
+java.nio.file.NoSuchFileException: server.properties
+	at sun.nio.fs.WindowsException.translateToIOException(WindowsException.java:85) ~[?:?] {}
+	at sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:103) ~[?:?] {}
+	at sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:108) ~[?:?] {}
+	at sun.nio.fs.WindowsFileSystemProvider.newByteChannel(WindowsFileSystemProvider.java:236) ~[?:?] {}
+	at java.nio.file.Files.newByteChannel(Files.java:380) ~[?:?] {}
+	at java.nio.file.Files.newByteChannel(Files.java:432) ~[?:?] {}
+	at java.nio.file.spi.FileSystemProvider.newInputStream(FileSystemProvider.java:422) ~[?:?] {}
+	at java.nio.file.Files.newInputStream(Files.java:160) ~[?:?] {}
+	at net.minecraft.server.dedicated.Settings.loadFromFile(Settings.java:36) ~[forge-1.20.1-47.4.32.jar:?] {re:classloading}
+	at net.minecraft.server.dedicated.DedicatedServerProperties.fromFile(DedicatedServerProperties.java:122) ~[forge-1.20.1-47.4.32.jar:?] {re:classloading}
+	at net.minecraft.server.dedicated.DedicatedServerSettings.<init>(DedicatedServerSettings.java:12) ~[forge-1.20.1-47.4.32.jar:?] {re:classloading}
+	at net.minecraft.server.Main.main(Main.java:126) ~[forge-1.20.1-47.4.32.jar:?] {re:classloading}
+	at net.minecraftforge.gametest.GameTestMain.main(GameTestMain.java:16) ~[forge-1.20.1-47.4.32.jar:?] {re:classloading}
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?] {}
+	at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?] {}
+	at jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:?] {}
+	at java.lang.reflect.Method.invoke(Method.java:569) ~[?:?] {}
+	at net.minecraftforge.fml.loading.targets.ForgeGametestUserdevLaunchHandler.devService(ForgeGametestUserdevLaunchHandler.java:16) ~[fmlloader-1.20.1-47.4.32.jar:?] {}
+	at net.minecraftforge.fml.loading.targets.CommonDevLaunchHandler.lambda$makeService$7(CommonDevLaunchHandler.java:135) ~[fmlloader-1.20.1-47.4.32.jar:?] {}
+	at cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) ~[modlauncher-10.0.9.jar:?] {}
+	at cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) ~[modlauncher-10.0.9.jar:?] {}
+	at cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) ~[modlauncher-10.0.9.jar:?] {}
+	at cpw.mods.modlauncher.Launcher.run(Launcher.java:108) ~[modlauncher-10.0.9.jar:?] {}
+	at cpw.mods.modlauncher.Launcher.main(Launcher.java:78) ~[modlauncher-10.0.9.jar:?] {}
+	at cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) ~[modlauncher-10.0.9.jar:?] {}
+	at cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) ~[modlauncher-10.0.9.jar:?] {}
+	at cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:141) ~[bootstraplauncher-1.1.2.jar:?] {}
+	at net.minecraftforge.launcher.Main$Launcher.run(Main.java:282) ~[?:?] {}
+	at net.minecraftforge.launcher.Main$Launcher.access$000(Main.java:268) ~[?:?] {}
+	at net.minecraftforge.launcher.Main.main(Main.java:57) ~[?:?] {}
+[09:43:40] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[09:43:40] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/%USERPROFILE%/Downloads/DBU-dev/lab/TX153-BOOTSTRAP/projeto/.gradle/mavenizer/repo/net/minecraftforge/forge/1.20.1-47.4.32/forge-1.20.1-47.4.32.jar%23191!/assets/.mcassetsroot' uses unexpected schema
+[09:43:40] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/%USERPROFILE%/Downloads/DBU-dev/lab/TX153-BOOTSTRAP/projeto/.gradle/mavenizer/repo/net/minecraftforge/forge/1.20.1-47.4.32/forge-1.20.1-47.4.32.jar%23191!/data/.mcassetsroot' uses unexpected schema
+[09:43:41] [main/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
+[09:43:42] [main/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
+[09:43:42] [main/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [dbuexperimental]
+[09:43:42] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file .\world\serverconfig\dbuexperimental-server.toml is not correct. Correcting
+[09:43:42] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key transformacoes was corrected from null to its default, true. 
+[09:43:42] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file .\world\serverconfig\forge-server.toml is not correct. Correcting
+[09:43:42] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server was corrected from null to its default, SimpleCommentedConfig:{}. 
+[09:43:42] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringBlockEntities was corrected from null to its default, false. 
+[09:43:42] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringEntities was corrected from null to its default, false. 
+[09:43:42] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.fullBoundingBoxLadders was corrected from null to its default, false. 
+[09:43:42] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBaseSummonChance was corrected from null to its default, 0.1. 
+[09:43:42] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBabyChance was corrected from null to its default, 0.05. 
+[09:43:42] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.permissionHandler was corrected from null to its default, forge:default_handler. 
+[09:43:42] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.advertiseDedicatedServerToLan was corrected from null to its default, true. 
+[09:43:42] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.useItemWithDurationZero was corrected from null to its default, false. 
+[09:43:44] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[09:43:45] [Worker-Main-8/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[09:43:45] [Worker-Main-7/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[09:43:45] [Worker-Main-4/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[09:43:46] [Worker-Main-3/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 1%
+[09:43:46] [Worker-Main-4/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 3%
+[09:43:47] [Worker-Main-15/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 5%
+[09:43:47] [Worker-Main-7/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 9%
+[09:43:48] [Worker-Main-14/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 15%
+[09:43:48] [Worker-Main-5/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 17%
+[09:43:49] [Worker-Main-10/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 22%
+[09:43:49] [Worker-Main-2/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 25%
+[09:43:50] [Worker-Main-13/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 31%
+[09:43:50] [Worker-Main-11/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 36%
+[09:43:51] [Worker-Main-6/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 42%
+[09:43:51] [Worker-Main-9/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 47%
+[09:43:52] [Worker-Main-7/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 54%
+[09:43:52] [Worker-Main-13/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 59%
+[09:43:52] [Worker-Main-12/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 68%
+[09:43:53] [Worker-Main-12/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 73%
+[09:43:54] [Worker-Main-6/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 81%
+[09:43:54] [Worker-Main-8/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 86%
+[09:43:55] [Worker-Main-6/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 92%
+[09:43:55] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 10963 ms
+[09:43:55] [Server thread/INFO] [minecraft/GameTestServer]: Started game test server
+[09:43:55] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[09:43:56] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'guarda1:1' (1 tests)...
+[09:43:56] [Server thread/INFO] [minecraft/GameTestServer]: 60 tests are now running!
+[09:43:56] [Server thread/INFO] [minecraft/GameTestServer]: [_                                                           ]
+[09:43:57] [Server thread/INFO] [minecraft/GameTestServer]: [_                                                           ]
+[09:43:57] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Pig por player de FakePlayer['parede'/98, l='ServerLevel[world]', x=1.50, y=-58.00, z=0.50] valor 2.0 em BlockPos{x=1, y=-58, z=2}
+[09:43:57] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'guarda3:1' (1 tests)...
+[09:43:57] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'guarda2:1' (1 tests)...
+[09:43:57] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Pig por player de FakePlayer['morto'/139, l='ServerLevel[world]', x=27.50, y=-58.00, z=0.50] valor 4.0 em BlockPos{x=27, y=-58, z=2}
+[09:43:57] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'saga2:1' (1 tests)...
+[09:43:57] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Orcal, o Guarda-Nível por player de FakePlayer['arcosiano'/141, l='ServerLevel[world]', x=40.50, y=-58.00, z=1.50] valor 10000.0 em BlockPos{x=40, y=-58, z=6}
+[09:43:57] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Husk['Orcal, o Guarda-Nível'/144, l='ServerLevel[world]', x=40.50, y=-58.00, z=6.50] died: Orcal, o Guarda-Nível was slain by arcosiano using [Vara de Nível]
+[09:43:57] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Casco Bravo por player de FakePlayer['arcosiano'/141, l='ServerLevel[world]', x=40.50, y=-58.00, z=1.50] valor 10000.0 em BlockPos{x=40, y=-58, z=6}
+[09:43:57] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Ravager['Casco Bravo'/149, l='ServerLevel[world]', x=40.50, y=-58.00, z=6.50] died: Casco Bravo was slain by arcosiano using [Vara de Nível]
+[09:43:57] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Raiz Surda por player de FakePlayer['arcosiano'/141, l='ServerLevel[world]', x=40.50, y=-58.00, z=1.50] valor 10000.0 em BlockPos{x=40, y=-58, z=6}
+[09:43:57] [Server thread/INFO] [minecraft/LivingEntity]: Named entity IronGolem['Raiz Surda'/153, l='ServerLevel[world]', x=40.50, y=-58.00, z=6.50] died: Raiz Surda was slain by arcosiano using [Vara de Nível]
+[09:43:57] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Sevo Aldra, chefe dos Batedores por player de FakePlayer['arcosiano'/141, l='ServerLevel[world]', x=40.50, y=-58.00, z=1.50] valor 10000.0 em BlockPos{x=40, y=-58, z=6}
+[09:43:57] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Husk['Sevo Aldra, chefe dos Batedores'/155, l='ServerLevel[world]', x=40.50, y=-58.00, z=6.50] died: Sevo Aldra, chefe dos Batedores was slain by arcosiano using [Vara de Nível]
+[09:43:57] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Ilvane Torr, a Medideira por player de FakePlayer['arcosiano'/141, l='ServerLevel[world]', x=40.50, y=-58.00, z=1.50] valor 10000.0 em BlockPos{x=40, y=-58, z=6}
+[09:43:57] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Vindicator['Ilvane Torr, a Medideira'/159, l='ServerLevel[world]', x=40.50, y=-58.00, z=6.50] died: Ilvane Torr, a Medideira was slain by arcosiano using [Vara de Nível]
+[09:43:58] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'saga3:1' (1 tests)...
+[09:43:58] [Server thread/WARN] [br.co.db.ex.fo.st.Saga/]: DBU: saga de futuro protegida: versão de save não suportada: 99
+[09:43:58] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'saga1:1' (1 tests)...
+[09:43:58] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Orcal, o Guarda-Nível por player de FakePlayer['sagaA'/170, l='ServerLevel[world]', x=66.50, y=-58.00, z=1.50] valor 10000.0 em BlockPos{x=66, y=-58, z=6}
+[09:43:58] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Husk['Orcal, o Guarda-Nível'/173, l='ServerLevel[world]', x=66.50, y=-58.00, z=6.50] died: Orcal, o Guarda-Nível was slain by sagaA using [Vara de Nível]
+[09:43:58] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Par, o Aferidor por player de FakePlayer['sagaA'/170, l='ServerLevel[world]', x=66.50, y=-58.00, z=1.50] valor 10000.0 em BlockPos{x=66, y=-58, z=6}
+[09:43:58] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Vindicator['Par, o Aferidor'/178, l='ServerLevel[world]', x=66.50, y=-58.00, z=6.50] died: Par, o Aferidor was slain by sagaA using [Vara de Nível]
+[09:43:58] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Ímpar, o Aferidor por player de FakePlayer['sagaA'/170, l='ServerLevel[world]', x=66.50, y=-58.00, z=1.50] valor 10000.0 em BlockPos{x=62, y=-60, z=3}
+[09:43:58] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Vindicator['Ímpar, o Aferidor'/179, l='ServerLevel[world]', x=62.50, y=-60.00, z=3.50] died: Ímpar, o Aferidor was slain by sagaA using [Vara de Nível]
+[09:43:58] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Raiz Surda por player de FakePlayer['sagaA'/170, l='ServerLevel[world]', x=66.50, y=-58.00, z=1.50] valor 10000.0 em BlockPos{x=66, y=-58, z=6}
+[09:43:58] [Server thread/INFO] [minecraft/LivingEntity]: Named entity IronGolem['Raiz Surda'/186, l='ServerLevel[world]', x=66.50, y=-58.00, z=6.50] died: Raiz Surda was slain by sagaA using [Vara de Nível]
+[09:43:58] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Badalo Partido por player de FakePlayer['sagaA'/170, l='ServerLevel[world]', x=66.50, y=-58.00, z=1.50] valor 10000.0 em BlockPos{x=66, y=-58, z=6}
+[09:43:58] [Server thread/INFO] [minecraft/LivingEntity]: Named entity IronGolem['Badalo Partido'/190, l='ServerLevel[world]', x=66.50, y=-58.00, z=6.50] died: Badalo Partido was slain by sagaA using [Vara de Nível]
+[09:43:58] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Ilvane Torr, a Medideira por player de FakePlayer['sagaA'/170, l='ServerLevel[world]', x=66.50, y=-58.00, z=1.50] valor 10000.0 em BlockPos{x=66, y=-58, z=6}
+[09:43:58] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Vindicator['Ilvane Torr, a Medideira'/193, l='ServerLevel[world]', x=66.50, y=-58.00, z=6.50] died: Ilvane Torr, a Medideira was slain by sagaA using [Vara de Nível]
+[09:43:58] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'saga6:1' (1 tests)...
+[09:43:58] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'saga4:1' (1 tests)...
+[09:43:58] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Orcal, o Guarda-Nível por player de FakePlayer['intruso'/198, l='ServerLevel[world]', x=92.50, y=-58.00, z=1.50] valor 10000.0 em BlockPos{x=92, y=-58, z=6}
+[09:43:58] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Husk['Orcal, o Guarda-Nível'/201, l='ServerLevel[world]', x=92.50, y=-58.00, z=6.50] died: Orcal, o Guarda-Nível was slain by intruso
+[09:43:59] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'saga5:1' (1 tests)...
+[09:43:59] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'kame1:1' (1 tests)...
+[09:43:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_                                                  ]
+[09:43:59] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_                                                  ]
+[09:44:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_                                                  ]
+[09:44:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_                                                  ]
+[09:44:00] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['kame'/234, l='ServerLevel[world]', x=118.50, y=-58.00, z=1.50] valor 3.0 em BlockPos{x=118, y=-58, z=6}
+[09:44:00] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['kame'/234, l='ServerLevel[world]', x=118.50, y=-58.00, z=1.50] valor 3.0 em BlockPos{x=118, y=-58, z=6}
+[09:44:00] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['kame'/234, l='ServerLevel[world]', x=118.50, y=-58.00, z=1.50] valor 3.0 em BlockPos{x=118, y=-58, z=6}
+[09:44:00] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['kame'/234, l='ServerLevel[world]', x=118.50, y=-58.00, z=1.50] valor 3.0 em BlockPos{x=118, y=-58, z=6}
+[09:44:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_                                                  ]
+[09:44:00] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['kame'/234, l='ServerLevel[world]', x=118.50, y=-58.00, z=1.50] valor 3.0 em BlockPos{x=118, y=-58, z=6}
+[09:44:00] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['kame'/234, l='ServerLevel[world]', x=118.50, y=-58.00, z=1.50] valor 3.0 em BlockPos{x=118, y=-58, z=6}
+[09:44:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++_                                                  ]
+[09:44:00] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'duo9:1' (1 tests)...
+[09:44:00] [Server thread/INFO] [minecraft/PlayerList]: duoA[embedded] logged in with entity id 343 at (0.5, 61.0, 0.5)
+[09:44:00] [Server thread/INFO] [minecraft/MinecraftServer]: duoA joined the game
+[09:44:00] [Server thread/INFO] [minecraft/PlayerList]: duoB[embedded] logged in with entity id 345 at (0.5, 61.0, 0.5)
+[09:44:00] [Server thread/INFO] [minecraft/MinecraftServer]: duoB joined the game
+[09:44:01] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++_                                                 ]
+[09:44:01] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++_                                                 ]
+[09:44:01] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++_                                                 ]
+[09:44:01] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU duoB por player de ServerPlayer['duoA'/343, l='ServerLevel[world]', x=131.50, y=-58.00, z=1.50] valor 2.0 em BlockPos{x=131, y=-58, z=3}
+[09:44:01] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++_                                                 ]
+[09:44:01] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++_                                                 ]
+[09:44:01] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++_                                                 ]
+[09:44:02] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU duoB por player de ServerPlayer['duoA'/343, l='ServerLevel[world]', x=131.50, y=-58.00, z=1.50] valor 3.0 em BlockPos{x=131, y=-58, z=3}
+[09:44:02] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++_                                                 ]
+[09:44:02] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU duoB por player de ServerPlayer['duoA'/343, l='ServerLevel[world]', x=131.50, y=-58.00, z=1.50] valor 3.0 em BlockPos{x=131, y=-58, z=4}
+[09:44:02] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'kame3:1' (1 tests)...
+[09:44:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++_                                                ]
+[09:44:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++_                                                ]
+[09:44:02] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['mira'/366, l='ServerLevel[world]', x=144.50, y=-58.00, z=1.50] valor 3.0 em BlockPos{x=144, y=-58, z=6}
+[09:44:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++_                                                ]
+[09:44:02] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['mira'/366, l='ServerLevel[world]', x=144.50, y=-58.00, z=1.50] valor 3.0 em BlockPos{x=144, y=-58, z=6}
+[09:44:02] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['mira'/366, l='ServerLevel[world]', x=144.50, y=-58.00, z=1.50] valor 3.0 em BlockPos{x=144, y=-58, z=6}
+[09:44:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++_                                                ]
+[09:44:02] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'duo8:1' (1 tests)...
+[09:44:02] [Server thread/INFO] [minecraft/PlayerList]: duoA[embedded] logged in with entity id 368 at (0.5, 61.0, 0.5)
+[09:44:02] [Server thread/INFO] [minecraft/MinecraftServer]: duoA joined the game
+[09:44:02] [Server thread/INFO] [minecraft/PlayerList]: duoB[embedded] logged in with entity id 369 at (0.5, 61.0, 0.5)
+[09:44:02] [Server thread/INFO] [minecraft/MinecraftServer]: duoB joined the game
+[09:44:02] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++_                                               ]
+[09:44:02] [Server thread/INFO] [minecraft/PlayerList]: duoB[embedded] logged in with entity id 370 at (157.5, -58.0, 5.5)
+[09:44:02] [Server thread/INFO] [minecraft/MinecraftServer]: duoB joined the game
+[09:44:02] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'kame2:1' (1 tests)...
+[09:44:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_                                              ]
+[09:44:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_                                              ]
+[09:44:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_                                              ]
+[09:44:02] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['espirito'/371, l='ServerLevel[world]', x=170.50, y=-58.00, z=1.50] valor 3.6 em BlockPos{x=170, y=-58, z=6}
+[09:44:02] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['espirito'/371, l='ServerLevel[world]', x=170.50, y=-58.00, z=1.50] valor 3.6 em BlockPos{x=170, y=-58, z=6}
+[09:44:02] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['espirito'/371, l='ServerLevel[world]', x=170.50, y=-58.00, z=1.50] valor 3.6 em BlockPos{x=170, y=-58, z=6}
+[09:44:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_                                              ]
+[09:44:02] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['espirito'/371, l='ServerLevel[world]', x=170.50, y=-58.00, z=1.50] valor 3.6 em BlockPos{x=170, y=-58, z=6}
+[09:44:02] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['espirito'/371, l='ServerLevel[world]', x=170.50, y=-58.00, z=1.50] valor 3.6 em BlockPos{x=170, y=-58, z=6}
+[09:44:02] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['espirito'/371, l='ServerLevel[world]', x=170.50, y=-58.00, z=1.50] valor 3.6 em BlockPos{x=170, y=-58, z=6}
+[09:44:02] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++_                                              ]
+[09:44:02] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'poder1:1' (1 tests)...
+[09:44:02] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['poder'/374, l='ServerLevel[world]', x=183.50, y=-58.00, z=0.50] valor 2.0 em BlockPos{x=183, y=-58, z=2}
+[09:44:02] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++_                                             ]
+[09:44:02] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++_                                             ]
+[09:44:02] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++_                                             ]
+[09:44:02] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['poder'/374, l='ServerLevel[world]', x=183.50, y=-58.00, z=0.50] valor 2.6 em BlockPos{x=183, y=-58, z=2}
+[09:44:02] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'duo7:1' (1 tests)...
+[09:44:02] [Server thread/INFO] [minecraft/PlayerList]: duoA[embedded] logged in with entity id 376 at (0.5, 61.0, 0.5)
+[09:44:02] [Server thread/INFO] [minecraft/MinecraftServer]: duoA joined the game
+[09:44:02] [Server thread/INFO] [minecraft/PlayerList]: duoB[embedded] logged in with entity id 377 at (0.5, 61.0, 0.5)
+[09:44:02] [Server thread/INFO] [minecraft/MinecraftServer]: duoB joined the game
+[09:44:02] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Batedor do Vale por player de ServerPlayer['duoA'/376, l='ServerLevel[world]', x=196.50, y=-58.00, z=1.50] valor 1.0 em BlockPos{x=199, y=-58, z=4}
+[09:44:02] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Batedor do Vale por player de ServerPlayer['duoB'/377, l='ServerLevel[world]', x=196.50, y=-58.00, z=3.50] valor 1000.0 em BlockPos{x=199, y=-58, z=6}
+[09:44:02] [Server thread/INFO] [minecraft/MinecraftServer]: duoB has made the advancement [Monster Hunter]
+[09:44:02] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Zombie['Batedor do Vale'/379, l='ServerLevel[world]', x=199.50, y=-58.00, z=6.50] died: Batedor do Vale was slain by duoB
+[09:44:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++_                                            ]
+[09:44:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++_                                            ]
+[09:44:03] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Batedor do Vale por player de ServerPlayer['duoA'/376, l='ServerLevel[world]', x=196.50, y=-58.00, z=1.50] valor 1000.0 em BlockPos{x=199, y=-58, z=4}
+[09:44:03] [Server thread/INFO] [minecraft/MinecraftServer]: duoA has made the advancement [Monster Hunter]
+[09:44:03] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Zombie['Batedor do Vale'/378, l='ServerLevel[world]', x=199.50, y=-58.00, z=4.50] died: Batedor do Vale was slain by duoA
+[09:44:03] [Server thread/INFO] [minecraft/PlayerList]: duoC[embedded] logged in with entity id 383 at (0.5, 61.0, 0.5)
+[09:44:03] [Server thread/INFO] [minecraft/MinecraftServer]: duoC joined the game
+[09:44:03] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Batedor do Vale por player de ServerPlayer['duoA'/376, l='ServerLevel[world]', x=196.50, y=-58.00, z=1.50] valor 1000.0 em BlockPos{x=199, y=-58, z=4}
+[09:44:03] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Zombie['Batedor do Vale'/384, l='ServerLevel[world]', x=199.50, y=-58.00, z=4.50] died: Batedor do Vale was slain by duoA
+[09:44:03] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'kame5:1' (1 tests)...
+[09:44:03] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++_                                           ]
+[09:44:03] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU fragil por mob de IronGolem['Iron Golem'/393, l='ServerLevel[world]', x=209.50, y=-58.00, z=6.50] valor 4.0 em BlockPos{x=209, y=-58, z=1}
+[09:44:03] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++_                                           ]
+[09:44:03] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++_                                           ]
+[09:44:03] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++_                                           ]
+[09:44:03] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'kame4:1' (1 tests)...
+[09:44:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                                          ]
+[09:44:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                                          ]
+[09:44:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                                          ]
+[09:44:03] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++_                                          ]
+[09:44:03] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'duo6:1' (1 tests)...
+[09:44:03] [Server thread/INFO] [minecraft/PlayerList]: duoA[embedded] logged in with entity id 400 at (0.5, 61.0, 0.5)
+[09:44:03] [Server thread/INFO] [minecraft/MinecraftServer]: duoA joined the game
+[09:44:03] [Server thread/INFO] [minecraft/PlayerList]: duoB[embedded] logged in with entity id 401 at (0.5, 61.0, 0.5)
+[09:44:03] [Server thread/INFO] [minecraft/MinecraftServer]: duoB joined the game
+[09:44:03] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++_                                         ]
+[09:44:03] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++_                                         ]
+[09:44:03] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++_                                         ]
+[09:44:03] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++_                                         ]
+[09:44:03] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++_                                         ]
+[09:44:03] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++_                                         ]
+[09:44:03] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de ServerPlayer['duoA'/400, l='ServerLevel[world]', x=235.50, y=-58.00, z=1.50] valor 3.0 em BlockPos{x=235, y=-58, z=5}
+[09:44:03] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de ServerPlayer['duoB'/401, l='ServerLevel[world]', x=235.50, y=-58.00, z=8.50] valor 3.0 em BlockPos{x=235, y=-58, z=5}
+[09:44:03] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de ServerPlayer['duoA'/400, l='ServerLevel[world]', x=235.50, y=-58.00, z=1.50] valor 3.0 em BlockPos{x=235, y=-58, z=5}
+[09:44:03] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de ServerPlayer['duoB'/401, l='ServerLevel[world]', x=235.50, y=-58.00, z=8.50] valor 3.0 em BlockPos{x=235, y=-58, z=5}
+[09:44:03] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de ServerPlayer['duoA'/400, l='ServerLevel[world]', x=235.50, y=-58.00, z=1.50] valor 3.0 em BlockPos{x=235, y=-58, z=5}
+[09:44:03] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de ServerPlayer['duoB'/401, l='ServerLevel[world]', x=235.50, y=-58.00, z=8.50] valor 3.0 em BlockPos{x=235, y=-58, z=5}
+[09:44:03] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de ServerPlayer['duoA'/400, l='ServerLevel[world]', x=235.50, y=-58.00, z=1.50] valor 3.0 em BlockPos{x=235, y=-58, z=5}
+[09:44:03] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de ServerPlayer['duoB'/401, l='ServerLevel[world]', x=235.50, y=-58.00, z=8.50] valor 3.0 em BlockPos{x=235, y=-58, z=5}
+[09:44:03] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++_                                         ]
+[09:44:03] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de ServerPlayer['duoA'/400, l='ServerLevel[world]', x=235.50, y=-58.00, z=1.50] valor 3.0 em BlockPos{x=235, y=-58, z=5}
+[09:44:03] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de ServerPlayer['duoB'/401, l='ServerLevel[world]', x=235.50, y=-58.00, z=8.50] valor 3.0 em BlockPos{x=235, y=-58, z=5}
+[09:44:03] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de ServerPlayer['duoA'/400, l='ServerLevel[world]', x=235.50, y=-58.00, z=1.50] valor 3.0 em BlockPos{x=235, y=-58, z=5}
+[09:44:03] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de ServerPlayer['duoB'/401, l='ServerLevel[world]', x=235.50, y=-58.00, z=8.50] valor 3.0 em BlockPos{x=235, y=-58, z=5}
+[09:44:04] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++_                                         ]
+[09:44:04] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'duo5:1' (1 tests)...
+[09:44:04] [Server thread/INFO] [minecraft/PlayerList]: duoA[embedded] logged in with entity id 404 at (0.5, 61.0, 0.5)
+[09:44:04] [Server thread/INFO] [minecraft/MinecraftServer]: duoA joined the game
+[09:44:04] [Server thread/INFO] [minecraft/PlayerList]: duoB[embedded] logged in with entity id 405 at (0.5, 61.0, 0.5)
+[09:44:04] [Server thread/INFO] [minecraft/MinecraftServer]: duoB joined the game
+[09:44:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++_                                        ]
+[09:44:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++_                                        ]
+[09:44:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++_                                        ]
+[09:44:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++_                                        ]
+[09:44:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++_                                        ]
+[09:44:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++_                                        ]
+[09:44:04] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU duoB por player de ServerPlayer['duoA'/404, l='ServerLevel[world]', x=248.50, y=-58.00, z=1.50] valor 3.0 em BlockPos{x=248, y=-58, z=5}
+[09:44:04] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU duoA por player de ServerPlayer['duoB'/405, l='ServerLevel[world]', x=248.50, y=-58.00, z=5.50] valor 3.0 em BlockPos{x=248, y=-58, z=1}
+[09:44:04] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU duoB por player de ServerPlayer['duoA'/404, l='ServerLevel[world]', x=248.50, y=-58.00, z=1.50] valor 3.0 em BlockPos{x=248, y=-58, z=5}
+[09:44:04] [Server thread/INFO] [minecraft/MinecraftServer]: duoB was slain by duoA
+[09:44:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++_                                        ]
+[09:44:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++_                                        ]
+[09:44:04] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'duo13:1' (1 tests)...
+[09:44:04] [Server thread/INFO] [minecraft/PlayerList]: duoA[embedded] logged in with entity id 409 at (0.5, 61.0, 0.5)
+[09:44:04] [Server thread/INFO] [minecraft/MinecraftServer]: duoA joined the game
+[09:44:04] [Server thread/INFO] [minecraft/PlayerList]: duoB[embedded] logged in with entity id 410 at (0.5, 61.0, 0.5)
+[09:44:04] [Server thread/INFO] [minecraft/MinecraftServer]: duoB joined the game
+[09:44:04] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Orcal, o Guarda-Nível por player de ServerPlayer['duoA'/409, l='ServerLevel[world]', x=261.50, y=-58.00, z=1.50] valor 10000.0 em BlockPos{x=261, y=-58, z=6}
+[09:44:04] [Server thread/INFO] [minecraft/MinecraftServer]: duoA has made the advancement [Monster Hunter]
+[09:44:04] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Husk['Orcal, o Guarda-Nível'/415, l='ServerLevel[world]', x=261.50, y=-58.00, z=6.50] died: Orcal, o Guarda-Nível was slain by duoA using [Vara de Nível]
+[09:44:04] [Server thread/INFO] [minecraft/PlayerList]: duoC[embedded] logged in with entity id 420 at (0.5, 61.0, 0.5)
+[09:44:04] [Server thread/INFO] [minecraft/MinecraftServer]: duoC joined the game
+[09:44:04] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Orcal, o Guarda-Nível por player de ServerPlayer['duoA'/409, l='ServerLevel[world]', x=261.50, y=-58.00, z=1.50] valor 10000.0 em BlockPos{x=261, y=-58, z=6}
+[09:44:04] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Husk['Orcal, o Guarda-Nível'/423, l='ServerLevel[world]', x=261.50, y=-58.00, z=6.50] died: Orcal, o Guarda-Nível was slain by duoA using [Vara de Nível]
+[09:44:04] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'duo4:1' (1 tests)...
+[09:44:04] [Server thread/INFO] [minecraft/PlayerList]: duoA[embedded] logged in with entity id 427 at (0.5, 61.0, 0.5)
+[09:44:04] [Server thread/INFO] [minecraft/MinecraftServer]: duoA joined the game
+[09:44:04] [Server thread/INFO] [minecraft/PlayerList]: duoB[embedded] logged in with entity id 428 at (0.5, 61.0, 0.5)
+[09:44:04] [Server thread/INFO] [minecraft/MinecraftServer]: duoB joined the game
+[09:44:04] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++_                                      ]
+[09:44:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++_                                      ]
+[09:44:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++_                                      ]
+[09:44:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++_                                      ]
+[09:44:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++_                                      ]
+[09:44:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++_                                      ]
+[09:44:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++_                                      ]
+[09:44:05] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'duo3:1' (1 tests)...
+[09:44:05] [Server thread/INFO] [minecraft/PlayerList]: duoA[embedded] logged in with entity id 432 at (0.5, 61.0, 0.5)
+[09:44:05] [Server thread/INFO] [minecraft/MinecraftServer]: duoA joined the game
+[09:44:05] [Server thread/INFO] [minecraft/PlayerList]: duoB[embedded] logged in with entity id 433 at (0.5, 61.0, 0.5)
+[09:44:05] [Server thread/INFO] [minecraft/MinecraftServer]: duoB joined the game
+[09:44:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++_                                     ]
+[09:44:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++_                                     ]
+[09:44:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++_                                     ]
+[09:44:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++_                                     ]
+[09:44:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++_                                     ]
+[09:44:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++_                                     ]
+[09:44:05] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU duoB por player de ServerPlayer['duoA'/432, l='ServerLevel[world]', x=287.50, y=-58.00, z=1.50] valor 3.0 em BlockPos{x=287, y=-58, z=5}
+[09:44:05] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU duoB por player de ServerPlayer['duoA'/432, l='ServerLevel[world]', x=287.50, y=-58.00, z=1.50] valor 3.0 em BlockPos{x=287, y=-58, z=5}
+[09:44:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++_                                     ]
+[09:44:05] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU duoB por player de ServerPlayer['duoA'/432, l='ServerLevel[world]', x=287.50, y=-58.00, z=1.46] valor 3.0 em BlockPos{x=287, y=-58, z=5}
+[09:44:05] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU duoB por player de ServerPlayer['duoA'/432, l='ServerLevel[world]', x=287.50, y=-58.00, z=1.29] valor 3.0 em BlockPos{x=287, y=-58, z=5}
+[09:44:05] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU duoB por player de ServerPlayer['duoA'/432, l='ServerLevel[world]', x=287.50, y=-58.00, z=1.05] valor 3.0 em BlockPos{x=287, y=-58, z=5}
+[09:44:05] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU duoB por player de ServerPlayer['duoA'/432, l='ServerLevel[world]', x=287.50, y=-58.00, z=0.80] valor 3.0 em BlockPos{x=287, y=-58, z=5}
+[09:44:05] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++_                                     ]
+[09:44:05] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'duo2:1' (1 tests)...
+[09:44:05] [Server thread/INFO] [minecraft/PlayerList]: duoA[embedded] logged in with entity id 454 at (0.5, 61.0, 0.5)
+[09:44:05] [Server thread/INFO] [minecraft/MinecraftServer]: duoA joined the game
+[09:44:05] [Server thread/INFO] [minecraft/PlayerList]: duoB[embedded] logged in with entity id 455 at (0.5, 61.0, 0.5)
+[09:44:05] [Server thread/INFO] [minecraft/MinecraftServer]: duoB joined the game
+[09:44:05] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++_                                    ]
+[09:44:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++_                                    ]
+[09:44:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++_                                    ]
+[09:44:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++_                                    ]
+[09:44:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++_                                    ]
+[09:44:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++_                                    ]
+[09:44:06] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU duoB por player de ServerPlayer['duoA'/454, l='ServerLevel[world]', x=300.50, y=-58.00, z=1.50] valor 3.0 em BlockPos{x=300, y=-58, z=5}
+[09:44:06] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU duoB por player de ServerPlayer['duoA'/454, l='ServerLevel[world]', x=300.50, y=-58.00, z=1.50] valor 3.0 em BlockPos{x=300, y=-58, z=5}
+[09:44:06] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU duoB por player de ServerPlayer['duoA'/454, l='ServerLevel[world]', x=300.50, y=-58.00, z=1.50] valor 3.0 em BlockPos{x=300, y=-58, z=5}
+[09:44:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++_                                    ]
+[09:44:06] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU duoB por player de ServerPlayer['duoA'/454, l='ServerLevel[world]', x=300.50, y=-58.00, z=1.50] valor 3.0 em BlockPos{x=300, y=-58, z=5}
+[09:44:06] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU duoB por player de ServerPlayer['duoA'/454, l='ServerLevel[world]', x=300.50, y=-58.00, z=1.50] valor 3.0 em BlockPos{x=300, y=-58, z=5}
+[09:44:06] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU duoB por player de ServerPlayer['duoA'/454, l='ServerLevel[world]', x=300.50, y=-58.00, z=1.50] valor 3.0 em BlockPos{x=300, y=-58, z=5}
+[09:44:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++_                                    ]
+[09:44:06] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'duo1:1' (1 tests)...
+[09:44:06] [Server thread/INFO] [minecraft/PlayerList]: duoA[embedded] logged in with entity id 558 at (0.5, 61.0, 0.5)
+[09:44:06] [Server thread/INFO] [minecraft/MinecraftServer]: duoA joined the game
+[09:44:06] [Server thread/INFO] [minecraft/PlayerList]: duoB[embedded] logged in with entity id 559 at (0.5, 61.0, 0.5)
+[09:44:06] [Server thread/INFO] [minecraft/MinecraftServer]: duoB joined the game
+[09:44:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++_                                   ]
+[09:44:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++_                                   ]
+[09:44:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++_                                   ]
+[09:44:06] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU duoB por player de ServerPlayer['duoA'/558, l='ServerLevel[world]', x=313.50, y=-58.00, z=1.50] valor 2.0 em BlockPos{x=313, y=-58, z=3}
+[09:44:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++_                                   ]
+[09:44:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++_                                   ]
+[09:44:06] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU duoB por player de ServerPlayer['duoA'/558, l='ServerLevel[world]', x=313.50, y=-58.00, z=1.50] valor 2.0 em BlockPos{x=313, y=-58, z=3}
+[09:44:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++_                                   ]
+[09:44:06] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU duoB por player de ServerPlayer['duoA'/558, l='ServerLevel[world]', x=313.50, y=-58.00, z=1.50] valor 2.0 em BlockPos{x=313, y=-58, z=3}
+[09:44:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++_                                   ]
+[09:44:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++_                                   ]
+[09:44:06] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU duoB por player de ServerPlayer['duoA'/558, l='ServerLevel[world]', x=313.50, y=-58.00, z=1.50] valor 2.0 em BlockPos{x=313, y=-58, z=3}
+[09:44:06] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU duoA por player de ServerPlayer['duoB'/559, l='ServerLevel[world]', x=313.50, y=-58.00, z=3.50] valor 2.0 em BlockPos{x=313, y=-58, z=1}
+[09:44:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++_                                   ]
+[09:44:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++_                                   ]
+[09:44:06] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU duoB por player de ServerPlayer['duoA'/558, l='ServerLevel[world]', x=313.50, y=-58.00, z=1.50] valor 2.0 em BlockPos{x=313, y=-58, z=3}
+[09:44:06] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'pose1:1' (1 tests)...
+[09:44:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++_                                  ]
+[09:44:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++_                                  ]
+[09:44:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++_                                  ]
+[09:44:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++_                                  ]
+[09:44:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++_                                  ]
+[09:44:06] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++_                                  ]
+[09:44:06] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'formas4:1' (1 tests)...
+[09:44:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                                 ]
+[09:44:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                                 ]
+[09:44:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                                 ]
+[09:44:06] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                                 ]
+[09:44:07] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++_                                 ]
+[09:44:07] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['semki'/562, l='ServerLevel[world]', x=339.50, y=-58.00, z=0.50] valor 1.7 em BlockPos{x=339, y=-58, z=2}
+[09:44:07] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['semki'/562, l='ServerLevel[world]', x=339.50, y=-58.00, z=0.50] valor 1.7 em BlockPos{x=339, y=-58, z=2}
+[09:44:07] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'formas3:1' (1 tests)...
+[09:44:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_                                ]
+[09:44:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_                                ]
+[09:44:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_                                ]
+[09:44:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_                                ]
+[09:44:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++_                                ]
+[09:44:07] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'formas2:1' (1 tests)...
+[09:44:07] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++_                               ]
+[09:44:07] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++_                               ]
+[09:44:07] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++_                               ]
+[09:44:07] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'formas1:1' (1 tests)...
+[09:44:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                              ]
+[09:44:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                              ]
+[09:44:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                              ]
+[09:44:07] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['troca'/572, l='ServerLevel[world]', x=378.50, y=-58.00, z=0.50] valor 2.0 em BlockPos{x=378, y=-58, z=2}
+[09:44:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                              ]
+[09:44:07] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++_                              ]
+[09:44:08] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'duo10:1' (1 tests)...
+[09:44:08] [Server thread/INFO] [minecraft/PlayerList]: duoA[embedded] logged in with entity id 671 at (0.5, 61.0, 0.5)
+[09:44:08] [Server thread/INFO] [minecraft/MinecraftServer]: duoA joined the game
+[09:44:08] [Server thread/INFO] [minecraft/PlayerList]: duoB[embedded] logged in with entity id 672 at (0.5, 61.0, 0.5)
+[09:44:08] [Server thread/INFO] [minecraft/MinecraftServer]: duoB joined the game
+[09:44:08] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++_                             ]
+[09:44:08] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++_                             ]
+[09:44:08] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++_                             ]
+[09:44:08] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++_                             ]
+[09:44:08] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++_                             ]
+[09:44:08] [Server thread/INFO] [minecraft/PlayerList]: duoC[embedded] logged in with entity id 718 at (0.5, 61.0, 0.5)
+[09:44:08] [Server thread/INFO] [minecraft/MinecraftServer]: duoC joined the game
+[09:44:08] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++_                             ]
+[09:44:08] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU duoB por player de ServerPlayer['duoA'/671, l='ServerLevel[world]', x=391.50, y=-58.00, z=1.50] valor 2.0 em BlockPos{x=391, y=-58, z=3}
+[09:44:08] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU duoB por player de ServerPlayer['duoA'/671, l='ServerLevel[world]', x=391.50, y=-58.00, z=1.50] valor 2.0 em BlockPos{x=391, y=-58, z=3}
+[09:44:08] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++_                             ]
+[09:44:08] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU duoB por player de ServerPlayer['duoA'/671, l='ServerLevel[world]', x=391.50, y=-58.00, z=1.50] valor 3.0 em BlockPos{x=391, y=-58, z=3}
+[09:44:08] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU duoB por player de ServerPlayer['duoA'/671, l='ServerLevel[world]', x=391.50, y=-58.00, z=1.50] valor 5.0 em BlockPos{x=391, y=-58, z=3}
+[09:44:08] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++_                             ]
+[09:44:09] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'defaultBatch:1' (25 tests)...
+[09:44:09] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU resist por mob de Zombie['Zombie'/735, l='ServerLevel[world]', x=404.50, y=-58.00, z=4.50] valor 10.0 em BlockPos{x=404, y=-58, z=1}
+[09:44:09] [Server thread/WARN] [minecraft/PlayerDataStorage]: Failed to load player data for corrompido
+[09:44:09] [Server thread/WARN] [br.co.db.ex.fo.SaveRecovery/]: DBU: progresso do jogador 91e176e1-27b9-4fb2-961c-039a5cc3e7a0 recuperado da gravacao anterior.
+[09:44:09] [Server thread/WARN] [br.co.db.ex.fo.SaveRecovery/]: DBU: progresso do jogador 3551cf09-6b05-4975-b489-a05f17589f3d recuperado da gravacao anterior.
+[09:44:09] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU defesa por mob de Zombie['Zombie'/752, l='ServerLevel[world]', x=495.50, y=-58.00, z=4.50] valor 4.0 em BlockPos{x=495, y=-58, z=1}
+[09:44:09] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['atributo'/753, l='ServerLevel[world]', x=1.50, y=-58.00, z=15.50] valor 2.16 em BlockPos{x=1, y=-58, z=17}
+[09:44:09] [Server thread/WARN] [br.co.db.ex.fo.SaveRecovery/]: DBU: progresso do jogador 9b63689b-049b-4b23-81fb-00452a5ffa07 recuperado da gravacao anterior.
+[09:44:09] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['folego'/759, l='ServerLevel[world]', x=40.50, y=-58.00, z=15.50] valor 1.0 em BlockPos{x=40, y=-58, z=17}
+[09:44:09] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Pig por player de FakePlayer['rajada'/763, l='ServerLevel[world]', x=66.50, y=-58.00, z=15.50] valor 4.0 em BlockPos{x=66, y=-58, z=19}
+[09:44:09] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Zombie por player de FakePlayer['lote'/766, l='ServerLevel[world]', x=92.50, y=-58.00, z=15.50] valor 1000.0 em BlockPos{x=92, y=-58, z=17}
+[09:44:09] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Pig por player de FakePlayer['lote'/766, l='ServerLevel[world]', x=92.50, y=-58.00, z=15.50] valor 1000.0 em BlockPos{x=92, y=-58, z=17}
+[09:44:09] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Zombie por magic de null valor 1000.0 em BlockPos{x=92, y=-58, z=17}
+[09:44:09] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Zombie por player de FakePlayer['lote'/766, l='ServerLevel[world]', x=92.50, y=-58.00, z=15.50] valor 1000.0 em BlockPos{x=92, y=-58, z=17}
+[09:44:09] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Batedor do Vale por player de FakePlayer['batedor'/797, l='ServerLevel[world]', x=92.50, y=-58.00, z=29.50] valor 1.0 em BlockPos{x=95, y=-58, z=32}
+[09:44:09] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Batedor do Vale por onFire de null valor 1000.0 em BlockPos{x=95, y=-58, z=32}
+[09:44:09] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Zombie['Batedor do Vale'/798, l='ServerLevel[world]', x=95.50, y=-58.00, z=32.50] died: Batedor do Vale was burnt to a crisp whilst fighting batedor
+[09:44:09] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['combo'/792, l='ServerLevel[world]', x=40.50, y=-58.00, z=29.50] valor 2.0 em BlockPos{x=40, y=-58, z=31}
+[09:44:10] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['tecnica'/790, l='ServerLevel[world]', x=27.50, y=-58.00, z=29.50] valor 3.0 em BlockPos{x=27, y=-58, z=34}
+[09:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++_++_+_+___+++___+__+_    ]
+[09:44:10] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU defesa por mob de Zombie['Zombie'/752, l='ServerLevel[world]', x=495.50, y=-58.00, z=7.48] valor 4.0 em BlockPos{x=495, y=-58, z=1}
+[09:44:10] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU defesa por mob de Zombie['Zombie'/752, l='ServerLevel[world]', x=495.50, y=-58.00, z=7.48] valor 4.0 em BlockPos{x=495, y=-58, z=1}
+[09:44:10] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU defesa por mob de Zombie['Zombie'/752, l='ServerLevel[world]', x=495.50, y=-58.00, z=7.48] valor 4.0 em BlockPos{x=495, y=-58, z=1}
+[09:44:10] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['combo'/792, l='ServerLevel[world]', x=40.50, y=-58.00, z=29.50] valor 2.0 em BlockPos{x=40, y=-58, z=31}
+[09:44:10] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['combo'/792, l='ServerLevel[world]', x=40.50, y=-58.00, z=29.50] valor 3.0 em BlockPos{x=40, y=-58, z=31}
+[09:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++_++_+_+___+++___+__+_    ]
+[09:44:10] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU defesa por mob de Zombie['Zombie'/752, l='ServerLevel[world]', x=495.50, y=-58.00, z=7.48] valor 4.0 em BlockPos{x=495, y=-58, z=1}
+[09:44:10] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Pig por player de FakePlayer['rajada'/763, l='ServerLevel[world]', x=66.50, y=-58.00, z=15.50] valor 4.0 em BlockPos{x=66, y=-58, z=20}
+[09:44:10] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['combo'/792, l='ServerLevel[world]', x=40.50, y=-58.00, z=29.50] valor 5.0 em BlockPos{x=40, y=-58, z=31}
+[09:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++_++++++__+++++__+__+_    ]
+[09:44:10] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['tecnica'/790, l='ServerLevel[world]', x=27.50, y=-58.00, z=29.50] valor 12.0 em BlockPos{x=27, y=-58, z=34}
+[09:44:10] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['forma'/761, l='ServerLevel[world]', x=53.50, y=-58.00, z=15.50] valor 2.3 em BlockPos{x=53, y=-58, z=17}
+[09:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++_++++++++++++++++__++    ]
+[09:44:10] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Batedor do Vale por player de FakePlayer['ciclo'/740, l='ServerLevel[world]', x=456.50, y=-58.00, z=1.50] valor 1000.0 em BlockPos{x=459, y=-58, z=4}
+[09:44:10] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Zombie['Batedor do Vale'/977, l='ServerLevel[world]', x=459.50, y=-58.00, z=4.50] died: Batedor do Vale was slain by ciclo
+[09:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++++++_+++    ]
+[09:44:10] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'duo11:1' (1 tests)...
+[09:44:10] [Server thread/INFO] [minecraft/PlayerList]: duoA[embedded] logged in with entity id 981 at (0.5, 61.0, 0.5)
+[09:44:10] [Server thread/INFO] [minecraft/MinecraftServer]: duoA joined the game
+[09:44:10] [Server thread/INFO] [minecraft/PlayerList]: duoB[embedded] logged in with entity id 982 at (0.5, 61.0, 0.5)
+[09:44:10] [Server thread/INFO] [minecraft/MinecraftServer]: duoB joined the game
+[09:44:10] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'duo12:1' (1 tests)...
+[09:44:10] [Server thread/INFO] [minecraft/PlayerList]: duoA[embedded] logged in with entity id 986 at (0.5, 61.0, 0.5)
+[09:44:10] [Server thread/INFO] [minecraft/MinecraftServer]: duoA joined the game
+[09:44:10] [Server thread/INFO] [minecraft/PlayerList]: duoB[embedded] logged in with entity id 987 at (0.5, 61.0, 0.5)
+[09:44:10] [Server thread/INFO] [minecraft/MinecraftServer]: duoB joined the game
+[09:44:10] [Server thread/INFO] [minecraft/PlayerList]: duoA[embedded] logged in with entity id 994 at (27.5, -58.0, 43.5)
+[09:44:10] [Server thread/INFO] [minecraft/MinecraftServer]: duoA joined the game
+[09:44:10] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Orcal, o Guarda-Nível por player de ServerPlayer['duoB'/987, l='ServerLevel[world]', x=27.50, y=-58.00, z=45.50] valor 10000.0 em BlockPos{x=27, y=-60, z=40}
+[09:44:10] [Server thread/INFO] [minecraft/MinecraftServer]: duoB has made the advancement [Monster Hunter]
+[09:44:10] [Server thread/INFO] [minecraft/LivingEntity]: Named entity Husk['Orcal, o Guarda-Nível'/993, l='ServerLevel[world]', x=27.50, y=-60.00, z=40.50] died: Orcal, o Guarda-Nível was slain by duoB using [Vara de Nível]
+[09:44:10] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'poder3:1' (1 tests)...
+[09:44:10] [Server thread/INFO] [br.co.db.ex.fo.ga.TestWatch/]: DBU_FERIU Iron Golem por player de FakePlayer['dominio'/999, l='ServerLevel[world]', x=40.50, y=-58.00, z=42.50] valor 3.0 em BlockPos{x=40, y=-58, z=45}
+[09:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_ ]
+[09:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_ ]
+[09:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_ ]
+[09:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_ ]
+[09:44:10] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'poder2:1' (1 tests)...
+[09:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++]
+[09:44:10] [Server thread/INFO] [minecraft/GameTestServer]: ========= 60 GAME TESTS COMPLETE ======================
+[09:44:10] [Server thread/INFO] [minecraft/GameTestServer]: All 60 required tests passed :)
+[09:44:10] [Server thread/INFO] [minecraft/GameTestServer]: ====================================================
+[09:44:10] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[09:44:10] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[09:44:10] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[09:44:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[09:44:14] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[09:44:14] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[09:44:14] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[09:44:14] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[09:44:14] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[09:44:14] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+[09:44:14] [Server thread/INFO] [minecraft/GameTestServer]: Game test server shutting down
+
+[Incubating] Problems report is available at: file:///%USERPROFILE%/Downloads/DBU-dev/lab/TX153-BOOTSTRAP/projeto/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 53s
+4 actionable tasks: 2 executed, 2 up-to-date
+Configuration cache entry stored.

@@ -1,0 +1,8 @@
+# Baixa em paralelo as bibliotecas oficiais que faltam na instancia descartavel e confere o SHA-1 de todas.
+$ErrorActionPreference='Stop'; $tx=$PSScriptRoot; $inst="$tx\instancia"; $v=@()
+foreach($n in '1.20.1-forge-47.4.32','1.20.1'){ $j="$inst\versions\$n\$n.json"; if(-not (Test-Path $j)){ $m=(Invoke-RestMethod 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json').versions | Where-Object id -eq $n; curl.exe -sSf -o $j $m.url; if($LASTEXITCODE){throw 'json'}; if((Get-FileHash $j -Algorithm SHA1).Hash -ne $m.sha1){throw 'sha1 do json'} }; $v+=[IO.File]::ReadAllText($j) | ConvertFrom-Json }
+$libs=foreach($l in $v.libraries){ $ok=$true; if($l.rules){ $ok=$false; foreach($r in $l.rules){ if(-not $r.os -or $r.os.name -eq 'windows'){ $ok=$r.action -eq 'allow' } } }; if($ok -and $l.name -notmatch 'natives-windows-(arm64|x86)$' -and $l.downloads.artifact){ $l.downloads.artifact } }
+$cfg=foreach($a in $libs){ $d="$inst\libraries\$($a.path)"; if(-not (Test-Path $d) -and $a.url){ "url = `"$($a.url)`""; "output = `"$($d.Replace('\','/'))`"" } }
+if($cfg){ [IO.File]::WriteAllLines("$tx\logs\curl.cfg",[string[]]$cfg); curl.exe -sSfL --parallel --parallel-max 12 --create-dirs -K "$tx\logs\curl.cfg"; if($LASTEXITCODE){throw 'download'} }
+$mal=0; foreach($a in $libs){ if((Get-FileHash "$inst\libraries\$($a.path)" -Algorithm SHA1).Hash -ne $a.sha1){ $mal++; $a.path } }
+"bibliotecas $(@($libs).Count), sha1 errado $mal"; if($mal){exit 1}
