@@ -1,0 +1,8 @@
+OMEGA repeat — 2026-12-27
+Clean temporary directory: /tmp/dbu-tx147-omega-clean
+Command: python3 test_reward_atomicity.py
+Result: 6 tests PASS, 0 FAIL, 0.161 s.
+Script SHA-256: b6bbaf6ba47faf1fd5506d9bd6341848b869777322d15fbb5cf451d4add796ed
+Repeat output SHA-256: 9ee528645968a6f753d988d4a0c781cb516cf459b158f6efd4de1ef4e57cd418
+
+Scope note: repeat execution in a clean temporary directory by the same runtime, not an independent human/agent audit and not a separate operating system. ARGUS independent audit remains pending.
