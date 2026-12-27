@@ -24,7 +24,8 @@ public final class ProfileStore {
         String[] strings = {"race","stage","dimension"};
         String[] ints = {"version","ki","mastery"};
         String[] longs = {"tp","lastMental","lastPhysical","lastCharge"};
-        String[] bytes = {"physical","mental","rewarded"};
+        // TX158 (27/12/2026): mentalSkipped is part of SAVE_VERSION 1 and must not default silently.
+        String[] bytes = {"physical","mental","mentalSkipped","rewarded"};
         String[] doubles = {"originX","originY","originZ"};
         for (String s:strings) if (!tag.contains(s,Tag.TAG_STRING)) return new ReadResult(State.PROTECTED,null);
         for (String s:ints) if (!tag.contains(s,Tag.TAG_INT)) return new ReadResult(State.PROTECTED,null);
