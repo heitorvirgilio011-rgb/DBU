@@ -13,7 +13,7 @@ import java.util.Map;
 
 public final class ProgressionSelfTest {
     public static void main(String[] args) {
-        buying(); bulk(); combat(); effects(); saving(); stamina();
+        buying(); bulk(); combat(); effects(); saving(); stamina(); missionRewardIdempotency();
         finish("ProgressionSelfTest");
     }
     private static PlayerProfile rich(long tp) { PlayerProfile p = new PlayerProfile(RaceId.SAIYAJIN); p.grantStoryTp(tp); return p; }
@@ -89,6 +89,31 @@ public final class ProgressionSelfTest {
         Map<String, Integer> broken = new HashMap<>(); broken.put("forca", null);
         rejects(() -> AttributeLevels.restore(broken), "nulo");
         rejects(() -> AttributeLevels.restore(null), "sem dados");
+    }
+
+    /** A recompensa de missão deve sobreviver à restauração e continuar sendo paga uma única vez. */
+    private static void missionRewardIdempotency() {
+        PlayerProfile p = new PlayerProfile(RaceId.SAIYAJIN);
+        that(p.startMission(0, 64, 0, "minecraft:overworld"), "missão inicia uma vez");
+        that(!p.startMission(0, 64, 0, "minecraft:overworld"), "missão não reinicia");
+        that(p.finishExplore(100, 64, 0, "minecraft:overworld"), "exploração válida");
+        that(p.physicalTraining(1_000), "treino físico disponível");
+        that(p.skipMentalRoute(), "rota básica libera combate");
+        long before = p.tp();
+        that(p.completeMission(), "primeira conclusão paga");
+        long afterPayment = p.tp();
+        that(afterPayment > before && p.missionRewarded(), "pagamento marca recompensa");
+        that(!p.completeMission() && p.tp() == afterPayment, "segunda conclusão não duplica");
+
+        PlayerProfile restored = PlayerProfile.restore(
+                p.race().id(), p.tp(), p.ki(), p.mentalMastery(),
+                p.lastMentalRewardTick(), p.lastPhysicalRewardTick(), p.lastKiChargeTick(),
+                p.stage().name(), p.didPhysical(), p.didMental(), p.mentalSkipped(),
+                p.missionRewarded(), p.originX(), p.originY(), p.originZ(), p.originDimension());
+        that(restored.stage() == br.com.dbu.experimental.core.MissionStage.COMPLETED
+                && restored.missionRewarded(), "estado pago sobrevive à restauração");
+        that(!restored.completeMission() && restored.tp() == afterPayment,
+                "relog lógico não duplica recompensa");
     }
 
     private static void stamina() {
