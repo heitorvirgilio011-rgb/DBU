@@ -79,4 +79,4 @@ Nenhuma alteração em main, nenhum merge, nenhuma instalação de Minecraft ou 
 
 ## Correção de governança
 
-A estrutura apresentada pelo fundador contém 12 setores listados, totalizando 60 funções (5+6+7+6+5+4+4+3+4+2+6+6 = 58? Revisar contagem antes de fechar). A meta declarada de 14 setores/60 funções não pode ser certificada até ATHENA reconciliar os dois setores ausentes e duas funções faltantes.
+A estrutura apresentada pelo fundador contém 12 setores listados e 58 funções (5+6+7+6+5+4+4+3+4+2+6+6 = 58). A meta declarada de 14 setores/60 funções não pode ser certificada até ATHENA reconciliar os dois setores ausentes e duas funções faltantes.
