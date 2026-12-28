@@ -1,0 +1,29 @@
+{
+  "audit": "TX172",
+  "date_utc": "2026-12-28",
+  "repository": "heitorvirgilio011-rgb/DBU",
+  "ref": "lab/tx155-codigo-mod-20261227",
+  "tree_sha": "a7959ad2189587ff7d22974c796dd044ecc0332f",
+  "counts": {
+    "repository_blobs_total": 180,
+    "mod_blobs": 175,
+    "main_java_files": 149,
+    "test_java_files": 7,
+    "main_resource_files": 6
+  },
+  "required_build_files_present": [
+    "mod/build.gradle",
+    "mod/settings.gradle",
+    "mod/gradlew",
+    "mod/gradlew.bat",
+    "mod/gradle.properties",
+    "mod/gradle/wrapper/gradle-wrapper.jar",
+    "mod/gradle/wrapper/gradle-wrapper.properties"
+  ],
+  "wrapper_jar": {
+    "git_blob_sha1": "e6441136f3d4ba8a0da8d277868979cfbc8ad796",
+    "size_bytes": 43453,
+    "sha256": "NOT_COMPUTED"
+  },
+  "note": "Inventory counts were computed from GitHub's recursive Git tree API. Counts do not imply build or runtime validation."
+}
