@@ -21,13 +21,13 @@ A página distingue explicitamente checksums de distribuição `-bin`, `-all` e 
 ## Evidência
 
 - Atualização do arquivo feita pela API de conteúdo do GitHub na branch experimental.
-- O valor gravado é o SHA-256 publicado para Gradle 8.8 Binary-only ZIP.
-- A leitura posterior do arquivo foi solicitada para conferir o estado remoto.
+- Leitura posterior do arquivo no GitHub confirmou a URL `gradle-8.8-bin.zip` e o checksum binário `a4b415...`.
+- O SHA retornado na releitura foi `cba8592e333b81f57131b15407d588b80d4cfc48`.
 
 ## Estado dos testes
 
 - Correção de metadados: PASS (write confirmado pelo GitHub).
-- Leitura posterior: pendente nesta etapa.
+- Leitura posterior: PASS (conteúdo remoto conferido).
 - Download e validação real da distribuição: NOT RUN.
 - Execução de `./gradlew --version`: NOT RUN.
 - Build Forge: NOT RUN.
@@ -36,7 +36,7 @@ A página distingue explicitamente checksums de distribuição `-bin`, `-all` e 
 
 ## Próximo responsável e aceite
 
-AEGIS/TOOLSMITH: conferir o arquivo remoto e os checksums.
+AEGIS/TOOLSMITH: conferir independentemente os dois checksums.
 SANDBOX/DEVOPS: disponibilizar ambiente isolado com JDK 17.
 FORGE: executar `./gradlew --version` somente após inspeção dos scripts; depois executar build limpo.
 SENTINEL/OMEGA: validar suites e regressões; ARGUS audita logs e hash do artefato.
