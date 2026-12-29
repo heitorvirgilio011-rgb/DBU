@@ -175,7 +175,7 @@ idea.module { downloadJavadoc = downloadSources = true }
 
 // As suites puras do DBU sao classes com main(), sem JUnit. Rodam dentro de "gradlew build".
 tasks.named('test', Test) { failOnNoDiscoveredTests = false }
-['CoreSelfTest', 'combat.CombatSelfTest', 'custom.CustomizationSelfTest', 'form.FormSelfTest', 'story.StorySelfTest', 'progression.ProgressionSelfTest'].each { suite ->
+['CoreSelfTest', 'combat.CombatSelfTest', 'custom.CustomizationSelfTest', 'form.FormSelfTest', 'story.StorySelfTest', 'progression.ProgressionSelfTest', 'forge.ProfileStoreSelfTest'].each { suite ->
     def t = tasks.register('suite' + suite.tokenize('.').last(), JavaExec) {
         group = 'verification'
         classpath = sourceSets.test.runtimeClasspath
