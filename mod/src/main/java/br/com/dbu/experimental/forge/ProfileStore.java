@@ -24,13 +24,7 @@ public final class ProfileStore {
         String[] strings = {"race","stage","dimension"};
         String[] ints = {"version","ki","mastery"};
         String[] longs = {"tp","lastMental","lastPhysical","lastCharge"};
-        String[] bytes = {"physical","mental","rewarded"};
-        String[] doubles = {"originX","originY","originZ"};
-        for (String s:strings) if (!tag.contains(s,Tag.TAG_STRING)) return new ReadResult(State.PROTECTED,null);
-        for (String s:ints) if (!tag.contains(s,Tag.TAG_INT)) return new ReadResult(State.PROTECTED,null);
-        for (String s:longs) if (!tag.contains(s,Tag.TAG_LONG)) return new ReadResult(State.PROTECTED,null);
-        for (String s:bytes) if (!tag.contains(s,Tag.TAG_BYTE)) return new ReadResult(State.PROTECTED,null);
-        for (String s:doubles) if (!tag.contains(s,Tag.TAG_DOUBLE)) return new ReadResult(State.PROTECTED,null);
+        if (!hasExpectedTypes(tag)) return new ReadResult(State.PROTECTED,null);
         if (tag.getInt("version") != PlayerProfile.SAVE_VERSION) return new ReadResult(State.PROTECTED,null);
         try {
             PlayerProfile p = PlayerProfile.restore(tag.getString("race"),tag.getLong("tp"),
@@ -43,6 +37,21 @@ public final class ProfileStore {
         } catch (RuntimeException ex) {
             return new ReadResult(State.PROTECTED,null);
         }
+    }
+
+    /** Strict schema validation: missing or mistyped fields must never become silent defaults. */
+    static boolean hasExpectedTypes(CompoundTag tag) {
+        String[] strings = {"race","stage","dimension"};
+        String[] ints = {"version","ki","mastery"};
+        String[] longs = {"tp","lastMental","lastPhysical","lastCharge"};
+        String[] bytes = {"physical","mental","mentalSkipped","rewarded"};
+        String[] doubles = {"originX","originY","originZ"};
+        for (String s:strings) if (!tag.contains(s,Tag.TAG_STRING)) return false;
+        for (String s:ints) if (!tag.contains(s,Tag.TAG_INT)) return false;
+        for (String s:longs) if (!tag.contains(s,Tag.TAG_LONG)) return false;
+        for (String s:bytes) if (!tag.contains(s,Tag.TAG_BYTE)) return false;
+        for (String s:doubles) if (!tag.contains(s,Tag.TAG_DOUBLE)) return false;
+        return true;
     }
 
     public static void write(ServerPlayer player, PlayerProfile p) {
