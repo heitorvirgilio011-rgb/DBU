@@ -49,13 +49,32 @@ jobs:
         shell: bash
         run: ./gradlew --no-daemon clean build --stacktrace 2>&1 | tee ../tx205-build.log
 
-      - name: Record JAR checksums
+      - name: Start disposable dedicated Forge server and verify mod load
+        working-directory: mod
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p run
+          printf 'eula=true\n' > run/eula.txt
+          set +e
+          timeout --signal=INT --kill-after=15s 180s ./gradlew --no-daemon runServer --stacktrace 2>&1 | tee ../tx205-server-smoke.log
+          status=${PIPESTATUS[0]}
+          set -e
+          if grep -Eq 'Done \\([0-9.]+s\\)!' ../tx205-server-smoke.log && grep -q 'dbuexperimental' ../tx205-server-smoke.log; then
+            echo "SERVER_SMOKE_PASS: dedicated Forge server reached ready state and logged dbuexperimental."
+          else
+            echo "SERVER_SMOKE_FAIL: startup marker or mod-load marker missing (timeout/exit=$status)."
+            exit 1
+          fi
+
+      - name: Record JAR checksums and runtime log
         if: always()
         shell: bash
         run: |
           mkdir -p tx205-evidence
           find mod/build/libs -maxdepth 1 -type f -name '*.jar' -print0 2>/dev/null | sort -z | xargs -0 -r sha256sum | tee tx205-evidence/jar-sha256.txt
-          cp tx205-java-version.log tx205-gradle-version.log tx205-build.log tx205-evidence/ 2>/dev/null || true
+          cp tx205-java-version.log tx205-gradle-version.log tx205-build.log tx205-server-smoke.log tx205-evidence/ 2>/dev/null || true
 
       - name: Upload experimental build evidence and binaries
         if: always()
