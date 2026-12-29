@@ -60,3 +60,15 @@ Dois JARs acessíveis e hashes conferidos (atingido); para avanço do Gate 2 ain
 
 ## Governança
 Somente branch experimental. Sem merge em main, publicação, monetização, cópia de código DMZ/DBC ou acesso a saves reais. Texturas continuam sob responsabilidade exclusiva do fundador.
+
+
+## Atualização da rodada — smoke test automatizado preparado
+Após confirmar os dois JARs, a pipeline TX205 foi ampliada na mesma branch isolada para executar um servidor dedicado Forge em diretório efêmero do runner:
+- Novo commit do workflow: e609696f5e7b372922d9d2141b26e9f3928812c3
+- Run 9: https://github.com/heitorvirgilio011-rgb/DBU/actions/runs/52586710835
+- Run ID: 52586710835
+- Estado no momento do registro: queued (não há resultado de runtime ainda).
+- A etapa cria apenas mod/run/eula.txt com EULA aceita para o ambiente descartável do CI, executa runServer com limite de 180 segundos e exige os marcadores de servidor pronto e presença de dbuexperimental no log.
+- O log do smoke test será incluído no próximo artefato, mesmo em caso de falha.
+
+A execução Run 9 precisa terminar antes de classificar a inicialização como aprovada. Até então, o teste de runtime permanece PENDENTE e Gate 2 continua PENDENTE.
