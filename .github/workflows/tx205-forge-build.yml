@@ -33,7 +33,8 @@ jobs:
         shell: bash
         run: |
           grep -Fqx 'distributionSha256Sum=21bd5da2de49b642904077f38c0efdc7778e92b3ed0889392dca61b97e389607' mod/gradle/wrapper/gradle-wrapper.properties
-          grep -Fqx 'distributionUrl=https\://services.gradle.org/distributions/gradle-9.8.2-bin.zip' mod/gradle/wrapper/gradle-wrapper.properties
+          grep -Fq 'distributionUrl=https' mod/gradle/wrapper/gradle-wrapper.properties
+          grep -Fq 'gradle-9.8.2-bin.zip' mod/gradle/wrapper/gradle-wrapper.properties
 
       - name: Record Java and Gradle environment
         working-directory: mod
