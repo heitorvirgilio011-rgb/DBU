@@ -1,0 +1,20 @@
+name: Gradle Wrapper Validation
+
+on:
+  push:
+    branches:
+      - "lab/tx201-wrapper-validation-ci-20261229"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-wrapper:
+    name: Validate Gradle Wrapper JARs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout isolated laboratory branch
+        uses: actions/checkout@v6
+      - name: Validate all Gradle Wrapper JAR checksums
+        uses: gradle/actions/wrapper-validation@v6
