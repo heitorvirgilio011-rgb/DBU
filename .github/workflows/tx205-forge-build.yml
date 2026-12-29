@@ -54,19 +54,44 @@ jobs:
         timeout-minutes: 5
         shell: bash
         run: |
-          set -uo pipefail
+          set -euo pipefail
           mkdir -p run
           printf 'eula=true\n' > run/eula.txt
-          set +e
-          timeout --signal=INT --kill-after=15s 180s ./gradlew --no-daemon runServer --stacktrace 2>&1 | tee ../tx205-server-smoke.log
-          status=${PIPESTATUS[0]}
-          set -e
-          if grep -Eq 'Done \\([0-9.]+s\\)!' ../tx205-server-smoke.log && grep -q 'dbuexperimental' ../tx205-server-smoke.log; then
-            echo "SERVER_SMOKE_PASS: dedicated Forge server reached ready state and logged dbuexperimental."
-          else
-            echo "SERVER_SMOKE_FAIL: startup marker or mod-load marker missing (timeout/exit=$status)."
+          : > ../tx205-server-smoke.log
+
+          # Run in a separate process group so the ready server can be stopped cleanly.
+          setsid ./gradlew --no-daemon runServer --stacktrace > ../tx205-server-smoke.log 2>&1 &
+          server_pid=$!
+          server_pgid="$(ps -o pgid= -p "$server_pid" | tr -d ' ')"
+          ready=0
+
+          for _ in $(seq 1 120); do
+            if grep -Fq 'Done (' ../tx205-server-smoke.log && grep -Fq 'Enabled Gametest Namespaces: [dbuexperimental]' ../tx205-server-smoke.log; then
+              ready=1
+              break
+            fi
+            if ! kill -0 "$server_pid" 2>/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+
+          if [ "$ready" -ne 1 ]; then
+            echo "SERVER_SMOKE_FAIL: readiness markers missing or server exited early."
+            kill -TERM -- "-$server_pgid" 2>/dev/null || true
+            wait "$server_pid" || true
             exit 1
           fi
+
+          echo "SERVER_SMOKE_READY: dedicated Forge server reached Done and registered dbuexperimental GameTest namespace."
+          kill -INT -- "-$server_pgid" 2>/dev/null || true
+          wait "$server_pid" || true
+
+          if grep -Eqi 'server crashed|crash report saved|fatal exception' ../tx205-server-smoke.log; then
+            echo "SERVER_SMOKE_FAIL: crash signature found during startup/shutdown."
+            exit 1
+          fi
+          echo "SERVER_SMOKE_PASS: startup and mod-load markers confirmed; server process group received graceful interrupt."
 
       - name: Record JAR checksums and runtime log
         if: always()
