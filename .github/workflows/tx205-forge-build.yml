@@ -59,10 +59,13 @@ jobs:
           printf 'eula=true\n' > run/eula.txt
           : > ../tx205-server-smoke.log
 
-          # Run in a separate process group so the ready server can be stopped cleanly.
-          setsid ./gradlew --no-daemon runServer --stacktrace > ../tx205-server-smoke.log 2>&1 &
+          # Keep a writable console pipe so the Minecraft server receives the
+          # documented "stop" command. Interrupting the Gradle process group can
+          # leave the forked runServer JVM alive until the step timeout.
+          mkfifo run/server.stdin
+          ./gradlew --no-daemon runServer --stacktrace < run/server.stdin > ../tx205-server-smoke.log 2>&1 &
           server_pid=$!
-          server_pgid="$(ps -o pgid= -p "$server_pid" | tr -d ' ')"
+          exec 3>run/server.stdin
           ready=0
 
           for _ in $(seq 1 120); do
@@ -78,20 +81,29 @@ jobs:
 
           if [ "$ready" -ne 1 ]; then
             echo "SERVER_SMOKE_FAIL: readiness markers missing or server exited early."
-            kill -TERM -- "-$server_pgid" 2>/dev/null || true
+            printf 'stop\n' >&3 || true
+            exec 3>&-
             wait "$server_pid" || true
             exit 1
           fi
 
           echo "SERVER_SMOKE_READY: dedicated Forge server reached Done and registered dbuexperimental GameTest namespace."
-          kill -INT -- "-$server_pgid" 2>/dev/null || true
-          wait "$server_pid" || true
+          printf 'stop\n' >&3
+          exec 3>&-
+          if ! wait "$server_pid"; then
+            echo "SERVER_SMOKE_FAIL: Gradle runServer did not exit successfully after stop."
+            exit 1
+          fi
 
           if grep -Eqi 'server crashed|crash report saved|fatal exception' ../tx205-server-smoke.log; then
             echo "SERVER_SMOKE_FAIL: crash signature found during startup/shutdown."
             exit 1
           fi
-          echo "SERVER_SMOKE_PASS: startup and mod-load markers confirmed; server process group received graceful interrupt."
+          if ! grep -Fq 'Stopping server' ../tx205-server-smoke.log; then
+            echo "SERVER_SMOKE_FAIL: graceful server shutdown marker missing."
+            exit 1
+          fi
+          echo "SERVER_SMOKE_PASS: startup, mod load, console stop, and graceful shutdown confirmed."
 
       - name: Record JAR checksums and runtime log
         if: always()
