@@ -39,7 +39,7 @@ Files:
 ## Current execution state
 TX205 run 6 was triggered by the properties correction:
 https://github.com/heitorvirgilio011-rgb/DBU/actions/runs/52564794447
-At report preparation it was queued. Its result is not yet known. The workflow-file commit followed the triggering properties commit; do not infer that the newer workflow revision was used by run 6.
+Status rechecked after launch: run 6 is in progress. Steps 1–6 have passed, including JDK 17 setup, Wrapper validation, official distribution checksum/URL assertion, and `./gradlew --version`. Step 7 (`./gradlew --no-daemon clean build --stacktrace`) is actively running. Run 6 uses head commit fb94f53ed0de23f08190b306c2348cf353b3e99d, so it includes the corrected properties URL but predates the later workflow tightening commit 45667f42c1311ad8c5fa42bed7a5364aab96b739. The build result remains pending; do not infer success.
 
 ## Acceptance criteria
 - Run 6 reaches and completes ./gradlew --version.
