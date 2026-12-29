@@ -35,7 +35,7 @@ Commits:
 Arquivo: https://github.com/heitorvirgilio011-rgb/DBU/blob/lab/tx202-wrapper-version-reconciliation-20261229/.github/workflows/tx205-forge-build.yml
 
 ## Estado de execução
-Na consulta imediatamente após o commit de reforço, a API de runs do GitHub não retornou execução associada ao commit. Portanto:
+Após a consulta inicial, a execução foi enfileirada pelo GitHub Actions: run ID `52532367332`, run number `2`, job `forge-build` ID `162528840348`, status `queued` (consulta de 29/12/2026). A fila ainda não fornece resultado de execução. Portanto:
 - Wrapper JAR SHA-256 no runner: AWAITING CI.
 - `gradlew --version`: NOT RUN / AWAITING CI.
 - Gradle build: NOT RUN / AWAITING CI.
