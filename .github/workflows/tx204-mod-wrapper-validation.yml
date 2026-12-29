@@ -1,0 +1,30 @@
+name: TX204 — Validate mod Gradle Wrapper
+
+on:
+  push:
+    branches:
+      - "lab/tx202-wrapper-version-reconciliation-20261229"
+    paths:
+      - "mod/gradle/wrapper/gradle-wrapper.jar"
+      - ".github/workflows/tx204-mod-wrapper-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-mod-wrapper:
+    name: Validate nested mod/gradle/wrapper/gradle-wrapper.jar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout isolated laboratory branch
+        uses: actions/checkout@v6
+      - name: Validate all Gradle Wrapper JARs in checkout
+        uses: gradle/actions/wrapper-validation@v6
+      - name: Record target path
+        shell: bash
+        run: |
+          test -f mod/gradle/wrapper/gradle-wrapper.jar
+          test -f mod/gradle/wrapper/gradle-wrapper.properties
+          stat -c 'wrapper_bytes=%s' mod/gradle/wrapper/gradle-wrapper.jar
+          grep '^distributionUrl=' mod/gradle/wrapper/gradle-wrapper.properties
