@@ -89,6 +89,9 @@ minecraft {
 }
 
 repositories {
+    // TX209: resolve the official 1.20.1 MCPConfig coordinate from NeoForged's public Maven mirror.
+    // The artifact identity remains pinned by the official Forge SHA-1 recorded in TX208.
+    maven { url = 'https://maven.neoforged.net/releases' }
     minecraft.mavenizer(it)
     maven fg.forgeMaven
     maven fg.minecraftLibsMaven
