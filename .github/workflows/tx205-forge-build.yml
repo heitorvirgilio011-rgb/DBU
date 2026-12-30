@@ -5,6 +5,7 @@ on:
     branches:
       - "lab/tx202-wrapper-version-reconciliation-20261229"
       - "lab/tx203-build-pipeline-exitcode-20261230"
+      - "lab/tx206-client-graphical-smoke-20261230"
     paths:
       - "mod/**"
       - ".github/workflows/tx205-forge-build.yml"
@@ -135,6 +136,45 @@ jobs:
           fi
           echo "SERVER_SMOKE_PASS: startup, mod load, console stop, and graceful shutdown confirmed."
 
+      - name: TX206 launch disposable Forge client under Xvfb
+        working-directory: mod
+        timeout-minutes: 6
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v xvfb-run >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y xvfb
+          fi
+          : > ../tx206-client-smoke.log
+          set +e
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" \
+            timeout --signal=INT --kill-after=20s 150s \
+            ./gradlew --no-daemon runClient -PdbuClientRunDir=build/tx206-client-smoke \
+            > ../tx206-client-smoke.log 2>&1
+          client_status=$?
+          set -e
+          if [ "$client_status" -ne 124 ]; then
+            echo "TX206_CLIENT_FAIL: client exited before bounded observation window; exit=$client_status"
+            tail -n 120 ../tx206-client-smoke.log || true
+            exit 1
+          fi
+          if ! grep -Eq 'Setting user:|Starting integrated minecraft server' ../tx206-client-smoke.log; then
+            echo "TX206_CLIENT_FAIL: Minecraft client did not reach user/session initialization."
+            tail -n 120 ../tx206-client-smoke.log || true
+            exit 1
+          fi
+          if ! grep -Fq 'Sound engine started' ../tx206-client-smoke.log; then
+            echo "TX206_CLIENT_FAIL: sound engine/title-screen initialization marker missing."
+            tail -n 120 ../tx206-client-smoke.log || true
+            exit 1
+          fi
+          if grep -Eqi 'fatal error|crash report saved|exception in thread "main"' ../tx206-client-smoke.log; then
+            echo "TX206_CLIENT_FAIL: crash signature found in client log."
+            exit 1
+          fi
+          echo "TX206_CLIENT_SMOKE_PASS: Forge client remained alive through bounded Xvfb observation and initialized sound engine."
+
       - name: Record JAR checksums and runtime log
         if: always()
         shell: bash
@@ -142,7 +182,7 @@ jobs:
           mkdir -p tx205-evidence
           find mod/build/libs -maxdepth 1 -type f -name '*.jar' -print0 2>/dev/null | sort -z | xargs -0 -r sha256sum | tee tx205-evidence/jar-sha256.txt
           cp tx205-java-version.log tx205-gradle-version.log tx205-build.log tx205-server-smoke.log tx205-evidence/ 2>/dev/null || true
-          cp tx219-client-path-*.log tx219-overlap-negative.log tx205-evidence/ 2>/dev/null || true
+          cp tx219-client-path-*.log tx219-overlap-negative.log tx206-client-smoke.log tx205-evidence/ 2>/dev/null || true
 
       - name: Upload experimental build evidence and binaries
         if: always()
