@@ -8,6 +8,7 @@ on:
       - "lab/tx206-client-graphical-smoke-20261230"
       - "lab/tx209-mcpconfig-maven-resolution-20261230"
       - "lab/tx210-headless-openal-null-20261230"
+      - "lab/tx224-gametest-terrain-ci-evidence-20261230"
     paths:
       - "mod/**"
       - ".github/workflows/tx205-forge-build.yml"
@@ -63,12 +64,78 @@ jobs:
             echo "TX221_DIAGNOSTIC_END"
           } 2>&1 | tee ../tx221-java-resolution.log
 
+      - name: TX224 diagnose installertools artifact reachability (non-blocking)
+        shell: bash
+        continue-on-error: true
+        run: |
+          set -u
+          mkdir -p tx224-netdiag
+          url="https://maven.minecraftforge.net/net/minecraftforge/installertools/1.4.5/installertools-1.4.5-fatjar.jar"
+          expected="e31ccb8926b0dfbe9e64e36c63e91dd6ec71eecb"
+          {
+            echo "TX224_INSTALLERTOOLS_BEGIN"
+            echo "url=$url"
+            echo "expected_sha1=$expected"
+            date -u +"utc=%Y-%m-%dT%H:%M:%SZ"
+          } | tee tx224-netdiag/installertools.log
+          # TX211: os 404 em maven.neoforged.net e libraries.minecraft.net sao procura normal
+          # entre repositorios; o artefato existe no Forge Maven. Este passo apenas registra.
+          curl -L --retry 3 --retry-delay 2 --connect-timeout 15 --max-time 180 \
+            -o tx224-netdiag/installertools-1.4.5-fatjar.jar \
+            -w 'http=%{http_code} size=%{size_download} time_s=%{time_total}\n' \
+            "$url" 2>&1 | tee -a tx224-netdiag/installertools.log || true
+          if [ -s tx224-netdiag/installertools-1.4.5-fatjar.jar ]; then
+            got="$(sha1sum tx224-netdiag/installertools-1.4.5-fatjar.jar | awk '{print $1}')"
+            echo "actual_sha1=$got" | tee -a tx224-netdiag/installertools.log
+            if [ "$got" = "$expected" ]; then echo "TX224_INSTALLERTOOLS_SHA1_PASS" | tee -a tx224-netdiag/installertools.log;
+            else echo "TX224_INSTALLERTOOLS_SHA1_MISMATCH" | tee -a tx224-netdiag/installertools.log; fi
+          else
+            echo "TX224_INSTALLERTOOLS_FETCH_FAILED" | tee -a tx224-netdiag/installertools.log
+          fi
+          echo "TX224_INSTALLERTOOLS_END" | tee -a tx224-netdiag/installertools.log
+
       - name: Compile and run all configured verification suites
+        id: build
         working-directory: mod
         shell: bash
         run: |
+          # TX224: sem -e para poder decidir retry apos falha; pipefail preserva o codigo do Gradle no pipe com tee.
+          set -uo pipefail
+          run_build() {
+            ./gradlew --no-daemon clean build --stacktrace 2>&1 | tee ../tx205-build.log
+          }
+          if run_build; then
+            echo "TX224_BUILD_PASS"
+            exit 0
+          fi
+          # TX211/TX223: timeouts de rede no Mavenizer sao transitorios. Repete UMA vez só quando
+          # o log mostra assinatura de rede; falha de compilacao/teste nao e repetida.
+          if grep -Eqi 'HttpTimeoutException|SocketTimeoutException|request timed out|Connection (reset|timed out)|502 Bad Gateway|503 Service Unavailable|504 Gateway Timeout|Could not (GET|download|resolve)|Read timed out' ../tx205-build.log; then
+            echo "TX224_BUILD_RETRY: assinatura de rede/timeout detectada; uma nova tentativa sem clean."
+            ./gradlew --no-daemon build --stacktrace 2>&1 | tee -a ../tx205-build.log
+          else
+            echo "TX224_BUILD_FAIL: falha sem assinatura de rede; sem retry automatico."
+            exit 1
+          fi
+
+      - name: TX224 run all Forge GameTests headless (60 tests)
+        id: gametest
+        working-directory: mod
+        timeout-minutes: 15
+        shell: bash
+        run: |
           set -euo pipefail
-          ./gradlew --no-daemon clean build --stacktrace 2>&1 | tee ../tx205-build.log
+          mkdir -p run
+          printf 'eula=true\n' > run/eula.txt
+          # O GameTestServer do Forge roda os 60 testes e sai com codigo !=0 se algum falhar.
+          ./gradlew --no-daemon runGameTestServer --stacktrace 2>&1 | tee ../tx224-gametest.log
+          # O total exato evolui com os testes; basta existir o marcador de conclusao do lote.
+          grep -Eq '[0-9]+ GAME TESTS COMPLETE' ../tx224-gametest.log
+          if grep -Fq 'required tests failed' ../tx224-gametest.log; then
+            echo "TX224_GAMETEST_FAIL: pelo menos um GameTest falhou."
+            exit 1
+          fi
+          echo "TX224_GAMETEST_PASS: todos os GameTests completaram sem falhas obrigatorias."
 
       - name: Validate TX218 client directory isolation without launching Minecraft
         working-directory: mod
@@ -148,7 +215,8 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y xvfb
           fi
-          : > ../tx206-client-smoke.log
+          # TX224/TX211: o log real e tx210-client-smoke.log; nao criar mais o tx206 vazio que nunca recebia saida.
+          : > ../tx210-client-smoke.log
           set +e
           ALSOFT_DRIVERS=null LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" \
             timeout --signal=TERM --kill-after=10s 90s \
@@ -178,14 +246,57 @@ jobs:
           fi
           echo "TX210_CLIENT_SMOKE_PASS: Forge client reached resource-manager initialization with OpenAL null backend during bounded Xvfb observation."
 
-      - name: Record JAR checksums and runtime log
+      - name: Record JAR checksums and runtime logs (TX224 fault-tolerant)
         if: always()
         shell: bash
         run: |
+          # TX223: o passo anterior abortava no pipe do sha256sum quando mod/build/libs nao existia
+          # (build falhava antes do JAR), e o `bash -e -o pipefail` do Actions matava o passo antes
+          # dos `cp`. Aqui coletamos tudo o que existe, sem mascarar o status original dos passos.
+          set +e
           mkdir -p tx205-evidence
-          find mod/build/libs -maxdepth 1 -type f -name '*.jar' -print0 2>/dev/null | sort -z | xargs -0 -r sha256sum | tee tx205-evidence/jar-sha256.txt
-          cp tx205-java-version.log tx205-gradle-version.log tx205-build.log tx205-server-smoke.log tx205-evidence/ 2>/dev/null || true
-          cp tx219-client-path-*.log tx219-overlap-negative.log tx206-client-smoke.log tx210-client-smoke.log tx205-evidence/ 2>/dev/null || true
+          {
+            echo "TX224_EVIDENCE_MANIFEST"
+            date -u +"generated_at=%Y-%m-%dT%H:%M:%SZ"
+            echo "job=${GITHUB_JOB} run=${GITHUB_RUN_ID} attempt=${GITHUB_RUN_ATTEMPT}"
+          } | tee tx205-evidence/MANIFEST.txt
+
+          if compgen -G "mod/build/libs/*.jar" > /dev/null; then
+            (cd mod/build/libs && sha256sum *.jar) | tee tx205-evidence/jar-sha256.txt
+          else
+            echo "no jars under mod/build/libs (build may have failed before jar task)" | tee tx205-evidence/jar-sha256.txt
+          fi
+
+          for f in \
+            tx205-java-version.log \
+            tx205-gradle-version.log \
+            tx221-java-resolution.log \
+            tx205-build.log \
+            tx224-gametest.log \
+            tx205-server-smoke.log \
+            tx219-client-path-a.log \
+            tx219-client-path-b.log \
+            tx219-overlap-negative.log \
+            tx210-client-smoke.log ; do
+            if [ -f "$f" ]; then
+              cp "$f" tx205-evidence/
+              printf 'COPIED %s (%s bytes)\n' "$f" "$(wc -c < "$f")" | tee -a tx205-evidence/MANIFEST.txt
+            else
+              printf 'MISSING %s\n' "$f" | tee -a tx205-evidence/MANIFEST.txt
+            fi
+          done
+
+          # Compatibilidade com o nome historico TX206/TX211: o log real do cliente e o tx210.
+          if [ -f tx210-client-smoke.log ]; then
+            cp tx210-client-smoke.log tx205-evidence/tx206-client-smoke.log
+            echo "COPIED tx210-client-smoke.log as tx206-client-smoke.log (historical alias)" | tee -a tx205-evidence/MANIFEST.txt
+          fi
+
+          # Diagnostico de rede do TX224.
+          if [ -d tx224-netdiag ]; then cp -r tx224-netdiag tx205-evidence/; fi
+
+          echo "---- evidence listing ----"
+          ls -la tx205-evidence
 
       - name: Upload experimental build evidence and binaries
         if: always()
@@ -194,6 +305,7 @@ jobs:
           name: tx205-forge-build-evidence
           path: |
             tx205-evidence/
+            tx224-netdiag/
             mod/build/libs/*.jar
           if-no-files-found: warn
           retention-days: 7

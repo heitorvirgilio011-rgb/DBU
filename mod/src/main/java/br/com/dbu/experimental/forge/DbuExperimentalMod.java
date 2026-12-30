@@ -476,14 +476,19 @@ public final class DbuExperimentalMod {
         LivingEntity target = null;
         double best = 0.9;
         Vec3 look = p.getLookAngle();
-        for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(8.0), x -> x != p && x.isAlive() && !x.isInvulnerable() && p.hasLineOfSight(x))) {
+        // Mesmas salvaguardas do combate: espectador, jogador protegido e PvP desligado não podem ser alvo.
+        for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(8.0),
+                x -> x != p && x.isAlive() && !x.isInvulnerable() && !x.isSpectator()
+                        && !(x instanceof Player other && !p.canHarmPlayer(other))
+                        && p.hasLineOfSight(x))) {
             Vec3 d = e.getEyePosition().subtract(p.getEyePosition());
             double dot = d.normalize().dot(look);
             if (d.length() <= 8.0 && dot > best) {best = dot; target = e;}
         }
         if (target == null) {say(p,"Nenhum alvo à frente (até 8 blocos).");return 0;}
-        BLAST_READY.put(p.getUUID(), now + GameRules.BLAST_COOLDOWN_TICKS);
+        // A recarga só começa quando o dano entra: um hurt recusado não pode travar o jogador.
         if (!target.hurt(p.damageSources().playerAttack(p), 4.0f)) return 0;
+        BLAST_READY.put(p.getUUID(), now + GameRules.BLAST_COOLDOWN_TICKS);
         // hurt() pode concluir a missão e gravar o perfil: relê antes de cobrar o Ki.
         s = requireProfile(p);
         if (s == null || !s.consumeKi(GameRules.BLAST_KI)) return 0;

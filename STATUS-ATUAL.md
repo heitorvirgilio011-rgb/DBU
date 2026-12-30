@@ -16,6 +16,14 @@
 As branches acima são históricas/isoladas; presença não significa aprovação, merge ou compatibilidade com o novo projeto.
 
 ## Atualizações recentes registradas na issue #30
+
+### 30/12/2026 — TX224: GameTests verdes, correção de mira e evidência de CI (branch lab/tx224)
+- Trabalho local isolado na branch `lab/tx224-gametest-terrain-ci-evidence-20261230` (base `aee0e4e`), sem push/merge em `main`.
+- `clean build` Forge 1.20.1/Java 17: PASS; 6 suítes puras (79, 219, 1871, 59, 17, 287 verificações) PASS.
+- `runGameTestServer`: baseline com 2 falhas (`soconaoatravessaparede`, `defesasegurapartedofeixe`) por terreno natural invadindo a câmara do template `empty`; template regenerado com ar explícito no volume e canário `ChamberGameTests`; resultado final **61/61 GameTests PASS**.
+- Corrigido filtro de alvos/PvP e cooldown da `/dbu rajada`; workflow TX205 com evidência tolerante a falhas, etapa de GameTest, diagnóstico de `installertools` e retry de rede.
+- CI GitHub, smoke de servidor, cliente Xvfb/OpenAL e multiplayer: NOT RUN/BLOCKED (sem credencial GitHub neste ambiente). Detalhes em `docs/reports/TX224-GAMETEST-CHAMBER-CI-EVIDENCE-20261230.md`.
+
 ### 25/12/2026 — DMZ-LAB: combate corpo a corpo
 - Inspeção estática de código no commit DMZ fixado `a49f3856a7b2541e939ac814f1fae9267b95f298`.
 - Estudados agendamento de windup, validação de hitbox/linha de visão, validação server-side de alvo e fluxo de solicitação de ataque.
