@@ -44,6 +44,10 @@ public final class BodyMotion {
         float fly, flyBefore, lean, leanBefore;
         /** Corrida, esquiva, agachar e curva do voo, também suavizados entre ticks. */
         float run, runBefore, dash, dashBefore, crouch, crouchBefore, roll, rollBefore;
+        /** Velocidade horizontal de 0 a 1 no chão; a corrida fica mais forte quanto mais rápido o passo. */
+        float speed, speedBefore;
+        /** Ticks seguidos carregando ki, até 40: o tremor cresce com o tempo de carga. */
+        float charge;
         /** Sentido da esquiva em relação ao corpo: 1 para a frente, -1 para trás. */
         float dashDir = 1, dashDirBefore = 1;
         float fly(float partial) { return Mth.lerp(partial, flyBefore, fly); }
@@ -52,6 +56,7 @@ public final class BodyMotion {
         float dash(float partial) { return Mth.lerp(partial, dashBefore, dash); }
         float crouch(float partial) { return Mth.lerp(partial, crouchBefore, crouch); }
         float roll(float partial) { return Mth.lerp(partial, rollBefore, roll); }
+        float speed(float partial) { return Mth.lerp(partial, speedBefore, speed); }
         float dir(float partial) { return Mth.lerp(partial, dashDirBefore, dashDir); }
     }
     private static final Map<UUID, State> STATES = new HashMap<>();
@@ -94,14 +99,18 @@ public final class BodyMotion {
             float yaw = p.yBodyRot * Mth.DEG_TO_RAD;
             double ahead = (p.getZ() - p.zo) * Mth.cos(yaw) - (p.getX() - p.xo) * Mth.sin(yaw);
             s.flyBefore = s.fly; s.leanBefore = s.lean;
-            s.runBefore = s.run; s.dashBefore = s.dash; s.crouchBefore = s.crouch; s.rollBefore = s.roll; s.dashDirBefore = s.dashDir;
+            s.runBefore = s.run; s.dashBefore = s.dash; s.crouchBefore = s.crouch; s.rollBefore = s.roll;
+            s.speedBefore = s.speed; s.dashDirBefore = s.dashDir;
             s.fly = Mth.lerp(0.25f, s.fly, s.flying ? 1 : 0);
             // Com as mãos ocupadas o corpo fica em pé no ar: deitado, o feixe sairia do peito.
             float want = s.flying && s.pose == BodyPose.NORMAL ? Mth.clamp((float) ahead / FULL_SPEED, -0.35f, 1) * FULL_LEAN : 0;
             s.lean = Mth.lerp(0.2f, s.lean, want);
             double dx = p.getX() - p.xo, dz = p.getZ() - p.zo, speed = Math.hypot(dx, dz);
             boolean ground = !s.flying && !p.isFallFlying() && !p.isVisuallySwimming() && !p.isPassenger();
+            // 0,28 bloco por tick é a corrida cheia; o passo normal fica perto de 0,22.
+            s.speed = Mth.lerp(0.35f, s.speed, ground ? Mth.clamp((float) speed / 0.28f, 0, 1) : 0);
             s.run = Mth.lerp(0.25f, s.run, ground && p.isSprinting() && !p.isCrouching() && speed > 0.06 ? 1 : 0);
+            s.charge = s.pose == BodyPose.CONCENTRANDO ? Math.min(40, s.charge + 1) : 0;
             s.crouch = Mth.lerp(0.3f, s.crouch, ground && p.isCrouching() ? 1 : 0);
             // Esquiva ou empurrão: um pico de velocidade horizontal. O corpo acompanha e volta sozinho.
             s.dash = ground && speed > DASH_SPEED ? 1 : Mth.lerp(0.3f, s.dash, 0);
@@ -140,6 +149,7 @@ public final class BodyMotion {
             float partial = age - p.tickCount, blend = Mth.clamp((age - s.poseAt) / BLEND, 0, 1), blow = (age - s.blowAt) / BLOW;
             float fly = s.fly(partial), lean = s.lean(partial);
             float run = s.run(partial), dash = s.dash(partial), crouch = s.crouch(partial), roll = s.roll(partial), dir = s.dir(partial);
+            float spd = s.speed(partial), charge = s.charge;
             float ease = blend * blend * (3 - 2 * blend);
             // Um golpe cortado por uma pose some junto com a passagem, em vez de sumir de uma vez.
             boolean punching = blow >= 0 && blow < 1 && (s.pose == BodyPose.NORMAL || blend < 1);
@@ -148,7 +158,8 @@ public final class BodyMotion {
 
             float attack = attackTime;
             if (punching || s.pose != BodyPose.NORMAL) attackTime = 0;
-            super.setupAnim(p, swing, amount * (1 - fly), age, headYaw, headPitch);
+            // Correndo, o passo abre mais e os braços balançam mais alto.
+            super.setupAnim(p, swing, amount * (1 - fly) * (1 + 0.22f * run * spd), age, headYaw, headPitch);
             attackTime = attack;
 
             float[] base = {rightArm.xRot, rightArm.yRot, rightArm.zRot, leftArm.xRot, leftArm.yRot, leftArm.zRot, rightLeg.xRot, rightLeg.zRot, leftLeg.xRot, leftLeg.zRot, body.yRot};
@@ -161,13 +172,26 @@ public final class BodyMotion {
                 mix(base, air, fly);
             }
             float pitch = headPitch * Mth.DEG_TO_RAD, yaw = Mth.clamp(headYaw, -50, 50) * Mth.DEG_TO_RAD;
-            float[] now = angles(s.before, base, pitch, yaw, age, fly);
-            mix(now, angles(s.pose, base, pitch, yaw, age, fly), ease);
-            float tip = 0;
+            float[] now = angles(s.before, base, pitch, yaw, age, fly, charge);
+            mix(now, angles(s.pose, base, pitch, yaw, age, fly, charge), ease);
+            float tip = 0, lunge = 0;
             // O braço sai e volta com aceleração e freio suaves, sem quina no meio do golpe.
-            if (punching) { float reach = blow < 0.2f ? smooth(blow / 0.2f) : blow < 0.6f ? 1 : smooth((1 - blow) / 0.4f); if (s.pose != BodyPose.NORMAL) reach *= 1 - ease; mix(now, blow(base, s.step, pitch, yaw), reach); if (s.step == ExperimentalNumbers.comboLength()) tip = -0.4f * reach; }
+            if (punching) {
+                float reach = blow < 0.2f ? smooth(blow / 0.2f) : blow < 0.6f ? 1 : smooth((1 - blow) / 0.4f);
+                if (s.pose != BodyPose.NORMAL) reach *= 1 - ease;
+                mix(now, blow(base, s.step, pitch, yaw), reach);
+                boolean kick = s.step == ExperimentalNumbers.comboLength();
+                if (kick) tip = -0.4f * reach;
+                // O corpo avança junto com o golpe e volta junto; o chute vai mais longe.
+                lunge = (kick ? 0.1f : 0.055f) * reach;
+            }
 
             float gather = s.pose == BodyPose.CONCENTRANDO ? ease : s.before == BodyPose.CONCENTRANDO ? 1 - ease : 0;
+            // Carregando ki, o corpo treme mais forte conforme a carga sobe, sem parar de respirar.
+            if (gather > 0.01f) {
+                float amp = 0.03f * (0.35f + charge / 40f) * gather * (1 - fly * 0.6f), w = Mth.sin(age * 3.7f) * amp, w2 = Mth.cos(age * 4.3f) * amp;
+                now[RX] += w; now[LX] += w2; now[RY] += w * 0.5f; now[LY] -= w2 * 0.5f;
+            }
             float free = (s.pose == BodyPose.NORMAL ? 1 : 1 - ease) * (1 - fly), dashNow = smooth(dash);
             // Esquiva: braços varridos para o lado oposto ao movimento, pernas em tesoura.
             if (dash > 0.01f) mix(now, dashPose(base, dir, age), dashNow);
@@ -182,15 +206,17 @@ public final class BodyMotion {
             float sin = Mth.sin(now[TURN]) * 5, cos = Mth.cos(now[TURN]) * 5;
             rightArm.z = sin; rightArm.x = -cos; leftArm.z = -sin; leftArm.x = cos;
             // Inclinado no voo, na corrida ou na esquiva, a cabeça continua olhando para onde o jogador mira.
-            float tilt = lean + dashNow * DASH_LEAN * dir + run * RUN_LEAN * (1 - fly);
+            float tilt = lean + dashNow * DASH_LEAN * dir + run * spd * RUN_LEAN * (1 - fly);
             head.xRot = Mth.clamp(head.xRot - tilt * 0.85f, -1.5f, 1.4f);
             hat.copyFrom(head); jacket.copyFrom(body); rightSleeve.copyFrom(rightArm); leftSleeve.copyFrom(leftArm); rightPants.copyFrom(rightLeg); leftPants.copyFrom(leftLeg);
 
             float turn = tilt + tip;
+            // A esquiva também deita o tronco para o lado do impulso.
+            float bank = roll + dir * 0.18f * dashNow;
             at.translate(0, 0.75f + fly * 0.04f * Mth.sin(age * 0.12f) + gather * 0.03f * Mth.sin(age * 0.45f), 0);
             at.mulPose(Axis.XP.rotation(turn));
-            if (Math.abs(roll) > 0.001f) at.mulPose(Axis.ZP.rotation(roll));
-            at.translate(0, -0.75f, 0);
+            if (Math.abs(bank) > 0.001f) at.mulPose(Axis.ZP.rotation(bank));
+            at.translate(0, -0.75f, -lunge);
         }
     }
 
@@ -204,10 +230,11 @@ public final class BodyMotion {
     private static float[] flight(float[] v, float lean, float age) {
         float speed = Mth.clamp(lean / FULL_LEAN, 0, 1), drift = 0.05f * Mth.sin(age * 0.1f);
         float[] f = v.clone();
-        f[RX] = Mth.lerp(speed, 0.15f, 0.3f) + drift; f[LX] = Mth.lerp(speed, 0.15f, 0.3f) - drift;
-        f[RZ] = Mth.lerp(speed, 0.3f, 0.2f); f[LZ] = -f[RZ];
-        f[RLX] = Mth.lerp(speed, 0.12f, 0.08f) + drift; f[LLX] = Mth.lerp(speed, 0.5f, 0.3f) - drift;
-        f[RLZ] = 0.04f; f[LLZ] = -0.04f;
+        // Parado, os braços ficam um pouco abertos; rápido, eles vão para trás e as pernas esticam.
+        f[RX] = Mth.lerp(speed, 0.15f, 0.85f) + drift; f[LX] = Mth.lerp(speed, 0.15f, 0.85f) - drift;
+        f[RZ] = Mth.lerp(speed, 0.32f, 0.14f); f[LZ] = -f[RZ];
+        f[RLX] = Mth.lerp(speed, 0.12f, 0.28f) + drift * 0.6f; f[LLX] = Mth.lerp(speed, 0.5f, 0.62f) - drift * 0.6f;
+        f[RLZ] = Mth.lerp(speed, 0.04f, 0.02f); f[LLZ] = -f[RLZ];
         return f;
     }
 
@@ -223,16 +250,22 @@ public final class BodyMotion {
         return a;
     }
 
-    private static float[] angles(BodyPose pose, float[] v, float pitch, float yaw, float age, float fly) {
+    private static float[] angles(BodyPose pose, float[] v, float pitch, float yaw, float age, float fly, float charge) {
         float[] a = v.clone();
         float ahead = -Mth.HALF_PI + pitch, shake = 0.02f * Mth.sin(age * 1.9f);
+        float load = Mth.clamp(charge / 40f, 0, 1);
         switch (pose) {
             case NORMAL -> { return a; }
             case DEFESA -> { arms(a, -1.75f, -0.72f, 0, -1.55f, 0.72f, 0); a[TURN] = 0; stance(a, -0.2f, 0.25f, fly); }
             case MAOS_NA_CINTURA -> { arms(a, 0.1f + shake, -0.35f, 0.05f, -0.85f + shake, 0.55f, 0); a[TURN] = 0.6f; stance(a, 0.4f, -0.4f, fly); }
             case MAO_A_FRENTE -> { arms(a, ahead, yaw + 0.25f, 0, 0.25f, 0, -0.3f); a[TURN] = -0.3f; stance(a, -0.25f, 0.3f, fly); }
             case DISPARO -> { arms(a, ahead + shake, yaw - 0.42f, 0, ahead - shake, yaw + 0.42f, 0); a[TURN] = 0; stance(a, 0.45f, -0.45f, fly); }
-            case CONCENTRANDO -> { arms(a, -0.1f + shake, 0, 0.55f + shake, -0.1f - shake, 0, -0.55f + shake); a[TURN] = 0; a[RLX] = a[LLX] = 0; a[RLZ] = 0.2f; a[LLZ] = -0.2f; }
+            case CONCENTRANDO -> {
+                // Com a carga alta, os joelhos dobram devagar e os braços fecham mais perto do corpo.
+                float bend = 0.1f + 0.12f * load, grip = 0.55f + 0.15f * load;
+                arms(a, -0.1f + shake, 0, grip + shake, -0.1f - shake, 0, -grip + shake); a[TURN] = 0;
+                a[RLX] = a[LLX] = bend; a[RLZ] = 0.2f + 0.04f * load; a[LLZ] = -a[RLZ];
+            }
         }
         return a;
     }
