@@ -31,3 +31,10 @@ DEVOPS/FORGE: workflow e execução; PHOENIX: correção caso a hipótese falhe;
 
 ## Guardrails
 Somente laboratório isolado. Sem merge em main, publicação, monetização, alteração de saves reais ou texturas do fundador. Não declarar cliente jogável nem Gate 2 aprovado até existir evidência de sessão/tela principal e auditoria independente.
+
+
+## Nota de acionamento CI (11:34 UTC)
+- A primeira atualização não disparou execução porque o filtro de branches ainda não incluía TX210.
+- O filtro foi corrigido no commit `eca93eb98d90676e0112200a511df653996750cf` para incluir `lab/tx210-headless-openal-null-20261230`.
+- Após a correção, a consulta à coleção GitHub Actions por branch/evento ainda retornou `total_count: 0`; não há execução TX210 confirmada neste momento.
+- A configuração foi relida e confirma `ALSOFT_DRIVERS=null` e o filtro de branch. A hipótese ainda aguarda uma execução real. Não classificar a tentativa como aprovada.
