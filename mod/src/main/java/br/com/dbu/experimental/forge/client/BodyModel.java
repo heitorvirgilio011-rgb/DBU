@@ -13,14 +13,20 @@ import static br.com.dbu.experimental.forge.client.ModelBrush.mix;
 /** Partes do corpo de cada raça em relevo: chifres, antenas, orelhas, caudas, asas e placas. Nada de roupa aqui. */
 final class BodyModel extends ModelParts {
     BodyModel(ModelBrush b, PlayerModel<AbstractClientPlayer> m) { super(b, m); }
-    /** Pálpebra por três ticks, em ritmo próprio de cada um. */
+    /** Pálpebra fecha e abre em quatro ticks, em ritmo próprio de cada um; age já traz a parte do quadro. */
     void blink(AbstractClientPlayer p, float age, int skin, EyeStyle style) {
-        if (Math.floorMod((int) age + p.getUUID().hashCode() % 97, 87) >= 3) return;
+        // Contínuo a cada quadro: a pálpebra desce e sobe em vez de estalar de tick em tick.
+        float cycle = age + Math.floorMod(p.getUUID().hashCode(), 87);
+        float at = cycle - 87 * (float) Math.floor(cycle / 87);
+        if (at >= 4) return;
+        float closed = at < 1 ? at : at < 2.5f ? 1 : (4 - at) / 1.5f;
+        closed = closed * closed * (3 - 2 * closed);
+        if (closed <= 0.01f) return;
         for (int s = -1; s <= 1; s += 2) {
             // Olhos altos pedem pálpebra maior, senão sobra contorno em volta.
             boolean tall = style == EyeStyle.VIVO || style == EyeStyle.AFIADO;
             float w = tall ? 2.8f : 2.5f, x = s < 0 ? -3.05f : 3.05f - w, top = tall ? -5.05f : -4.55f;
-            b.box(x, top, -4.08f, w, -2.2f - top, 0.1f, dark(skin, 90));
+            b.box(x, top, -4.08f, w, (-2.2f - top) * closed, 0.1f, dark(skin, 90));
             b.box(x, -2.75f, -4.12f, w, 0.4f, 0.1f, dark(skin, 40));
         }
     }

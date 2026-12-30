@@ -129,8 +129,10 @@ public final class TraitLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
             int overlay = LivingEntityRenderer.getOverlayCoords(player, 0);
             VertexConsumer skin = g.bufferSource().getBuffer(RenderType.entityCutoutNoCull(painted(player) ? ClientState.skin(player, shown) : player.getSkinTextureLocation()));
             for (ModelPart part : parts) part.render(p, skin, LightTexture.FULL_BRIGHT, overlay);
-            ModelBrush b = new ModelBrush(p, g.bufferSource().getBuffer(type()), LightTexture.FULL_BRIGHT, overlay, player.tickCount);
-            head(b, m, player, shown, player.tickCount);
+            // Tempo contínuo por quadro: o balanço do cabelo e a pálpebra não esperam o tick do mundo.
+            float time = (net.minecraft.Util.getMillis() % 600000) / 50f;
+            ModelBrush b = new ModelBrush(p, g.bufferSource().getBuffer(type()), LightTexture.FULL_BRIGHT, overlay, time);
+            head(b, m, player, shown, time);
             OutfitStyle o = shown.outfit();
             if (painted(player) && o != null) clothes(b, m, shown, o).run();
             g.flush();

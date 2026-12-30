@@ -33,6 +33,8 @@ import java.util.UUID;
 public final class BodyMotion {
     /** BLOW é a menor espera entre dois golpes do combo: o braço volta antes do próximo acerto. */
     private static final float BLEND = 4, BLOW = 7, FULL_SPEED = 0.5f, FULL_LEAN = 1.25f;
+    /** Acima disto o corpo entende um pico de velocidade como esquiva. Correr inclina, esquiva estica. */
+    private static final float DASH_SPEED = 0.42f, RUN_LEAN = 0.14f, DASH_LEAN = 0.6f;
     static final class State {
         BodyPose pose = BodyPose.NORMAL, before = BodyPose.NORMAL;
         boolean flying;
@@ -40,8 +42,17 @@ public final class BodyMotion {
         float poseAt = -100, blowAt = -100;
         /** Voo de 0 a 1 e inclinação em radianos, suavizados por tick; o valor anterior serve para o quadro intermediário. */
         float fly, flyBefore, lean, leanBefore;
+        /** Corrida, esquiva, agachar e curva do voo, também suavizados entre ticks. */
+        float run, runBefore, dash, dashBefore, crouch, crouchBefore, roll, rollBefore;
+        /** Sentido da esquiva em relação ao corpo: 1 para a frente, -1 para trás. */
+        float dashDir = 1, dashDirBefore = 1;
         float fly(float partial) { return Mth.lerp(partial, flyBefore, fly); }
         float lean(float partial) { return Mth.lerp(partial, leanBefore, lean); }
+        float run(float partial) { return Mth.lerp(partial, runBefore, run); }
+        float dash(float partial) { return Mth.lerp(partial, dashBefore, dash); }
+        float crouch(float partial) { return Mth.lerp(partial, crouchBefore, crouch); }
+        float roll(float partial) { return Mth.lerp(partial, rollBefore, roll); }
+        float dir(float partial) { return Mth.lerp(partial, dashDirBefore, dashDir); }
     }
     private static final Map<UUID, State> STATES = new HashMap<>();
     /** Preenchido só enquanto o jogo desenha um jogador no mundo ou numa tela; o braço em primeira pessoa não passa por aqui. */
@@ -83,10 +94,21 @@ public final class BodyMotion {
             float yaw = p.yBodyRot * Mth.DEG_TO_RAD;
             double ahead = (p.getZ() - p.zo) * Mth.cos(yaw) - (p.getX() - p.xo) * Mth.sin(yaw);
             s.flyBefore = s.fly; s.leanBefore = s.lean;
+            s.runBefore = s.run; s.dashBefore = s.dash; s.crouchBefore = s.crouch; s.rollBefore = s.roll; s.dashDirBefore = s.dashDir;
             s.fly = Mth.lerp(0.25f, s.fly, s.flying ? 1 : 0);
             // Com as mãos ocupadas o corpo fica em pé no ar: deitado, o feixe sairia do peito.
             float want = s.flying && s.pose == BodyPose.NORMAL ? Mth.clamp((float) ahead / FULL_SPEED, -0.35f, 1) * FULL_LEAN : 0;
             s.lean = Mth.lerp(0.2f, s.lean, want);
+            double dx = p.getX() - p.xo, dz = p.getZ() - p.zo, speed = Math.hypot(dx, dz);
+            boolean ground = !s.flying && !p.isFallFlying() && !p.isVisuallySwimming() && !p.isPassenger();
+            s.run = Mth.lerp(0.25f, s.run, ground && p.isSprinting() && !p.isCrouching() && speed > 0.06 ? 1 : 0);
+            s.crouch = Mth.lerp(0.3f, s.crouch, ground && p.isCrouching() ? 1 : 0);
+            // Esquiva ou empurrão: um pico de velocidade horizontal. O corpo acompanha e volta sozinho.
+            s.dash = ground && speed > DASH_SPEED ? 1 : Mth.lerp(0.3f, s.dash, 0);
+            s.dashDir = Mth.lerp(0.3f, s.dashDir, ahead >= 0 ? 1 : -1);
+            // Curva no voo: o corpo deita para o lado da virada.
+            float turnRate = Mth.wrapDegrees(p.yBodyRot - p.yBodyRotO);
+            s.roll = Mth.lerp(0.25f, s.roll, s.flying ? Mth.clamp(-turnRate * 0.09f, -0.35f, 0.35f) : 0);
         });
     }
 
@@ -117,10 +139,12 @@ public final class BodyMotion {
             if (s == null || p.isPassenger() || p.isSleeping() || p.isFallFlying() || p.isVisuallySwimming()) { super.setupAnim(p, swing, amount, age, headYaw, headPitch); return; }
             float partial = age - p.tickCount, blend = Mth.clamp((age - s.poseAt) / BLEND, 0, 1), blow = (age - s.blowAt) / BLOW;
             float fly = s.fly(partial), lean = s.lean(partial);
+            float run = s.run(partial), dash = s.dash(partial), crouch = s.crouch(partial), roll = s.roll(partial), dir = s.dir(partial);
             float ease = blend * blend * (3 - 2 * blend);
             // Um golpe cortado por uma pose some junto com a passagem, em vez de sumir de uma vez.
             boolean punching = blow >= 0 && blow < 1 && (s.pose == BodyPose.NORMAL || blend < 1);
-            if (s.pose == BodyPose.NORMAL && blend >= 1 && !punching && fly < 0.01f && Math.abs(lean) < 0.01f) { super.setupAnim(p, swing, amount, age, headYaw, headPitch); return; }
+            if (s.pose == BodyPose.NORMAL && blend >= 1 && !punching && fly < 0.01f && Math.abs(lean) < 0.01f
+                && run < 0.01f && dash < 0.01f && crouch < 0.01f && Math.abs(roll) < 0.01f) { super.setupAnim(p, swing, amount, age, headYaw, headPitch); return; }
 
             float attack = attackTime;
             if (punching || s.pose != BodyPose.NORMAL) attackTime = 0;
@@ -140,7 +164,15 @@ public final class BodyMotion {
             float[] now = angles(s.before, base, pitch, yaw, age, fly);
             mix(now, angles(s.pose, base, pitch, yaw, age, fly), ease);
             float tip = 0;
-            if (punching) { float reach = blow < 0.2f ? blow / 0.2f : blow < 0.6f ? 1 : (1 - blow) / 0.4f; if (s.pose != BodyPose.NORMAL) reach *= 1 - ease; mix(now, blow(base, s.step, pitch, yaw), reach); if (s.step == ExperimentalNumbers.comboLength()) tip = -0.4f * reach; }
+            // O braço sai e volta com aceleração e freio suaves, sem quina no meio do golpe.
+            if (punching) { float reach = blow < 0.2f ? smooth(blow / 0.2f) : blow < 0.6f ? 1 : smooth((1 - blow) / 0.4f); if (s.pose != BodyPose.NORMAL) reach *= 1 - ease; mix(now, blow(base, s.step, pitch, yaw), reach); if (s.step == ExperimentalNumbers.comboLength()) tip = -0.4f * reach; }
+
+            float gather = s.pose == BodyPose.CONCENTRANDO ? ease : s.before == BodyPose.CONCENTRANDO ? 1 - ease : 0;
+            float free = (s.pose == BodyPose.NORMAL ? 1 : 1 - ease) * (1 - fly), dashNow = smooth(dash);
+            // Esquiva: braços varridos para o lado oposto ao movimento, pernas em tesoura.
+            if (dash > 0.01f) mix(now, dashPose(base, dir, age), dashNow);
+            // Agachado: os braços fecham um pouco à frente; as pernas continuam as do passo.
+            if (crouch > 0.01f && !punching) { float c = smooth(crouch) * free; now[RX] -= c * 0.3f; now[LX] -= c * 0.3f; }
 
             rightArm.xRot = now[RX]; rightArm.yRot = now[RY] + now[TURN]; rightArm.zRot = now[RZ];
             leftArm.xRot = now[LX]; leftArm.yRot = now[LY] + now[TURN]; leftArm.zRot = now[LZ];
@@ -149,18 +181,23 @@ public final class BodyMotion {
             body.yRot = now[TURN];
             float sin = Mth.sin(now[TURN]) * 5, cos = Mth.cos(now[TURN]) * 5;
             rightArm.z = sin; rightArm.x = -cos; leftArm.z = -sin; leftArm.x = cos;
-            // Deitado no voo, a cabeça continua olhando para onde o jogador mira.
-            head.xRot = Mth.clamp(head.xRot - lean * 0.85f, -1.5f, 1.4f);
+            // Inclinado no voo, na corrida ou na esquiva, a cabeça continua olhando para onde o jogador mira.
+            float tilt = lean + dashNow * DASH_LEAN * dir + run * RUN_LEAN * (1 - fly);
+            head.xRot = Mth.clamp(head.xRot - tilt * 0.85f, -1.5f, 1.4f);
             hat.copyFrom(head); jacket.copyFrom(body); rightSleeve.copyFrom(rightArm); leftSleeve.copyFrom(leftArm); rightPants.copyFrom(rightLeg); leftPants.copyFrom(leftLeg);
 
-            float turn = lean + tip;
-            at.translate(0, 0.75f + fly * 0.04f * Mth.sin(age * 0.12f), 0);
+            float turn = tilt + tip;
+            at.translate(0, 0.75f + fly * 0.04f * Mth.sin(age * 0.12f) + gather * 0.03f * Mth.sin(age * 0.45f), 0);
             at.mulPose(Axis.XP.rotation(turn));
+            if (Math.abs(roll) > 0.001f) at.mulPose(Axis.ZP.rotation(roll));
             at.translate(0, -0.75f, 0);
         }
     }
 
     private static boolean busy(HumanoidModel.ArmPose arm) { return arm != HumanoidModel.ArmPose.EMPTY && arm != HumanoidModel.ArmPose.ITEM; }
+
+    /** Curva de 0 a 1 que começa e termina devagar. */
+    private static float smooth(float t) { t = Mth.clamp(t, 0, 1); return t * t * (3 - 2 * t); }
 
     private static void mix(float[] a, float[] b, float t) { for (int i = 0; i < a.length; i++) a[i] = Mth.lerp(t, a[i], b[i]); }
 
@@ -172,6 +209,18 @@ public final class BodyMotion {
         f[RLX] = Mth.lerp(speed, 0.12f, 0.08f) + drift; f[LLX] = Mth.lerp(speed, 0.5f, 0.3f) - drift;
         f[RLZ] = 0.04f; f[LLZ] = -0.04f;
         return f;
+    }
+
+    /** Corpo esticado na direção da esquiva: braços seguem o impulso, pernas vão uma à frente da outra. */
+    private static float[] dashPose(float[] v, float dir, float age) {
+        float[] a = v.clone();
+        float shake = 0.04f * Mth.sin(age * 1.3f);
+        a[RX] = 0.95f * dir + shake; a[RY] = 0; a[RZ] = 0.16f;
+        a[LX] = 0.95f * dir - shake; a[LY] = 0; a[LZ] = -0.16f;
+        a[RLX] = 0.55f * dir; a[RLZ] = 0.05f;
+        a[LLX] = -0.5f * dir; a[LLZ] = -0.05f;
+        a[TURN] = 0;
+        return a;
     }
 
     private static float[] angles(BodyPose pose, float[] v, float pitch, float yaw, float age, float fly) {

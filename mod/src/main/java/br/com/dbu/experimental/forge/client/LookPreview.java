@@ -1,5 +1,6 @@
 package br.com.dbu.experimental.forge.client;
 
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -11,10 +12,32 @@ import org.joml.Quaternionf;
 
 /** Prévia do personagem que gira ao arrastar: cauda e asas ficam nas costas. */
 public final class LookPreview {
-    private float spin = 20;
+    /** Duração da virada de lado, em milissegundos. */
+    private static final float TURN_MS = 280;
+    private float spin = 20, from = 20, to = 20;
+    private long turnAt;
 
-    public void flip() { spin = Math.abs(Mth.wrapDegrees(spin)) < 90 ? 160 : 20; }
-    public void drag(double dx) { spin = Mth.wrapDegrees(spin - (float) dx * 2); }
+    /** Vira até o outro lado com calma, partindo de onde o giro estiver, em vez de saltar. */
+    public void flip() {
+        long now = Util.getMillis();
+        from = spin(now);
+        float side = Math.abs(Mth.wrapDegrees(to)) < 90 ? 160 : 20;
+        // O caminho mais curto até o lado pedido.
+        to = from + Mth.wrapDegrees(side - from);
+        turnAt = now;
+    }
+    public void drag(double dx) {
+        float now = spin(Util.getMillis());
+        spin = from = to = Mth.wrapDegrees(now - (float) dx * 2);
+        turnAt = Util.getMillis();
+    }
+    /** Giro de agora: sai de from e chega em to com aceleração e freio suaves. */
+    private float spin(long now) {
+        float t = Mth.clamp((now - turnAt) / TURN_MS, 0, 1);
+        t = t * t * (3 - 2 * t);
+        spin = Mth.lerp(t, from, to);
+        return spin;
+    }
 
     /** Rosto de perto dentro do quadro. tall é a altura do personagem em %; o resto do corpo fica cortado. */
     public void face(GuiGraphics g, int x, int y, int w, int h, int tall) {
@@ -32,7 +55,8 @@ public final class LookPreview {
         Player p = Minecraft.getInstance().player;
         if (p == null) return;
         float body = p.yBodyRot, yaw = p.getYRot(), pitch = p.getXRot(), head = p.yHeadRot, headOld = p.yHeadRotO;
-        p.yBodyRot = 180 + spin; p.setYRot(180 + spin); p.setXRot(0); p.yHeadRot = p.getYRot(); p.yHeadRotO = p.getYRot();
+        float turn = spin(Util.getMillis());
+        p.yBodyRot = 180 + turn; p.setYRot(180 + turn); p.setXRot(0); p.yHeadRot = p.getYRot(); p.yHeadRotO = p.getYRot();
         // Mãos vazias só durante este desenho, para mostrar as luvas e a pose.
         Inventory bag = p.getInventory();
         ItemStack main = bag.items.get(bag.selected), off = bag.offhand.get(0);
