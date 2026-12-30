@@ -49,6 +49,26 @@ jobs:
         shell: bash
         run: ./gradlew --no-daemon clean build --stacktrace 2>&1 | tee ../tx205-build.log
 
+      - name: Validate TX218 client directory isolation without launching Minecraft
+        working-directory: mod
+        shell: bash
+        run: |
+          set -euo pipefail
+          for suffix in a b; do
+            output="../tx219-client-path-${suffix}.log"
+            ./gradlew --no-daemon runClient --dry-run \
+              -PdbuClientRunDir="build/tx219-client-${suffix}" 2>&1 | tee "$output"
+            grep -Fq "TX218_CLIENT_WORKING_DIR=" "$output"
+            grep -Fq "tx219-client-${suffix}" "$output"
+          done
+          if ./gradlew --no-daemon runClient --dry-run \
+            -PdbuClientRunDir="run/tx219-overlap" > ../tx219-overlap-negative.log 2>&1; then
+            echo "TX219_FAIL: overlapping client/server path was accepted."
+            exit 1
+          fi
+          grep -Fq "TX218: client and server working directories must be disjoint" ../tx219-overlap-negative.log
+          echo "TX219_PATH_GUARD_PASS: two distinct client paths accepted; server-overlapping path rejected."
+      
       - name: Start disposable dedicated Forge server and verify mod load
         working-directory: mod
         timeout-minutes: 5
@@ -58,16 +78,11 @@ jobs:
           mkdir -p run
           printf 'eula=true\n' > run/eula.txt
           : > ../tx205-server-smoke.log
-
-          # Keep a writable console pipe so the Minecraft server receives the
-          # documented "stop" command. Interrupting the Gradle process group can
-          # leave the forked runServer JVM alive until the step timeout.
           mkfifo run/server.stdin
           ./gradlew --no-daemon runServer --stacktrace < run/server.stdin > ../tx205-server-smoke.log 2>&1 &
           server_pid=$!
           exec 3>run/server.stdin
           ready=0
-
           for _ in $(seq 1 120); do
             if grep -Fq 'Done (' ../tx205-server-smoke.log && grep -Fq 'Enabled Gametest Namespaces: [dbuexperimental]' ../tx205-server-smoke.log; then
               ready=1
@@ -78,7 +93,6 @@ jobs:
             fi
             sleep 1
           done
-
           if [ "$ready" -ne 1 ]; then
             echo "SERVER_SMOKE_FAIL: readiness markers missing or server exited early."
             printf 'stop\n' >&3 || true
@@ -86,7 +100,6 @@ jobs:
             wait "$server_pid" || true
             exit 1
           fi
-
           echo "SERVER_SMOKE_READY: dedicated Forge server reached Done and registered dbuexperimental GameTest namespace."
           printf 'stop\n' >&3
           exec 3>&-
@@ -94,7 +107,6 @@ jobs:
             echo "SERVER_SMOKE_FAIL: Gradle runServer did not exit successfully after stop."
             exit 1
           fi
-
           if grep -Eqi 'server crashed|crash report saved|fatal exception' ../tx205-server-smoke.log; then
             echo "SERVER_SMOKE_FAIL: crash signature found during startup/shutdown."
             exit 1
@@ -112,6 +124,7 @@ jobs:
           mkdir -p tx205-evidence
           find mod/build/libs -maxdepth 1 -type f -name '*.jar' -print0 2>/dev/null | sort -z | xargs -0 -r sha256sum | tee tx205-evidence/jar-sha256.txt
           cp tx205-java-version.log tx205-gradle-version.log tx205-build.log tx205-server-smoke.log tx205-evidence/ 2>/dev/null || true
+          cp tx219-client-path-*.log tx219-overlap-negative.log tx205-evidence/ 2>/dev/null || true
 
       - name: Upload experimental build evidence and binaries
         if: always()
