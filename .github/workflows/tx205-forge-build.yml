@@ -7,6 +7,7 @@ on:
       - "lab/tx203-build-pipeline-exitcode-20261230"
       - "lab/tx206-client-graphical-smoke-20261230"
       - "lab/tx209-mcpconfig-maven-resolution-20261230"
+      - "lab/tx210-headless-openal-null-20261230"
     paths:
       - "mod/**"
       - ".github/workflows/tx205-forge-build.yml"
