@@ -25,6 +25,8 @@ public final class PoseSmoke {
     private static final boolean ON = Boolean.getBoolean("dbu.poses");
     private static int t, shotAt = -1;
     private static String shot;
+    /** Giro do jogador por tick, em graus, durante o voo em curva do roteiro. */
+    private static float curve;
     private PoseSmoke() {}
 
     private static void server(Minecraft mc, boolean profile, String... commands) {
@@ -72,6 +74,7 @@ public final class PoseSmoke {
     @SubscribeEvent public static void tick(TickEvent.ClientTickEvent e) {
         Minecraft mc = Minecraft.getInstance();
         if (!ON || e.phase != TickEvent.Phase.END || mc.player == null) return;
+        if (curve != 0) { mc.player.setYRot(mc.player.getYRot() + curve); mc.player.yHeadRot = mc.player.getYRot(); }
         switch (++t) {
             case 40 -> { mc.options.hideGui = true; mc.options.setCameraType(CameraType.FIRST_PERSON);
                 server(mc, true, "kill @e[type=!player]", "gamemode survival @s", "time set noon", "weather clear", "tp @s 0.5 150 0.5 0 0", "fill -9 149 -9 9 149 40 grass_block", "fill -9 150 -9 9 156 40 air",
@@ -113,7 +116,42 @@ public final class PoseSmoke {
             case 482 -> { mc.options.keyUp.setDown(false); mc.options.keySprint.setDown(false); DbuNet.sendAct(DbuNet.Act.GUARD_ON); }
             case 500 -> shoot(mc, "20-voo-defesa", 60, 4);
             case 506 -> { DbuNet.sendAct(DbuNet.Act.GUARD_OFF); DbuNet.sendAct(DbuNet.Act.FLIGHT); }
-            case 540 -> { mc.options.hideGui = false; LogUtils.getLogger().info("DBU_ROTEIRO fim pose={}", BodyMotion.shown(mc.player.getUUID())); mc.stop(); }
+            // Piso maior e pouso para o bloco de movimento.
+            case 510 -> { ki(mc, 100); server(mc, false, "kill @e[type=iron_golem]", "fill -9 149 -9 9 149 70 grass_block", "tp @s 0.5 150 2.5 0 0"); }
+            // Andar: duas fotos de lado em meias passadas diferentes e uma de frente.
+            case 515 -> mc.options.keyUp.setDown(true);
+            case 526 -> shoot(mc, "21-andar-lado-a", 90, 3);
+            case 532 -> shoot(mc, "22-andar-lado-b", 90, 3);
+            case 538 -> shoot(mc, "23-andar-frente", 20, 3.5);
+            // Correr: mesmo par de lados e uma de frente, com o corpo mais inclinado.
+            case 540 -> mc.options.keySprint.setDown(true);
+            case 552 -> shoot(mc, "24-correr-lado-a", 90, 3);
+            case 558 -> shoot(mc, "25-correr-lado-b", 90, 3);
+            case 564 -> shoot(mc, "26-correr-frente", 20, 3.5);
+            case 570 -> { mc.options.keyUp.setDown(false); mc.options.keySprint.setDown(false); }
+            // Agachar: frente e lado.
+            case 578 -> mc.options.keyShift.setDown(true);
+            case 590 -> shoot(mc, "27-agachar-frente", 25, 3.5);
+            case 596 -> shoot(mc, "28-agachar-lado", 90, 3);
+            case 600 -> { mc.options.keyShift.setDown(false); server(mc, false, "tp @s 0.5 150 30 0 0"); }
+            // Esquiva: um pico de velocidade para cada lado; o corpo acompanha o impulso.
+            case 605 -> DbuNet.sendAct(DbuNet.Act.DODGE, "", 1, 0);
+            case 607 -> shoot(mc, "29-esquiva-direita-frente", 0, 3.5);
+            case 640 -> DbuNet.sendAct(DbuNet.Act.DODGE, "", -1, 0);
+            case 642 -> shoot(mc, "30-esquiva-esquerda-frente", 0, 3.5);
+            case 675 -> DbuNet.sendAct(DbuNet.Act.DODGE, "", 0, -1);
+            case 677 -> shoot(mc, "31-esquiva-tras-lado", 90, 3.5);
+            // Voo em curva: o corpo deita para o lado da virada, para a direita e para a esquerda.
+            case 700 -> { ki(mc, 100); server(mc, false, "tp @s 0.5 158 20 0 0"); }
+            case 705 -> DbuNet.sendAct(DbuNet.Act.FLIGHT);
+            case 712 -> { mc.options.keyUp.setDown(true); curve = 2.5f; }
+            case 735 -> shoot(mc, "32-voo-curva-direita-frente", 15, 4.5);
+            case 741 -> shoot(mc, "33-voo-curva-direita-lado", 90, 4);
+            case 745 -> curve = -2.5f;
+            case 768 -> shoot(mc, "34-voo-curva-esquerda-frente", 15, 4.5);
+            case 774 -> shoot(mc, "35-voo-curva-esquerda-lado", 90, 4);
+            case 778 -> { curve = 0; mc.options.keyUp.setDown(false); DbuNet.sendAct(DbuNet.Act.FLIGHT); }
+            case 800 -> { mc.options.hideGui = false; LogUtils.getLogger().info("DBU_ROTEIRO fim pose={}", BodyMotion.shown(mc.player.getUUID())); mc.stop(); }
             default -> { }
         }
     }
