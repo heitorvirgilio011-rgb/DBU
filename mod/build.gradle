@@ -45,7 +45,11 @@ minecraft {
             def defaultClientDir = layout.buildDirectory.dir('tx218-client-run').get().asFile
             def configuredClientDir = providers.gradleProperty('dbuClientRunDir')
                     .orElse(defaultClientDir.absolutePath).get()
-            def clientDir = new File(configuredClientDir).canonicalFile
+            def requestedClientDir = new File(configuredClientDir)
+            // Relative paths must be anchored to the module project, never Gradle's daemon CWD.
+            def clientDir = (requestedClientDir.isAbsolute()
+                    ? requestedClientDir
+                    : new File(layout.projectDirectory.asFile, configuredClientDir)).canonicalFile
             def serverDir = layout.projectDirectory.dir('run').asFile.canonicalFile
             def clientPath = clientDir.toPath()
             def serverPath = serverDir.toPath()
