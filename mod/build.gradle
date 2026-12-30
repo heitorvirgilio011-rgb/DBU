@@ -42,21 +42,19 @@ minecraft {
 
         register('client') {
             // TX216: keep client runtime data separate from the dedicated server's mod/run.
-            workingDir = layout.buildDirectory.dir('tx216-client-run').get().asFile
-            doFirst {
-                def clientDir = workingDir.canonicalFile
-                def serverDir = layout.projectDirectory.dir('run').asFile.canonicalFile
-                if (clientDir == serverDir) {
-                    throw new GradleException("TX216: client and server working directories must be different")
-                }
-                if (new File(clientDir, 'saves').exists()) {
-                    throw new GradleException("TX216: refusing to launch with a pre-existing client saves directory")
-                }
-                if (!clientDir.exists() && !clientDir.mkdirs()) {
-                    throw new GradleException("TX216: could not create isolated client working directory: ${clientDir}")
-                }
-                logger.lifecycle("TX216_CLIENT_WORKING_DIR=${clientDir}")
+            def clientDir = layout.buildDirectory.dir('tx216-client-run').get().asFile
+            def serverDir = layout.projectDirectory.dir('run').asFile
+            if (clientDir.canonicalFile == serverDir.canonicalFile) {
+                throw new GradleException("TX216: client and server working directories must be different")
             }
+            if (new File(clientDir, 'saves').exists()) {
+                throw new GradleException("TX216: refusing to launch with a pre-existing client saves directory")
+            }
+            if (!clientDir.exists() && !clientDir.mkdirs()) {
+                throw new GradleException("TX216: could not create isolated client working directory: ${clientDir}")
+            }
+            workingDir = clientDir
+            logger.lifecycle("TX216_CLIENT_WORKING_DIR=${clientDir.canonicalFile}")
             systemProperty 'forge.enabledGameTestNamespaces', mod_id
             jvmArgs '-Xmx2G'
             // Laboratorio: -Pmundo=nome entra em run/saves/nome; -Proteiro=racas liga o roteiro automatico dbu.racas
