@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "lab/tx202-wrapper-version-reconciliation-20261229"
+      - "lab/tx203-build-pipeline-exitcode-20261230"
     paths:
       - "mod/**"
       - ".github/workflows/tx205-forge-build.yml"
@@ -62,7 +63,9 @@ jobs:
       - name: Compile and run all configured verification suites
         working-directory: mod
         shell: bash
-        run: ./gradlew --no-daemon clean build --stacktrace 2>&1 | tee ../tx205-build.log
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon clean build --stacktrace 2>&1 | tee ../tx205-build.log
 
       - name: Validate TX218 client directory isolation without launching Minecraft
         working-directory: mod
