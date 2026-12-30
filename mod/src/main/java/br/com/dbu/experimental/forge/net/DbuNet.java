@@ -42,7 +42,7 @@ import java.util.function.Supplier;
 
 /** O cliente só pede; o servidor valida, grava e devolve o que vale. */
 public final class DbuNet {
-    private static final String VERSION = "21";
+    private static final String VERSION = "22";
     private static final int MAX_PAIRS = 64, MAX_KEY = 64, MAX_VALUE = 32;
     private static final Map<UUID, Long> NEXT_SAVE = new HashMap<>();
     /** Pedidos por jogador: rajada de BURST e reposição de um por tick. Vale {tick do último pedido, fichas}. */
@@ -78,9 +78,9 @@ public final class DbuNet {
     public record Scene(String id) {}
 
     /** Feixe contínuo visível a todos por perto; comprimento 0 apaga. */
-    public record Beam(UUID player, float length) {}
+    public record Beam(UUID player, float length, boolean violet) {}
     /** Modelo de ki para desenhar. CARGA: ticks é a carga inteira. BOLA: to é o passo por tick. LANCA: to é a ponta. SEMENTE: to é a face. ONDA e ESTOURO: to.x é o raio. */
-    public enum KiShape { CARGA, BOLA, LANCA, ONDA, SEMENTE, ESTOURO }
+    public enum KiShape { CARGA, BOLA, LANCA, ONDA, SEMENTE, ESTOURO, DISCO, CLARAO, ESFERA }
     public record Ki(UUID player, int id, KiShape shape, Vec3 at, Vec3 to, int ticks) {}
     private static void writeVec(FriendlyByteBuf b, Vec3 v) { b.writeDouble(v.x); b.writeDouble(v.y); b.writeDouble(v.z); }
     private static Vec3 readVec(FriendlyByteBuf b) { return new Vec3(b.readDouble(), b.readDouble(), b.readDouble()); }
@@ -139,7 +139,7 @@ public final class DbuNet {
             (m, c) -> client(c, () -> ClientState.onForm(m)), Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(id++, Scene.class, (m, b) -> b.writeUtf(m.id, 40), b -> new Scene(b.readUtf(40)),
             (m, c) -> client(c, () -> ScenePlayer.start(m.id)), Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        CHANNEL.registerMessage(id++, Beam.class, (m, b) -> { b.writeUUID(m.player); b.writeFloat(m.length); }, b -> new Beam(b.readUUID(), b.readFloat()),
+        CHANNEL.registerMessage(id++, Beam.class, (m, b) -> { b.writeUUID(m.player); b.writeFloat(m.length); b.writeBoolean(m.violet); }, b -> new Beam(b.readUUID(), b.readFloat(), b.readBoolean()),
             (m, c) -> client(c, () -> BeamRenderer.show(m)), Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(id++, Fight.class,
             (m, b) -> { b.writeUtf(m.selected, 40); b.writeVarInt(m.cooldown); b.writeVarInt(m.fatigue); b.writeBoolean(m.guarding); b.writeBoolean(m.flying);
@@ -262,8 +262,8 @@ public final class DbuNet {
     public static void broadcastForm(ServerPlayer p, String id) {
         if (real(p)) CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> p), new FormLook(p.getUUID(), id));
     }
-    public static void broadcastBeam(ServerPlayer p, double length) {
-        if (real(p)) CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> p), new Beam(p.getUUID(), (float) length));
+    public static void broadcastBeam(ServerPlayer p, double length, boolean violet) {
+        if (real(p)) CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> p), new Beam(p.getUUID(), (float) length, violet));
     }
     public static void broadcastKi(ServerPlayer p, int id, KiShape shape, Vec3 at, Vec3 to, int ticks) {
         if (real(p)) CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> p), new Ki(p.getUUID(), id, shape, at, to, ticks));

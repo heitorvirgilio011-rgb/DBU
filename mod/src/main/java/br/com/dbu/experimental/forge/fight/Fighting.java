@@ -2,6 +2,7 @@ package br.com.dbu.experimental.forge.fight;
 
 import br.com.dbu.experimental.core.MissionStage;
 import br.com.dbu.experimental.core.PlayerProfile;
+import br.com.dbu.experimental.core.RaceId;
 import br.com.dbu.experimental.core.combat.*;
 import br.com.dbu.experimental.core.custom.AuraConfig;
 import br.com.dbu.experimental.core.custom.StoryPace;
@@ -32,6 +33,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -72,8 +74,18 @@ public final class Fighting {
         m.put(TechniqueCatalog.KAMEHAMEHA.id(), 180L); // o que um Saiyajin ganha na primeira missão
         m.put(TechniqueCatalog.DOBRE_DO_SINO_FUNDO.id(), 300L);
         m.put(TechniqueCatalog.SEMENTE_DO_MEIO_DIA.id(), 450L);
+        m.put(TechniqueCatalog.TAIYOKEN.id(), 200L);
+        m.put(TechniqueCatalog.GALICK_HO.id(), 250L);
+        m.put(TechniqueCatalog.KIENZAN.id(), 350L);
+        m.put(TechniqueCatalog.GENKI_DAMA.id(), 900L);
         m.put(FLIGHT, 600L);
         PRICES = Collections.unmodifiableMap(m);
+    }
+    /** TP que esta raça paga: as técnicas que combinam com ela saem mais baratas. null quando o id não existe. */
+    public static Long price(String id, RaceId race) {
+        Long full = PRICES.get(id);
+        boolean close = full != null && TechniqueCatalog.find(id).filter(TechniqueCatalog.affinity(race)::contains).isPresent();
+        return close ? Long.valueOf(Math.round(full * (1 - ExperimentalNumbers.AFFINITY_DISCOUNT))) : full;
     }
     private static final String KEY = "dbu2_fight_v1";
     private static final int SAVE_TICKS = 20;
@@ -110,6 +122,8 @@ public final class Fighting {
     private static final class Effect {
         final ServerPlayer owner; final ServerLevel level; final TechniqueDefinition technique;
         Vec3 pos; final Vec3 step; int ticks; final int id = ++lastEffect;
+        /** Quem o disco já cortou. */
+        final Set<Integer> cut = new HashSet<>();
         Effect(ServerPlayer o, TechniqueDefinition t, Vec3 pos, Vec3 step, int ticks) { owner = o; level = o.serverLevel(); technique = t; this.pos = pos; this.step = step; this.ticks = ticks; }
     }
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
@@ -278,7 +292,7 @@ public final class Fighting {
         Session s = SESSIONS.get(p.getUUID());
         if (s == null) return new DbuNet.Pose(p.getUUID(), BodyPose.NORMAL, false);
         long now = now(p);
-        BodyPose body = BodyPose.of(firing(p), s.combat.isCharging(), shownTechnique(s).equals(TechniqueCatalog.KAMEHAMEHA.id()), s.combat.isGuarding(), now < s.releasedUntil, now < s.gatherUntil);
+        BodyPose body = BodyPose.of(firing(p), s.combat.isCharging(), TechniqueCatalog.find(shownTechnique(s)).orElse(TechniqueCatalog.FAGULHA_ERRANTE), s.combat.isGuarding(), now < s.releasedUntil, now < s.gatherUntil);
         return new DbuNet.Pose(p.getUUID(), body, s.flight.phase() == FlightState.Phase.VOANDO);
     }
     /** A técnica que o corpo está preparando: trocar no meio da carga não muda o que vai sair. */
@@ -428,11 +442,11 @@ public final class Fighting {
             sound(p.serverLevel(), p.position(), SoundEvents.PLAYER_LEVELUP, 0.7f, 0.8f);
             return ActionResult.OK;
         }
-        Long price = PRICES.get(id);
-        if (price == null || s.locked) return ActionResult.DADOS_INVALIDOS;
+        if (!PRICES.containsKey(id) || s.locked) return ActionResult.DADOS_INVALIDOS;
         if (id.equals(FLIGHT) ? s.canFly : s.caster.knows(id)) return ActionResult.JA_ATIVO;
         PlayerProfile profile = ProfileStore.read(p).profile();
         if (profile.stage() != MissionStage.COMPLETED) { DbuExperimentalMod.say(p, "Conclua O Caminho do Guerreiro antes de aprender novas técnicas."); return ActionResult.OK; }
+        long price = price(id, profile.race());
         if (!profile.spendTp(price)) { DbuExperimentalMod.say(p, "Faltam " + (price - profile.tp()) + " TP."); return ActionResult.OK; }
         if (id.equals(FLIGHT)) s.canFly = true; else { s.caster.learn(id); s.selected = id; }
         ProfileStore.write(p, profile);
@@ -573,9 +587,36 @@ public final class Fighting {
                 spawn(new Effect(p, t, ground.getLocation(), face, ExperimentalNumbers.SEMENTE_FUSE_TICKS), DbuNet.KiShape.SEMENTE);
                 sound(level, ground.getLocation(), SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 0.8f);
             }
+            case DISCO -> {
+                spawn(new Effect(p, t, eye, look.scale(ExperimentalNumbers.KIENZAN_SPEED), (int) Math.ceil(t.range() / ExperimentalNumbers.KIENZAN_SPEED)), DbuNet.KiShape.DISCO);
+                sound(level, eye, SoundEvents.TRIDENT_THROW, 1f, 1.5f);
+            }
+            case CLARAO -> {
+                for (LivingEntity e : targets(p, p.getBoundingBox().inflate(t.range()))) {
+                    if (e.distanceTo(p) > t.range() || !p.hasLineOfSight(e) || !frontal(e, p.position()) || !hit(p, e, t, t.damage(), false)) continue;
+                    e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, ExperimentalNumbers.TAIYOKEN_BLIND_TICKS, 0, false, false));
+                    e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ExperimentalNumbers.TAIYOKEN_BLIND_TICKS, 2, false, false));
+                    // Criatura não enxerga pela tela: cega, ela perde o alvo.
+                    if (e instanceof Mob m) { m.setTarget(null); m.setLastHurtByMob(null); m.getNavigation().stop(); }
+                }
+                DbuNet.broadcastKi(p, ++lastEffect, DbuNet.KiShape.CLARAO, eye, new Vec3(t.range(), 0, 0), 14);
+                sound(level, eye, SoundEvents.FIREWORK_ROCKET_BLAST, 1.2f, 1.6f);
+            }
+            case ESFERA -> {
+                // Nasce acima da cabeça; com teto baixo, nasce onde couber. Vai para o ponto que o jogador mira.
+                Vec3 top = level.clip(new ClipContext(eye, eye.add(0, GENKI_HEIGHT, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getLocation();
+                Vec3 aim = level.clip(new ClipContext(eye, eye.add(look.scale(t.range())), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getLocation();
+                Vec3 way = aim.subtract(top);
+                if (way.lengthSqr() < 1e-4) way = look;
+                spawn(new Effect(p, t, top, way.normalize().scale(ExperimentalNumbers.GENKI_SPEED), (int) Math.ceil(t.range() / ExperimentalNumbers.GENKI_SPEED)), DbuNet.KiShape.ESFERA);
+                sound(level, top, SoundEvents.BEACON_POWER_SELECT, 1.4f, 0.5f);
+            }
         }
         return true;
     }
+
+    /** Altura do centro da Genki Dama acima dos olhos; o cliente desenha a carga no mesmo lugar. */
+    public static final double GENKI_HEIGHT = 2.8;
 
     private static List<LivingEntity> targets(ServerPlayer p, AABB box) {
         return p.serverLevel().getEntitiesOfClass(LivingEntity.class, box, e -> e != p && e.isAlive() && !e.isInvulnerable() && !e.isSpectator()
@@ -667,7 +708,7 @@ public final class Fighting {
             // A lentidão de quem segurava o feixe (nível 3, de launch) sai junto.
             MobEffectInstance slow = p.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
             if (slow != null && slow.getAmplifier() == 3) p.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
-            DbuNet.broadcastBeam(p, 0);
+            DbuNet.broadcastBeam(p, 0, false);
         }
     }
 
@@ -677,8 +718,8 @@ public final class Fighting {
         Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
         Vec3 end = f.level.clip(new ClipContext(eye, eye.add(look.scale(f.technique.range())), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getLocation();
         double length = end.distanceTo(eye), wide = ExperimentalNumbers.KAMEHAMEHA_HALF_WIDTH;
-        DbuNet.broadcastBeam(p, length);
-        f.level.sendParticles(BEAM_GLOW, end.x, end.y, end.z, 14, 0.5, 0.5, 0.5, 0);
+        DbuNet.broadcastBeam(p, length, violet(f.technique));
+        f.level.sendParticles(violet(f.technique) ? VIOLET_GLOW : BEAM_GLOW, end.x, end.y, end.z, 14, 0.5, 0.5, 0.5, 0);
         // Largo, mas sem atravessar parede: além da linha, o alvo precisa estar à vista.
         for (LivingEntity e : targets(p, new AABB(eye, end).inflate(wide + 1)))
             if (e.getBoundingBox().inflate(wide).clip(eye, end).isPresent() && p.hasLineOfSight(e))
@@ -711,6 +752,35 @@ public final class Fighting {
             BlockHitResult wall = f.level.clip(new ClipContext(f.pos, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, f.owner));
             boolean blocked = wall.getType() == HitResult.Type.BLOCK;
             Vec3 end = blocked ? wall.getLocation() : to, from = f.pos;
+            if (f.technique.shape() == TechniqueShape.DISCO) {
+                double wide = ExperimentalNumbers.KIENZAN_RADIUS;
+                // Largo e fino: a folga é só para os lados.
+                for (LivingEntity e : targets(f.owner, new AABB(from, end).inflate(wide + 0.5)))
+                    if (!f.cut.contains(e.getId()) && (e.getBoundingBox().inflate(wide, 0.1, wide).contains(from) || e.getBoundingBox().inflate(wide, 0.1, wide).clip(from, end).isPresent()) && sees(f.level, from, f.owner, e)) {
+                        f.cut.add(e.getId());
+                        hit(f.owner, e, f.technique, f.technique.damage(), false);
+                        f.level.sendParticles(ParticleTypes.SWEEP_ATTACK, e.getX(), e.getY(0.6), e.getZ(), 1, 0, 0, 0, 0);
+                    }
+                f.pos = end;
+                if (blocked || --f.ticks <= 0) { EFFECTS.remove(f); burst(f, end, blocked ? 0.7 : 0.35); }
+                continue;
+            }
+            if (f.technique.shape() == TechniqueShape.ESFERA) {
+                double wide = ExperimentalNumbers.GENKI_RADIUS, r = ExperimentalNumbers.GENKI_BURST_RADIUS;
+                f.pos = end;
+                boolean touched = targets(f.owner, new AABB(from, end).inflate(wide + 0.5)).stream()
+                    .anyMatch(e -> (e.getBoundingBox().inflate(wide).contains(from) || e.getBoundingBox().inflate(wide).clip(from, end).isPresent()) && sees(f.level, from, f.owner, e));
+                if (!touched && !blocked && --f.ticks > 0) continue;
+                EFFECTS.remove(f);
+                // Um pouco para trás da parede, para ela não tapar a explosão inteira.
+                Vec3 heart = blocked ? end.subtract(f.step.normalize().scale(0.5)) : end;
+                for (LivingEntity e : targets(f.owner, new AABB(heart, heart).inflate(r)))
+                    if (e.getBoundingBox().getCenter().distanceTo(heart) <= r + 0.5 && sees(f.level, heart, f.owner, e)) hit(f.owner, e, f.technique, f.technique.damage(), false);
+                f.level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, heart.x, heart.y, heart.z, 1, 0, 0, 0, 0);
+                burst(f, heart, r);
+                sound(f.level, heart, SoundEvents.GENERIC_EXPLODE, 2f, 0.6f);
+                continue;
+            }
             LivingEntity first = targets(f.owner, new AABB(from, end).inflate(1)).stream()
                 .filter(e -> e.getBoundingBox().inflate(0.3).contains(from) || e.getBoundingBox().inflate(0.3).clip(from, end).isPresent())
                 .min(Comparator.comparingDouble(e -> e.distanceToSqr(from))).orElse(null);
@@ -723,7 +793,8 @@ public final class Fighting {
         }
     }
 
-    private static final ParticleOptions BEAM_GLOW = new DustParticleOptions(new Vector3f(0.25f, 0.68f, 1f), 1f);
+    private static final ParticleOptions BEAM_GLOW = new DustParticleOptions(new Vector3f(0.25f, 0.68f, 1f), 1f), VIOLET_GLOW = new DustParticleOptions(new Vector3f(0.72f, 0.3f, 1f), 1f);
+    private static boolean violet(TechniqueDefinition t) { return t == TechniqueCatalog.GALICK_HO; }
 
     private static ParticleOptions dust(ServerPlayer p, boolean primary, float size) {
         Session session = SESSIONS.get(p.getUUID());
@@ -897,8 +968,8 @@ public final class Fighting {
         if (r.ok() && now % 20 == 0 && TechniqueCatalog.find(shownTechnique(s)).filter(t -> t.chargeTicks() >= 20).isPresent()) DbuNet.broadcastAura(p);
         if (r.ok() && now % 2 == 0) {
             TechniqueDefinition t = s.caster.charging();
-            // O cliente prende a esfera na mão; to.x = 1 pede as duas mãos na cintura.
-            if (t != null) DbuNet.broadcastKi(p, 0, DbuNet.KiShape.CARGA, Vec3.ZERO, new Vec3(t == TechniqueCatalog.KAMEHAMEHA ? 1 : 0, 0, 0), t.chargeTicks());
+            // O cliente prende o ki no corpo; to.x diz onde (0 mão, 1 cintura, 2 disco no alto, 3 rosto, 4 sobre a cabeça) e to.y = 1 pede roxo.
+            if (t != null) DbuNet.broadcastKi(p, 0, DbuNet.KiShape.CARGA, Vec3.ZERO, new Vec3(switch (t.shape()) { case FEIXE_CONTINUO -> 1; case DISCO -> 2; case CLARAO -> 3; case ESFERA -> 4; default -> 0; }, violet(t) ? 1 : 0, 0), t.chargeTicks());
         }
         if (s.combat.isGuarding() && now % 4 == 0) {
             Vec3 front = p.position().add(Vec3.directionFromRotation(0, p.getYRot()).scale(0.7));

@@ -18,8 +18,11 @@ final class BodyModel extends ModelParts {
         // Contínuo a cada quadro: a pálpebra desce e sobe em vez de estalar de tick em tick.
         float cycle = age + Math.floorMod(p.getUUID().hashCode(), 87);
         float at = cycle - 87 * (float) Math.floor(cycle / 87);
-        if (at >= 4) return;
+        // Um em cada quatro pisca duas vezes seguidas, como quem pisca para limpar o olho.
+        boolean twice = Math.floorMod(p.getUUID().hashCode(), 4) == 0;
+        if (at >= 4 && !(twice && at >= 7 && at < 10)) return;
         float closed = at < 1 ? at : at < 2.5f ? 1 : (4 - at) / 1.5f;
+        if (twice && at >= 7 && at < 10) closed = at < 8 ? at - 7 : at < 9 ? 1 : 10 - at;
         closed = closed * closed * (3 - 2 * closed);
         if (closed <= 0.01f) return;
         for (int s = -1; s <= 1; s += 2) {

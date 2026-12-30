@@ -265,8 +265,23 @@ public final class CombatSelfTest {
         that(new CombatState().dodge(0, KiPool.of(p)).ok() && p.ki() == 100 - DODGE_KI, "usa o Ki do perfil do núcleo");
     }
 
+    private static void techniquesDoAnime() {
+        that(TechniqueCatalog.all().stream().map(TechniqueDefinition::displayName).distinct().count() == 9, "nomes sem repetir");
+        for (RaceId race : RaceId.PLAYABLE) that(TechniqueCatalog.affinity(race).size() == 3, "três técnicas combinam com " + race);
+        that(TechniqueCatalog.affinity(null).isEmpty(), "sem raça não há desconto");
+        TechniqueDefinition kame = TechniqueCatalog.KAMEHAMEHA, galick = TechniqueCatalog.GALICK_HO, genki = TechniqueCatalog.GENKI_DAMA;
+        that(galick.chargeTicks() < kame.chargeTicks() && galick.kiCost() < kame.kiCost() && galick.damage() < kame.damage(), "galick é mais rápido e mais fraco");
+        for (TechniqueDefinition t : TechniqueCatalog.all()) {
+            that(t.kiCost() <= 100, t.id() + " cabe no Ki inicial");
+            that(t == genki || t.damage() < genki.damage() && t.cooldownTicks() < genki.cooldownTicks(), "genki é a mais forte e a mais demorada");
+        }
+        near(TechniqueCatalog.TAIYOKEN.damageAgainst(new TargetContext(true, false, false)), 0, "defesa evita o clarão");
+        that(BodyPose.charging(genki) == BodyPose.BRACOS_ERGUIDOS && BodyPose.charging(galick) == BodyPose.MAOS_NA_CINTURA && BodyPose.charging(TechniqueCatalog.KIENZAN) == BodyPose.BRACO_ERGUIDO, "poses de carga");
+    }
+
     private static void techniques() {
-        that(TechniqueCatalog.all().size() == 5, "cinco técnicas");
+        that(TechniqueCatalog.all().size() == 9, "nove técnicas");
+        techniquesDoAnime();
         TechniqueDefinition kame = TechniqueCatalog.KAMEHAMEHA;
         that(kame.shape() == TechniqueShape.FEIXE_CONTINUO && kame.kiCost() <= 100 && kame.kiCost() > TechniqueCatalog.LANCA_DA_MARE_ALTA.kiCost()
                 && kame.chargeTicks() > TechniqueCatalog.LANCA_DA_MARE_ALTA.chargeTicks(), "kamehameha custa mais Ki e carga que a lança");

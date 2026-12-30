@@ -158,7 +158,7 @@ public final class CrashLab {
         if (done > STEPS) tp += SAGA.get(done - STEPS).tp();
         for (int n = 1; n <= Math.min(done, STEPS); n++) {
             if (n == 1) tp += MISSION_TP;
-            else if (n <= 1 + LEARN.length) tp -= Fighting.PRICES.get(LEARN[n - 2]);
+            else if (n <= 1 + LEARN.length) tp -= Fighting.price(LEARN[n - 2], br.com.dbu.experimental.core.RaceId.SAIYAJIN);
             else tp -= AttributeLevels.cost((n - 2 - LEARN.length) / Attribute.values().length);
         }
         return tp;

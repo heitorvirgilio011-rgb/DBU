@@ -25,12 +25,12 @@ import java.util.UUID;
 /** Desenha o feixe contínuo só com geometria e cor, sem textura. Quem acerta e quanto dura é decisão do servidor. */
 @Mod.EventBusSubscriber(modid = DbuExperimentalMod.MODID, value = Dist.CLIENT)
 public final class BeamRenderer {
-    private record Shown(float length, long since, long until) {}
+    private record Shown(float length, long since, long until, boolean violet) {}
     /** O que um feixe precisa neste quadro, já em coordenadas da câmera. */
     private record Line(Vec3 hands, Vec3 open, Vec3 neck, Vec3 mid, Vec3 end, Vec3 dir, Vec3 side, Vec3 up,
-                        boolean own, boolean wall, float thick, float fade, float near) {}
+                        boolean own, boolean wall, float thick, float fade, float near, int halo) {}
     private static final Map<UUID, Shown> BEAMS = new HashMap<>();
-    private static final int SIDES = 10;
+    private static final int SIDES = 4, POINTS = 10;
     private static final int CORE = 0xF4FCFF, HALO = 0x3FA8FF;
     private BeamRenderer() {}
 
@@ -42,7 +42,7 @@ public final class BeamRenderer {
         Shown old = BEAMS.get(m.player());
         // O começo só vale para o mesmo disparo: é dele que o feixe engrossa.
         long since = old != null && now <= old.until && old.since <= now ? old.since : now;
-        BEAMS.put(m.player(), new Shown(m.length(), since, now + ExperimentalNumbers.KAMEHAMEHA_PULSE_TICKS + 2));
+        BEAMS.put(m.player(), new Shown(m.length(), since, now + ExperimentalNumbers.KAMEHAMEHA_PULSE_TICKS + 2, m.violet()));
     }
 
     public static boolean active(UUID player) {
@@ -76,8 +76,8 @@ public final class BeamRenderer {
         buffers.endBatch(solid);
         v = buffers.getBuffer(AuraFlame.Glow.TYPE);
         for (Line l : lines) {
-            body(v, m, l, 0.12f, 0.55f * pulse, HALO, Math.round(105 * l.fade));
-            if (!l.own) body(v, m, l, 0.16f, 0.8f * pulse, HALO, Math.round(38 * l.fade));
+            body(v, m, l, 0.12f, 0.55f * pulse, l.halo, Math.round(105 * l.fade));
+            if (!l.own) body(v, m, l, 0.16f, 0.8f * pulse, l.halo, Math.round(38 * l.fade));
             body(v, m, l, 0.05f, 0.2f * pulse, CORE, Math.round(120 * l.fade));
             energy(v, m, l, now % 24000 + e.getPartialTick());
             if (l.wall) impact(v, m, l, pulse);
@@ -105,7 +105,7 @@ public final class BeamRenderer {
         // Ponta e brilho encolhem quando a ponta está perto do olho, para não virar uma parede de cor.
         float near = Mth.clamp((float) (end.length() - 2) / 8, 0, 1);
         boolean wall = b.length < ExperimentalNumbers.KAMEHAMEHA_RANGE - 0.25;
-        return new Line(hands, open, neck, mid, end, dir, side, up, own, wall, thick, fade, near);
+        return new Line(hands, open, neck, mid, end, dir, side, up, own, wall, thick, fade, near, b.violet ? 0xB24DFF : HALO);
     }
 
     /** Dois fios de ki enrolados no feixe e anéis que correm das mãos até a ponta. */
@@ -114,8 +114,8 @@ public final class BeamRenderer {
         KiModels.helix(v, m, l.open, l.neck, l.side, l.up, 0.62f * l.thick, 0.11f * l.thick, t * 0.9f, CORE, alpha);
         double reach = l.neck.distanceTo(l.open);
         for (double d = t * 1.6 % 5; d < reach; d += 5)
-            KiModels.ring(v, m, l.open.add(l.dir.scale(d)), l.side, l.up, 0.6f * l.thick, 0.98f * l.thick, CORE, alpha, HALO, 0);
-        if (!l.own) KiModels.orb(v, m, l.hands, 0.42f * l.thick, HALO, Math.round(120 * l.fade));
+            KiModels.ring(v, m, l.open.add(l.dir.scale(d)), l.side, l.up, 0.6f * l.thick, 0.98f * l.thick, CORE, alpha, l.halo, 0);
+        if (!l.own) KiModels.orb(v, m, l.hands, 0.42f * l.thick, l.halo, Math.round(120 * l.fade));
     }
 
     /** Palmas arredondadas, corpo, cabeça um pouco mais larga e ponta fechada. */
@@ -138,22 +138,22 @@ public final class BeamRenderer {
         // Um pouco para trás, para a parede não engolir o desenho.
         Vec3 c = l.end.subtract(l.dir.scale(0.3));
         float r = 1.1f * pulse * pulse * l.thick * (0.5f + 0.5f * l.near);
-        for (int i = 0; i < SIDES; i++) {
-            Vec3 d0 = around(l.side, l.up, i), d1 = around(l.side, l.up, i + 1);
-            vertex(v, m, c, CORE, alpha); vertex(v, m, c.add(d0.scale(r * (i % 2 == 0 ? 1.45f : 0.85f))), HALO, 0);
-            vertex(v, m, c.add(d1.scale(r * (i % 2 == 0 ? 0.85f : 1.45f))), HALO, 0); vertex(v, m, c, CORE, alpha);
+        for (int i = 0; i < POINTS; i++) {
+            Vec3 d0 = around(l.side, l.up, i, POINTS), d1 = around(l.side, l.up, i + 1, POINTS);
+            vertex(v, m, c, CORE, alpha); vertex(v, m, c.add(d0.scale(r * (i % 2 == 0 ? 1.45f : 0.85f))), l.halo, 0);
+            vertex(v, m, c.add(d1.scale(r * (i % 2 == 0 ? 0.85f : 1.45f))), l.halo, 0); vertex(v, m, c, CORE, alpha);
         }
     }
 
     private static void tube(VertexConsumer v, Matrix4f m, Vec3 a, Vec3 b, Vec3 side, Vec3 up, float ra, float rb, int rgb, int alpha) {
         for (int i = 0; i < SIDES; i++) {
-            Vec3 d0 = around(side, up, i), d1 = around(side, up, i + 1);
+            Vec3 d0 = around(side, up, i, SIDES), d1 = around(side, up, i + 1, SIDES);
             vertex(v, m, a.add(d0.scale(ra)), rgb, alpha); vertex(v, m, b.add(d0.scale(rb)), rgb, alpha);
             vertex(v, m, b.add(d1.scale(rb)), rgb, alpha); vertex(v, m, a.add(d1.scale(ra)), rgb, alpha);
         }
     }
-    private static Vec3 around(Vec3 side, Vec3 up, int i) {
-        double t = Math.PI * 2 * i / SIDES;
+    private static Vec3 around(Vec3 side, Vec3 up, int i, int n) {
+        double t = Math.PI * 2 * (i + 0.5) / n;
         return side.scale(Math.cos(t)).add(up.scale(Math.sin(t)));
     }
     private static void vertex(VertexConsumer v, Matrix4f m, Vec3 at, int rgb, int alpha) {

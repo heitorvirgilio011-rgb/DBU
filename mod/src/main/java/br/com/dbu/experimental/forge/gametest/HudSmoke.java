@@ -46,7 +46,7 @@ public final class HudSmoke {
     /** Só a cópia do cliente muda: o servidor segue com os números dele. */
     private static void fake() {
         DbuNet.Fight f = ClientState.fight;
-        ClientState.fight = new DbuNet.Fight(f.selected(), cooldown, f.fatigue(), f.guarding(), f.flying(), NAMES[Math.min(NAMES.length - 1, (t - START) / EACH)].startsWith("missao") ? List.of("fagulha_errante", "lanca_da_mare_alta", "kamehameha", "dobre_do_sino_fundo", "semente_do_meio_dia") : f.learned(), f.form(), f.formState(), f.strain(), f.stamina(), f.maxStamina(),
+        ClientState.fight = new DbuNet.Fight(f.selected(), cooldown, f.fatigue(), f.guarding(), f.flying(), NAMES[Math.min(NAMES.length - 1, (t - START) / EACH)].startsWith("missao") ? List.of("fagulha_errante", "lanca_da_mare_alta", "kamehameha", "dobre_do_sino_fundo", "semente_do_meio_dia", "taiyoken", "galick_ho", "kienzan", "genki_dama", "voo") : f.learned(), f.form(), f.formState(), f.strain(), f.stamina(), f.maxStamina(),
             f.attributes(), release, release == 50 ? f.power() : 3663428, f.mastery(), f.formMastery(), f.exhaustion(), f.mind(), f.maxKi(), f.fighterClass());
     }
 

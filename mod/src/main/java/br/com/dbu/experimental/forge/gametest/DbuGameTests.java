@@ -9,6 +9,7 @@ import br.com.dbu.experimental.forge.ServerConfig;
 import br.com.dbu.experimental.forge.net.DbuNet;
 import br.com.dbu.experimental.forge.DbuExperimentalMod;
 import br.com.dbu.experimental.forge.ProfileStore;
+import br.com.dbu.experimental.core.combat.TechniqueDefinition;
 import br.com.dbu.experimental.core.combat.TechniqueCatalog;
 import br.com.dbu.experimental.forge.fight.Fighting;
 import com.mojang.authlib.GameProfile;
@@ -682,6 +683,71 @@ public final class DbuGameTests {
         act(p, DbuNet.Act.CAST_BEGIN, "");
         h.runAfterDelay(52, () -> act(p, DbuNet.Act.CAST_END, ""));
         h.runAfterDelay(85, () -> { near(h, golem.getHealth(), 100 - 18 * 1.2, "vida com Espirito 5 (Ki " + read(h, p).ki() + ", golem em " + golem.position() + " vivo " + golem.isAlive() + ")"); h.succeed(); });
+    }
+
+    /** Aprende, carrega o tempo certo e solta. */
+    private static void fire(GameTestHelper h, FakePlayer p, String id) {
+        TechniqueDefinition t = TechniqueCatalog.find(id).orElseThrow();
+        act(p, DbuNet.Act.LEARN, id);
+        act(p, DbuNet.Act.CAST_BEGIN, "");
+        h.assertTrue(Fighting.busy(p), id + " nao comecou a carga");
+        h.runAfterDelay(t.chargeTicks() + 2, () -> { act(p, DbuNet.Act.CAST_END, ""); h.assertTrue(read(h, p).ki() == 100 - t.kiCost(), "Ki de " + id + ": " + read(h, p).ki()); });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200, batch = "anime1")
+    public static void galickHoFereMenosQueKamehameha(GameTestHelper h) {
+        FakePlayer p = saiyan(h, "galick", 175); // 250 com o desconto da raça
+        LivingEntity golem = golem(h, p);
+        fire(h, p, "galick_ho");
+        h.assertTrue(read(h, p).tp() == 0, "desconto da raca: " + read(h, p).tp());
+        h.runAfterDelay(80, () -> { near(h, golem.getHealth(), 100 - TechniqueCatalog.GALICK_HO.damage(), "vida depois do galick"); h.succeed(); });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200, batch = "anime2")
+    public static void kienzanCortaDoisUmaVezCada(GameTestHelper h) {
+        FakePlayer p = saiyan(h, "kienzan", 350); // sem desconto: é técnica de humano
+        LivingEntity near = golem(h, p), far = golem(h, p);
+        Vec3 way = p.getLookAngle();
+        far.setPos(near.position().add(way.x * 1.5, 0, way.z * 1.5));
+        fire(h, p, "kienzan");
+        h.assertTrue(read(h, p).tp() == 0, "preco cheio: " + read(h, p).tp());
+        h.runAfterDelay(70, () -> {
+            near(h, near.getHealth(), 100 - TechniqueCatalog.KIENZAN.damage(), "primeiro da linha");
+            near(h, far.getHealth(), 100 - TechniqueCatalog.KIENZAN.damage(), "segundo da linha");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200, batch = "anime3")
+    public static void taiyokenSoCegaQuemOlha(GameTestHelper h) {
+        FakePlayer p = saiyan(h, "taiyoken", 200);
+        LivingEntity golem = golem(h, p), away = golem(h, p);
+        golem.setYRot(p.getYRot() + 180); away.setYRot(p.getYRot());
+        away.setPos(golem.position().add(1.2, 0, 0));
+        fire(h, p, "taiyoken");
+        h.runAfterDelay(20, () -> {
+            h.assertTrue(golem.hasEffect(MobEffects.BLINDNESS), "quem olhava nao ficou cego");
+            h.assertTrue(!away.hasEffect(MobEffects.BLINDNESS) && away.getHealth() == 100, "cegou quem estava de costas");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 300, batch = "anime4")
+    public static void genkiDamaExplodeEGolpeDesfazACarga(GameTestHelper h) {
+        FakePlayer p = saiyan(h, "genki", 630);
+        LivingEntity golem = golem(h, p);
+        fire(h, p, "genki_dama");
+        h.runAfterDelay(125, () -> {
+            near(h, golem.getHealth(), 100 - TechniqueCatalog.GENKI_DAMA.damage(), "vida depois da genki");
+            FakePlayer q = saiyan(h, "genki2", 630);
+            act(q, DbuNet.Act.LEARN, "genki_dama");
+            act(q, DbuNet.Act.CAST_BEGIN, "");
+            h.assertTrue(Fighting.busy(q), "nao carregou");
+            wound(q, golem, 2);
+            float before = golem.getHealth();
+            h.runAfterDelay(102, () -> act(q, DbuNet.Act.CAST_END, ""));
+            h.runAfterDelay(125, () -> { h.assertTrue(read(h, q).ki() == 100 && golem.getHealth() == before, "golpe nao desfez a carga"); h.succeed(); });
+        });
     }
 
     @GameTest(template = "empty", timeoutTicks = 200, batch = "kame3")

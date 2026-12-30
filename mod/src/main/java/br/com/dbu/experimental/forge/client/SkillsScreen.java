@@ -22,13 +22,25 @@ public final class SkillsScreen extends Screen implements Ui.Page {
     private DbuNet.Fight shown;
     private long shownTp;
     private boolean forms;
+    /** Primeiro golpe à mostra; a roda do mouse e as setas andam na lista. */
+    private int first;
     public SkillsScreen() { super(Component.translatable("screen.dbuexperimental.skills")); }
 
     private int left() { return width / 2 - Math.min(200, width / 2 - 6); }
-    private int top() { return Math.max(ServerConfig.FORMS.get() ? 44 : 26, height / 2 - 92); }
+    private int top() { return Math.max(44, height / 2 - 92); }
 
-    /** Altura de cada golpe: encolhe um pouco para o último caber na tela. */
-    private int row() { return Math.max(30, Math.min(34, (height - top() - 2) / Fighting.PRICES.size())); }
+    private static final List<String> SKILLS = List.copyOf(Fighting.PRICES.keySet());
+    /** Quantos golpes cabem de uma vez, e a altura de cada um. */
+    private int rows() { return Math.max(1, Math.min(SKILLS.size(), (height - top() - 2) / 31)); }
+    private int row() { return Math.max(30, Math.min(34, (height - top() - 2) / rows())); }
+    private List<String> visible() { first = Math.max(0, Math.min(first, SKILLS.size() - rows())); return SKILLS.subList(first, first + rows()); }
+    private void scroll(int by) { int before = first; first += by; visible(); if (first != before) rebuildWidgets(); }
+    @Override public boolean mouseScrolled(double x, double y, double delta) {
+        if (forms) return super.mouseScrolled(x, y, delta);
+        scroll(delta > 0 ? -1 : 1);
+        return true;
+    }
+    private static boolean close(String id) { return TechniqueCatalog.find(id).filter(TechniqueCatalog.affinity(race())::contains).isPresent(); }
 
     /** Altura de cada cartão de forma, com o vão: cresce até onde a tela deixa, para o texto caber. */
     private int formStep() { return Math.max(38, Math.min(64, (height - top()) / options().size())); }
@@ -59,13 +71,19 @@ public final class SkillsScreen extends Screen implements Ui.Page {
             }
             return;
         }
-        for (var e : Fighting.PRICES.entrySet()) {
-            String id = e.getKey();
+        List<String> visible = visible();
+        if (visible.size() < SKILLS.size()) {
+            addRenderableWidget(Ui.button("Subir", width - left() - 104, 25, 48, 15, () -> scroll(-rows())).enabled(first > 0));
+            addRenderableWidget(Ui.button("Descer", width - left() - 54, 25, 48, 15, () -> scroll(rows())).enabled(first + rows() < SKILLS.size()));
+        }
+        for (String id : visible) {
+            long price = Fighting.price(id, race());
             boolean known = shown.learned().contains(id), flight = id.equals(Fighting.FLIGHT), selected = id.equals(shown.selected());
-            String text = !known ? "Aprender: " + e.getValue() + " TP" : flight ? "Tecla H" : selected ? "Em uso" : "Usar";
+            String text = !known ? "Aprender: " + price + " TP" : flight ? "Tecla H" : selected ? "Em uso" : "Usar";
             Ui.Btn b = Ui.button(text, width - left() - 104, y + 6, 98, 20, () -> DbuNet.sendAct(known ? DbuNet.Act.SELECT : DbuNet.Act.LEARN, id, 0, 0));
             if (known) { if (selected) b.chosen(true); else b.enabled(!flight); }
-            else if (shownTp < e.getValue()) b.enabled(false).tip("Faltam " + Ui.number(e.getValue() - shownTp) + " TP.");
+            else if (shownTp < price) b.enabled(false).tip("Faltam " + Ui.number(price - shownTp) + " TP." + (close(id) ? " Combina com sua raça: 30% mais barata." : ""));
+            else if (close(id)) b.tip("Combina com sua raça: 30% mais barata.");
             addRenderableWidget(b);
             y += row();
         }
@@ -124,7 +142,7 @@ public final class SkillsScreen extends Screen implements Ui.Page {
             super.render(g, mouseX, mouseY, partial);
             return;
         }
-        for (String id : Fighting.PRICES.keySet()) {
+        for (String id : visible()) {
             TechniqueDefinition t = TechniqueCatalog.find(id).orElse(null);
             boolean known = ClientState.fight.learned().contains(id);
             Ui.plate(g, left(), y, width - 2 * left(), row() - 2, c.panel());

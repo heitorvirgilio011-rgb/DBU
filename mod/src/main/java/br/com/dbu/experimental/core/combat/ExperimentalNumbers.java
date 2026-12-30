@@ -64,6 +64,19 @@ public final class ExperimentalNumbers {
     public static final int SEMENTE_FUSE_TICKS = 30;
     public static final double SEMENTE_BURST_RADIUS = 3.0;
 
+    /** Mais rápido e mais barato que o Kamehameha, com menos dano. Pulsos e largura são os mesmos. */
+    public static final int GALICK_CHARGE = 38, GALICK_KI = 34, GALICK_COOLDOWN = 220;
+    public static final double GALICK_RANGE = KAMEHAMEHA_RANGE, GALICK_DAMAGE = 15.0;
+    public static final int KIENZAN_CHARGE = 30, KIENZAN_KI = 28, KIENZAN_COOLDOWN = 160;
+    public static final double KIENZAN_RANGE = 36.0, KIENZAN_DAMAGE = 11.0, KIENZAN_SPEED = 1.4, KIENZAN_RADIUS = 0.7;
+    /** Quase não fere: serve para abrir distância ou preparar outro golpe. */
+    public static final int TAIYOKEN_CHARGE = 14, TAIYOKEN_KI = 20, TAIYOKEN_COOLDOWN = 300, TAIYOKEN_BLIND_TICKS = 60;
+    public static final double TAIYOKEN_RANGE = 10.0, TAIYOKEN_DAMAGE = 1.0;
+    public static final int GENKI_CHARGE = 100, GENKI_KI = 75, GENKI_COOLDOWN = 900;
+    public static final double GENKI_RANGE = 48.0, GENKI_DAMAGE = 28.0, GENKI_SPEED = 0.7, GENKI_RADIUS = 1.9, GENKI_BURST_RADIUS = 5.0;
+    /** Desconto no TP das três técnicas que combinam com a raça. */
+    public static final double AFFINITY_DISCOUNT = 0.3;
+
     // Formas: regras comuns
     public static final double FORM_MAX_STRAIN = 100.0;
     public static final double FORM_STRAIN_RECOVERY_PER_TICK = 0.05;
