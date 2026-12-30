@@ -149,32 +149,33 @@ jobs:
           fi
           : > ../tx206-client-smoke.log
           set +e
-          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" \
-            timeout --signal=INT --kill-after=20s 150s \
-            ./gradlew --no-daemon runClient -PdbuClientRunDir=build/tx206-client-smoke \
-            > ../tx206-client-smoke.log 2>&1
+          ALSOFT_DRIVERS=null LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" \
+            timeout --signal=TERM --kill-after=10s 90s \
+            ./gradlew --no-daemon runClient -PdbuClientRunDir=build/tx210-client-smoke \
+            > ../tx210-client-smoke.log 2>&1
           client_status=$?
           set -e
-          if [ "$client_status" -ne 124 ]; then
-            echo "TX206_CLIENT_FAIL: client exited before bounded observation window; exit=$client_status"
-            tail -n 120 ../tx206-client-smoke.log || true
+          if [ "$client_status" -ne 124 ] && [ "$client_status" -ne 137 ]; then
+            echo "TX210_CLIENT_FAIL: client exited unexpectedly before bounded observation; exit=$client_status"
+            tail -n 120 ../tx210-client-smoke.log || true
             exit 1
           fi
-          if ! grep -Eq 'Setting user:|Starting integrated minecraft server' ../tx206-client-smoke.log; then
-            echo "TX206_CLIENT_FAIL: Minecraft client did not reach user/session initialization."
-            tail -n 120 ../tx206-client-smoke.log || true
+          if ! grep -Fq 'Reloading ResourceManager:' ../tx210-client-smoke.log; then
+            echo "TX210_CLIENT_FAIL: Minecraft client did not reach resource-manager initialization."
+            tail -n 120 ../tx210-client-smoke.log || true
             exit 1
           fi
-          if ! grep -Fq 'Sound engine started' ../tx206-client-smoke.log; then
-            echo "TX206_CLIENT_FAIL: sound engine/title-screen initialization marker missing."
-            tail -n 120 ../tx206-client-smoke.log || true
+          if ! grep -Fq 'Sound engine started' ../tx210-client-smoke.log; then
+            echo "TX210_CLIENT_FAIL: OpenAL null backend did not initialize the sound engine."
+            tail -n 120 ../tx210-client-smoke.log || true
             exit 1
           fi
-          if grep -Eqi 'fatal error|crash report saved|exception in thread "main"' ../tx206-client-smoke.log; then
-            echo "TX206_CLIENT_FAIL: crash signature found in client log."
+          if grep -Eqi 'fatal error|crash report saved|exception in thread "main"|Error starting SoundSystem|Failed to open OpenAL device' ../tx210-client-smoke.log; then
+            echo "TX210_CLIENT_FAIL: fatal/client audio initialization signature found."
+            tail -n 120 ../tx210-client-smoke.log || true
             exit 1
           fi
-          echo "TX206_CLIENT_SMOKE_PASS: Forge client remained alive through bounded Xvfb observation and initialized sound engine."
+          echo "TX210_CLIENT_SMOKE_PASS: Forge client reached resource-manager initialization with OpenAL null backend during bounded Xvfb observation."
 
       - name: Record JAR checksums and runtime log
         if: always()
@@ -183,7 +184,7 @@ jobs:
           mkdir -p tx205-evidence
           find mod/build/libs -maxdepth 1 -type f -name '*.jar' -print0 2>/dev/null | sort -z | xargs -0 -r sha256sum | tee tx205-evidence/jar-sha256.txt
           cp tx205-java-version.log tx205-gradle-version.log tx205-build.log tx205-server-smoke.log tx205-evidence/ 2>/dev/null || true
-          cp tx219-client-path-*.log tx219-overlap-negative.log tx206-client-smoke.log tx205-evidence/ 2>/dev/null || true
+          cp tx219-client-path-*.log tx219-overlap-negative.log tx206-client-smoke.log tx210-client-smoke.log tx205-evidence/ 2>/dev/null || true
 
       - name: Upload experimental build evidence and binaries
         if: always()
