@@ -44,6 +44,21 @@ jobs:
           java -version 2>&1 | tee ../tx205-java-version.log
           ./gradlew --version 2>&1 | tee ../tx205-gradle-version.log
 
+      - name: TX221 diagnose Java executable resolution for ForgeGradle child processes
+        working-directory: mod
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "TX221_DIAGNOSTIC_BEGIN"
+            echo "JAVA_HOME=${JAVA_HOME:-<unset>}"
+            echo "PATH_JAVA=$(command -v java)"
+            java -version 2>&1
+            echo "GRADLE_JAVA_HOME=$(./gradlew --no-daemon -q help -Dorg.gradle.logging.level=quiet >/dev/null 2>&1; printf '%s' "${JAVA_HOME:-<unset>}")"
+            echo "JAVA_HOME_BIN=$(readlink -f "$(command -v java)")"
+            echo "TX221_DIAGNOSTIC_END"
+          } 2>&1 | tee ../tx221-java-resolution.log
+
       - name: Compile and run all configured verification suites
         working-directory: mod
         shell: bash
