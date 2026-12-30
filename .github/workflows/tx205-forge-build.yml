@@ -8,6 +8,7 @@ on:
       - "lab/tx206-client-graphical-smoke-20261230"
       - "lab/tx209-mcpconfig-maven-resolution-20261230"
       - "lab/tx210-headless-openal-null-20261230"
+      - "lab/tx212-ci-evidence-recovery-20261230"
     paths:
       - "mod/**"
       - ".github/workflows/tx205-forge-build.yml"
@@ -178,15 +179,33 @@ jobs:
           fi
           echo "TX210_CLIENT_SMOKE_PASS: Forge client reached resource-manager initialization with OpenAL null backend during bounded Xvfb observation."
 
-      - name: Record JAR checksums and runtime log
+      - name: Record JAR checksums and runtime logs (TX212)
         if: always()
         shell: bash
         run: |
+          set +e
           mkdir -p tx205-evidence
-          find mod/build/libs -maxdepth 1 -type f -name '*.jar' -print0 2>/dev/null | sort -z | xargs -0 -r sha256sum | tee tx205-evidence/jar-sha256.txt
-          cp tx205-java-version.log tx205-gradle-version.log tx205-build.log tx205-server-smoke.log tx205-evidence/ 2>/dev/null || true
-          cp tx219-client-path-*.log tx219-overlap-negative.log tx206-client-smoke.log tx210-client-smoke.log tx205-evidence/ 2>/dev/null || true
-
+          : > tx205-evidence/jar-sha256.txt
+          : > tx205-evidence/collection-manifest.txt
+          if [ -d mod/build/libs ]; then
+            find mod/build/libs -maxdepth 1 -type f -name '*.jar' -print0 2>/dev/null | sort -z | xargs -0 -r sha256sum >> tx205-evidence/jar-sha256.txt
+          else
+            echo "MISSING: mod/build/libs" >> tx205-evidence/collection-manifest.txt
+          fi
+          for file in tx205-java-version.log tx205-gradle-version.log tx221-java-resolution.log tx205-build.log tx205-server-smoke.log tx219-client-path-a.log tx219-client-path-b.log tx219-overlap-negative.log tx206-client-smoke.log tx210-client-smoke.log; do
+            if [ -s "$file" ]; then
+              cp "$file" tx205-evidence/
+              echo "COPIED: $file ($(wc -c < "$file") bytes)" >> tx205-evidence/collection-manifest.txt
+            elif [ -f "$file" ]; then
+              cp "$file" tx205-evidence/
+              echo "EMPTY: $file" >> tx205-evidence/collection-manifest.txt
+            else
+              echo "MISSING: $file" >> tx205-evidence/collection-manifest.txt
+            fi
+          done
+          echo "TX212_EVIDENCE_COLLECTION_FINISHED" >> tx205-evidence/collection-manifest.txt
+          find tx205-evidence -maxdepth 1 -type f -printf '%f %s bytes\n' | sort
+          
       - name: Upload experimental build evidence and binaries
         if: always()
         uses: actions/upload-artifact@v4
