@@ -51,3 +51,11 @@ ARGUS: auditoria independente.
 
 ## Guardrails
 Somente laboratório isolado. Sem merge em main, publicação, monetização, alteração de saves reais ou modificação de texturas do fundador.
+
+
+## Verificação pública complementar (30/12/2026)
+O índice oficial de downloads do Forge lista installertools 1.4.5 (17/03/2026) e 1.4.6 (18/09/2026). Para o artefato Fatjar da versão 1.4.5, o índice publica SHA-1:
+`e31ccb8926b0dfbe9e64e36c63e91dd6ec71eecb`.
+Fonte: https://files.minecraftforge.net/net/minecraftforge/installertools/index.html
+
+Conclusão limitada: a versão 1.4.5 existe no catálogo oficial do Forge; os 404 registrados na Run #21 referem-se aos dois endpoints alternativos tentados pelo Mavenizer, não provam remoção do artefato do catálogo oficial. Não foi possível baixar/verificar o conteúdo binário nesta rodada. Não trocar para 1.4.6 sem demonstrar compatibilidade com o ForgeGradle/Mavenizer que o projeto usa. Próxima investigação: confirmar a URL canônica do Fatjar 1.4.5 e validar o SHA-1 antes de alterar qualquer resolução.
