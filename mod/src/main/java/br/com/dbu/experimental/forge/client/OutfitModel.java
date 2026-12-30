@@ -36,13 +36,25 @@ final class OutfitModel extends ModelParts {
             for (int i = 0; i < 3; i++) b.shade(-3.4f + i * 0.35f, 4.9f + i * 1.35f, -2.65f + i * 0.08f, 6.8f - i * 0.7f, 1.1f, 0.65f, dark(c2, 90), dark(c2, 68));
             b.shade(-3.7f, 0.9f, 2, 7.4f, 7.6f, 0.75f, c2, dark(c2, 78));
         });
-        if (o == OutfitStyle.ARMADURA_DE_BATALHA) for (int s = -1; s <= 1; s += 2) {
+        if (o == OutfitStyle.ARMADURA_COM_BORDA) { on(m.body, this::trimmed); for (int s = -1; s <= 1; s += 2) {
+            ModelPart arm = s < 0 ? m.rightArm : m.leftArm;
+            ring(arm, s, 4.7f, 5.4f, 2.4f, 2.4f, TRIM, TRIM); ring(arm, s, 5.4f, 8.6f, 2.22f, 2.22f, c1, dark(c1, 84)); ring(arm, s, 8.6f, 9.3f, 2.4f, 2.4f, TRIM, TRIM);
+        } }
+        else if (o == OutfitStyle.ARMADURA_DE_BATALHA) for (int s = -1; s <= 1; s += 2) {
             ModelPart arm = s < 0 ? m.rightArm : m.leftArm;
             ring(arm, s, 4.4f, 6, 2.55f, 2.25f, light(c2), c2); ring(arm, s, 6, 9.4f, 2.18f, 2.18f, c2, dark(c2, 84));
         }
         else if (kimono(o)) for (int s = -1; s <= 1; s += 2) {
             ModelPart arm = s < 0 ? m.rightArm : m.leftArm;
             ring(arm, s, -2.12f, 1.9f, 2.12f, 2.6f, c1, dark(c1, 80)); ring(arm, s, 5.9f, 8.6f, 2.1f, 2.1f, dark(c2, 92), dark(c2, 70));
+        }
+        else if (o == OutfitStyle.CALCA_E_BRACELETES) for (int s = -1; s <= 1; s += 2) {
+            ModelPart arm = s < 0 ? m.rightArm : m.leftArm;
+            ring(arm, s, 4.5f, 5.2f, 2.35f, 2.35f, 0xE0A02E, 0xB87E20); ring(arm, s, 5.2f, 8.2f, 2.2f, 2.2f, c2, c2); ring(arm, s, 8.2f, 8.9f, 2.35f, 2.35f, 0xE0A02E, 0xB87E20);
+        }
+        else if (o == OutfitStyle.OMBREIRAS_DE_GOMOS) {
+            for (int s = -1; s <= 1; s += 2) ring(s < 0 ? m.rightArm : m.leftArm, s, 5, 8.6f, 2.25f, 2.25f, c2, dark(c2, 74));
+            on(m.body, () -> pads(b, c2, c2));
         }
         else if (o == OutfitStyle.COLETE_ABERTO) for (int s = -1; s <= 1; s += 2) ring(s < 0 ? m.rightArm : m.leftArm, s, 5.9f, 8.6f, 2.1f, 2.1f, dark(c2, 92), dark(c2, 70));
         // Gola cruzada do quimono e frentes do colete, em relevo.
@@ -64,9 +76,32 @@ final class OutfitModel extends ModelParts {
             b.end();
         });
     }
+    static final int TRIM = 0xE9EDF3, STONE = 0x2FB45C, CLOTH = 0x86BE4E;
+    /** Peitoral com borda branca, alças que passam do ombro, pedra no meio e pano amarrado na cintura. */
+    private void trimmed() {
+        b.shade(-4.4f, 0, -2.75f, 8.8f, 7.4f, 5.5f, light(c1), dark(c1, 84));
+        b.box(-4.6f, 7.3f, -2.95f, 9.2f, 0.75f, 5.9f, TRIM);
+        for (int s = -1; s <= 1; s += 2) {
+            b.box(s < 0 ? -5.5f : 2.5f, -0.9f, -2.95f, 3, 1.9f, 5.9f, c1); b.box(s < 0 ? -6.1f : 5.5f, -1.05f, -3.1f, 0.6f, 2.3f, 6.2f, TRIM);
+            b.box(s < 0 ? -2.7f : 2.1f, -0.7f, -3.1f, 0.6f, 2.5f, 0.6f, TRIM);
+            b.box(s < 0 ? -3.7f : 1.5f, 2.6f, -3, 2.2f, 1.6f, 0.4f, light(light(c1)));
+        }
+        b.box(-2.7f, 1.3f, -3.1f, 5.4f, 0.6f, 0.6f, TRIM);
+        b.box(-1.4f, 3.4f, -3.25f, 2.8f, 1.6f, 0.7f, STONE); b.box(-0.9f, 2.8f, -3.2f, 1.8f, 2.8f, 0.7f, dark(STONE, 84)); b.box(-0.9f, 3.6f, -3.45f, 0.9f, 0.8f, 0.3f, light(light(STONE)));
+        b.shade(-4.45f, 8.1f, -2.6f, 8.9f, 2.6f, 5.2f, CLOTH, dark(CLOTH, 80));
+        b.box(-1.9f, 9.9f, -2.95f, 1.8f, 3.4f, 0.5f, dark(CLOTH, 92)); b.box(0.2f, 9.9f, -2.9f, 1.5f, 2.5f, 0.5f, CLOTH);
+    }
+    /** Ombreiras largas: gola e quatro gomos por lado, que descem para fora. */
+    static void pads(ModelBrush b, int collar, int rib) {
+        b.box(-3.5f, -0.7f, -3.1f, 7, 1.2f, 6.2f, collar);
+        for (int s = -1; s <= 1; s += 2) for (int i = 0; i < 4; i++) {
+            float x = 4.3f + i * 1.9f, deep = (i % 2 == 0 ? 4 : 3.6f) - i * 0.2f;
+            b.box(s < 0 ? -x - 1.9f : x, (i % 2 == 0 ? -2.9f : -2.5f) + i * 0.28f, -deep, 1.9f, (i % 2 == 0 ? 4 : 3.3f) - i * 0.25f, deep * 2, i % 2 == 0 ? rib : dark(rib, 72));
+        }
+    }
     /** Faixa da cintura, com nó e pontas que acompanham o passo. */
     void sash(float walk, boolean covered) {
-        if (o == OutfitStyle.ARMADURA_DE_BATALHA) return;
+        if (o == OutfitStyle.ARMADURA_DE_BATALHA || o == OutfitStyle.ARMADURA_COM_BORDA) return;
         boolean old = o.code() <= 5;
         int c = old ? dark(c2, 84) : c2;
         on(m.body, () -> {
@@ -87,7 +122,12 @@ final class OutfitModel extends ModelParts {
             if (kimono(o)) {
                 if (cloth) trouser(leg, s, 3.5f, 8.9f, 2.04f, 2.45f, c1, dark(c1, 78));
                 if (boots) boot(leg, 8.6f, dark(c2, 84));
-            } else if (o == OutfitStyle.COLETE_ABERTO) {
+            } else if (o == OutfitStyle.ARMADURA_COM_BORDA) {
+                if (cloth) trouser(leg, s, 1.5f, 9.4f, 2.04f, 2.45f, c2, dark(c2, 80));
+                if (boots) { ring(leg, 0, 8.9f, 9.7f, 2.5f, 2.5f, TRIM, TRIM); boot(leg, 9.6f, dark(c1, 88)); }
+            } else if (o == OutfitStyle.OMBREIRAS_DE_GOMOS) {
+                if (boots) { ring(leg, 0, 7.8f, 10, 2.3f, 2.3f, c2, dark(c2, 80)); boot(leg, 9.9f, dark(c2, 66)); }
+            } else if (o == OutfitStyle.COLETE_ABERTO || o == OutfitStyle.CALCA_E_BRACELETES) {
                 // Calça bufante presa no tornozelo.
                 if (cloth) { trouser(leg, s, 1.5f, 7.6f, 2.04f, 2.7f, c1, dark(c1, 90)); trouser(leg, s, 7.6f, 9.6f, 2.7f, 2.2f, dark(c1, 90), dark(c1, 68)); }
                 if (boots) { ring(leg, 0, 9.5f, 10.4f, 2.3f, 2.3f, c2, dark(c2, 84)); boot(leg, 10.4f, dark(c2, 66)); }

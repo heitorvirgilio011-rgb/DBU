@@ -1,5 +1,6 @@
 package br.com.dbu.experimental.forge.client;
 
+import br.com.dbu.experimental.core.RaceId;
 import br.com.dbu.experimental.core.combat.ExperimentalNumbers;
 import br.com.dbu.experimental.core.combat.TechniqueCatalog;
 import br.com.dbu.experimental.core.combat.TechniqueDefinition;
@@ -30,7 +31,9 @@ public final class SkillsScreen extends Screen implements Ui.Page {
     private int row() { return Math.max(30, Math.min(34, (height - top() - 2) / Fighting.PRICES.size())); }
 
     /** Altura de cada cartão de forma, com o vão: cresce até onde a tela deixa, para o texto caber. */
-    private int formStep() { return Math.max(76, Math.min(96, (height - top()) / 2)); }
+    private int formStep() { return Math.max(38, Math.min(64, (height - top()) / options().size())); }
+    private static RaceId race() { return RaceId.parse(ClientState.own.race()).orElse(null); }
+    private static List<FormDefinition> options() { return FormCatalog.options(race()); }
 
     /** Onde começa o texto: com o ícone ao lado, ou rente à borda em tela estreita. */
     private int pad() { return width - 2 * left() < 380 ? 8 : 34; }
@@ -43,13 +46,13 @@ public final class SkillsScreen extends Screen implements Ui.Page {
             addRenderableWidget(Ui.button(page ? "Formas" : "Golpes", left() + i * 72, 25, 70, 15, () -> { forms = page; rebuildWidgets(); }).chosen(page == forms));
         }
         if (forms) {
-            for (FormDefinition f : FormCatalog.all()) {
+            for (FormDefinition f : options()) {
                 boolean known = shown.learned().contains(f.id()), selected = f.id().equals(shown.form());
                 String missing = known ? "" : missing(f);
-                Ui.Btn b = Ui.button(!known ? "Despertar" : selected ? "Tecla " + ClientHooks.FORM.getTranslatedKeyMessage().getString() : "Usar", width - left() - 112, y + 2, 106, 14,
+                Ui.Btn b = Ui.button(!known ? "Despertar" : selected ? "Tecla " + ClientHooks.FORM.getTranslatedKeyMessage().getString() : "Usar", width - left() - 112, y + 1, 106, formStep() < 48 ? 12 : 14,
                     () -> DbuNet.sendAct(known ? DbuNet.Act.SELECT : DbuNet.Act.LEARN, f.id(), 0, 0));
                 if (selected) b.chosen(true);
-                else if (!missing.isEmpty()) b.enabled(false).tip("Falta: " + missing + ".");
+                else if (!missing.isEmpty()) b.enabled(false).tip("Falta: " + missing + ". O TP não é gasto.");
                 else if (known && transformed()) b.enabled(false).tip("Volte ao normal antes de trocar de forma.");
                 addRenderableWidget(b);
                 y += formStep();
@@ -70,15 +73,17 @@ public final class SkillsScreen extends Screen implements Ui.Page {
     @Override public void tick() { if (shown != ClientState.fight || shownTp != ClientState.own.tp()) rebuildWidgets(); }
     private static boolean transformed() { return ClientState.fight.formState().equals("ATIVA") || ClientState.fight.formState().equals("ATIVANDO"); }
     private static boolean missionDone() { return ClientState.own.stage().equals("COMPLETED"); }
-    private static String missing(FormDefinition f) { return f.requirements().missing(ClientState.fight.mind(), ClientState.own.tp(), missionDone()); }
+    private static String missing(FormDefinition f) { return f.missing(race(), ClientState.fight.mind(), ClientState.own.tp(), missionDone(), previousPractice(f)); }
+    private static int previousPractice(FormDefinition f) { return f.previous() == null ? 0 : FormCatalog.find(f.previous()).map(SkillsScreen::formPractice).orElse(0); }
     private static String percent(double multiplier) { long v = Math.round((multiplier - 1) * 100); return (v > 0 ? "+" : "") + v + "%"; }
     private static String effects(FormDefinition f) {
         var m = f.modifiers();
-        return "Dano " + percent(m.damageDealt()) + "  Dano recebido " + percent(m.damageTaken()) + "  Velocidade " + percent(m.speed()) + "  " + f.kiPerSecond() + " Ki/s" + (m.canFly() ? "" : "  Sem voo");
+        return "Dano " + percent(m.damageDealt()) + "  Sofre " + percent(m.damageTaken()) + "  Veloc. " + percent(m.speed()) + "  " + f.kiPerSecond() + " Ki/s" + (m.canFly() ? "" : "  Sem voo");
     }
     private static String requirements(FormDefinition f) {
         var r = f.requirements();
-        return "Exige: treino mental " + Math.min(ClientState.fight.mind(), r.mentalMastery()) + "/" + r.mentalMastery() + ", " + Math.min(ClientState.own.tp(), r.tp()) + "/" + r.tp() + " TP (não gasta)" + (missionDone() ? "." : " e a primeira missão.");
+        return "Exige: treino mental " + Math.min(ClientState.fight.mind(), r.mentalMastery()) + "/" + r.mentalMastery() + ", " + Math.min(ClientState.own.tp(), r.tp()) + "/" + r.tp() + " TP"
+            + (f.previous() == null ? "" : ", domínio " + Math.min(25, previousPractice(f) * 100 / ExperimentalNumbers.FORM_MAX_MASTERY) + "/25%") + (missionDone() ? "." : " e a primeira missão.");
     }
     /** Centésimos de por cento, na ordem do catálogo, como o servidor manda. */
     private static int formPractice(FormDefinition f) {
@@ -99,14 +104,14 @@ public final class SkillsScreen extends Screen implements Ui.Page {
         Ui.tp(g, width - left());
         if (forms) {
             int card = formStep() - 4, full = width - 2 * left() - 16;
-            for (FormDefinition f : FormCatalog.all()) {
+            for (FormDefinition f : options()) {
                 Ui.plate(g, left(), y, width - 2 * left(), card, c.panel());
                 if (f.id().equals(ClientState.fight.form())) g.fill(left(), y, left() + 3, y + card, accent);
-                g.drawString(font, f.displayName(), left() + 8, y + 5, c.text(), false);
+                g.drawString(font, f.displayName(), left() + 8, y + 4, c.text(), false);
                 boolean known = ClientState.fight.learned().contains(f.id());
-                int practice = formPractice(f), line = y + 18;
+                int practice = formPractice(f), line = y + (formStep() < 48 ? 15 : 17);
                 // Do mais útil para o menos: em tela baixa, o que não couber no cartão é a descrição.
-                String[] texts = {effects(f), known ? "Domínio " + practice * 100 / ExperimentalNumbers.FORM_MAX_MASTERY + "%: sobe lutando transformado e reduz custo e cansaço." : requirements(f), f.risk(), f.concept()};
+                String[] texts = {effects(f), known ? "Domínio " + practice * 100 / ExperimentalNumbers.FORM_MAX_MASTERY + "%: sobe lutando transformado." : requirements(f), f.risk(), f.concept()};
                 for (int i = 0; i < texts.length; i++)
                     for (var part : font.split(Component.literal(texts[i]), full)) {
                         if (line + 9 > y + card - 2) break;

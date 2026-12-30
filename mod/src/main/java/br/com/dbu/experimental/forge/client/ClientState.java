@@ -3,6 +3,7 @@ package br.com.dbu.experimental.forge.client;
 import br.com.dbu.experimental.core.RaceId;
 import br.com.dbu.experimental.core.custom.*;
 import br.com.dbu.experimental.core.form.FormCatalog;
+import br.com.dbu.experimental.core.form.FormLook;
 import br.com.dbu.experimental.forge.DbuExperimentalMod;
 import br.com.dbu.experimental.forge.net.DbuNet;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
@@ -38,13 +39,17 @@ import java.util.UUID;
 public final class ClientState {
     private static final int AURA_TICKS = 60;
     public static DbuNet.OwnState own = DbuNet.OwnState.NONE;
-    private static final DbuNet.Fight NO_FIGHT = new DbuNet.Fight("", 0, 0, false, false, java.util.List.of(), "", "", 0, 0, 0, java.util.List.of(), 50, 0, java.util.List.of(), java.util.List.of(), 0, 0);
+    private static final DbuNet.Fight NO_FIGHT = new DbuNet.Fight("", 0, 0, false, false, java.util.List.of(), "", "", 0, 0, 0, java.util.List.of(), 50, 0, java.util.List.of(), java.util.List.of(), 0, 0, br.com.dbu.experimental.core.GameRules.MAX_KI, "");
     public static DbuNet.Fight fight = NO_FIGHT;
     public static Customization custom = Customization.DEFAULT;
     public static DbuNet.Story story = DbuNet.Story.NONE;
     /** race vem do servidor e decide qual traço aparece. */
-    record Shown(LookCode.Look look, RaceId race, LookPart part) {
+    record Shown(LookCode.Look look, RaceId race, LookPart part, FormLook form) {
         Shown(LookCode.Look look, RaceId race) { this(look, race, LookPart.ALL); }
+        Shown(LookCode.Look look, RaceId race, LookPart part) { this(look, race, part, null); }
+        /** Tamanho desenhado: o do personagem vezes o da forma. */
+        float tall() { return look.appearance().height() / 100f * (form == null ? 1 : form.tall() / 100f); }
+        float wide() { return look.appearance().build() / 100f * (form == null ? 1 : form.wide() / 100f); }
         /** Roupa que aparece agora; null = nenhuma. */
         br.com.dbu.experimental.core.custom.OutfitStyle outfit() { return part.outfit(look.appearance(), race); }
     }
@@ -99,7 +104,21 @@ public final class ClientState {
 
     static Shown shown(Player p) {
         if (p instanceof BossActors.Actor a) return a.shown;
-        return preview != null && p == Minecraft.getInstance().player ? preview : LOOKS.get(p.getUUID());
+        // Na tela de personalização vale o rascunho como ele é, mesmo transformado.
+        return preview != null && p == Minecraft.getInstance().player ? preview : formed(p.getUUID(), LOOKS.get(p.getUUID()));
+    }
+    private record Formed(Shown base, String form, Shown result) {}
+    private static final Map<UUID, Formed> FORMED = new HashMap<>();
+    /** Aparência com a forma ligada por cima; guardada para não refazer a conta a cada quadro. */
+    private static Shown formed(UUID id, Shown base) {
+        String form = FORMS.getOrDefault(id, "");
+        var look = base == null || base.race() == null ? null : FormCatalog.find(form).map(f -> f.look()).orElse(null);
+        if (look == null) return base;
+        Formed old = FORMED.get(id);
+        if (old != null && old.base() == base && old.form().equals(form)) return old.result();
+        Shown now = new Shown(new LookCode.Look(look.apply(base.look().appearance(), base.race()), look.apply(base.look().aura())), base.race(), base.part(), look);
+        FORMED.put(id, new Formed(base, form, now));
+        return now;
     }
     private static LookCode.Look look(Player p) { Shown s = shown(p); return s == null ? null : s.look(); }
 
@@ -116,7 +135,7 @@ public final class ClientState {
     /** Arrastar um controle cria muitas texturas; libera as que ninguém usa. */
     private static void dropUnused() {
         Set<Skin> used = new HashSet<>();
-        LOOKS.forEach((id, l) -> used.add(new Skin(l, FORMS.getOrDefault(id, ""))));
+        LOOKS.forEach((id, l) -> used.add(new Skin(formed(id, l), FORMS.getOrDefault(id, ""))));
         for (BossActors.Actor a : BossActors.all()) used.add(new Skin(a.shown, ""));
         if (preview != null) used.add(new Skin(preview, FORMS.getOrDefault(Minecraft.getInstance().player.getUUID(), "")));
         if (used.containsAll(TEXTURES.keySet())) return;
@@ -187,19 +206,19 @@ public final class ClientState {
             own = DbuNet.OwnState.NONE; ownAt = 0; gain = 0; gainLeft = 0; ORIGINAL.clear(); MODELS.clear();
             custom = Customization.DEFAULT;
             fight = NO_FIGHT; story = DbuNet.Story.NONE;
-            preview = null; LOOKS.clear(); AURAS.clear(); FORMS.clear(); BodyMotion.clear(); BossActors.clear(); ScenePlayer.stop(false); dropUnused();
+            preview = null; LOOKS.clear(); AURAS.clear(); FORMS.clear(); FORMED.clear(); BodyMotion.clear(); BossActors.clear(); ScenePlayer.stop(false); dropUnused();
         }
 
         @SubscribeEvent(priority = EventPriority.LOWEST) public static void before(RenderPlayerEvent.Pre e) {
-            LookCode.Look look = look(e.getEntity());
+            Shown shown = shown(e.getEntity());
             e.getPoseStack().pushPose();
-            if (look == null) return;
-            if (e.getEntity() instanceof AbstractClientPlayer p) applySkin(p, shown(p));
-            float side = look.appearance().build() / 100f;
-            e.getPoseStack().scale(side, look.appearance().height() / 100f, side);
+            FormModel.muscles(e.getRenderer().getModel(), shown == null ? null : shown.form());
+            if (shown == null) return;
+            if (e.getEntity() instanceof AbstractClientPlayer p) applySkin(p, shown);
+            e.getPoseStack().scale(shown.wide(), shown.tall(), shown.wide());
             BodyMotion.drawing(e.getEntity(), e.getPoseStack());
         }
-        @SubscribeEvent public static void after(RenderPlayerEvent.Post e) { BodyMotion.drawing(null, null); e.getPoseStack().popPose(); }
+        @SubscribeEvent public static void after(RenderPlayerEvent.Post e) { BodyMotion.drawing(null, null); FormModel.muscles(e.getRenderer().getModel(), null); e.getPoseStack().popPose(); }
 
         @SubscribeEvent public static void tick(TickEvent.ClientTickEvent e) {
             Minecraft mc = Minecraft.getInstance();
@@ -217,17 +236,21 @@ public final class ClientState {
             for (UUID id : AURAS.keySet()) {
                 Player p = mc.level.getPlayerByUUID(id);
                 LookCode.Look look = p == null ? null : look(p);
-                if (look != null) aura(mc, p, look.aura());
+                if (look != null) aura(mc, p, look.aura(), shown(p).form() != null);
             }
         }
 
-        /** Basalto levanta pó rente ao chão; Monção tem gotas que sobem do ombro esquerdo. */
+        /** Basalto levanta pó rente ao chão; Monção tem gotas que sobem do ombro esquerdo; as de raça com raios soltam faíscas. */
         private static void form(Minecraft mc, Player p, String id) {
             var random = mc.level.random;
             if (id.equals(FormCatalog.RAIZ_DE_BASALTO.id())) {
                 double a = random.nextDouble() * Mth.TWO_PI, r = 0.6 + random.nextDouble() * 0.6;
                 mc.level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BASALT.defaultBlockState()),
                     p.getX() + Math.cos(a) * r, p.getY() + 0.1, p.getZ() + Math.sin(a) * r, 0, 0.05, 0);
+            } else if (!id.equals(FormCatalog.VEU_DE_MONCAO.id())) {
+                if (random.nextInt(4) != 0 || !FormCatalog.find(id).filter(f -> f.look() != null && f.look().shape().lightning()).isPresent()) return;
+                mc.level.addParticle(ParticleTypes.ELECTRIC_SPARK, p.getX() + random.nextGaussian() * 0.45, p.getY() + random.nextDouble() * 1.9, p.getZ() + random.nextGaussian() * 0.45,
+                    random.nextGaussian() * 0.4, random.nextDouble() * 0.5, random.nextGaussian() * 0.4);
             } else {
                 double yaw = Math.toRadians(p.yBodyRot), back = random.nextDouble() * 0.9;
                 mc.level.addParticle(random.nextInt(3) == 0 ? ParticleTypes.CLOUD : ParticleTypes.SPLASH,
@@ -235,10 +258,12 @@ public final class ClientState {
             }
         }
 
-        private static void aura(Minecraft mc, Player p, AuraConfig a) {
+        private static void aura(Minecraft mc, Player p, AuraConfig a, boolean formed) {
             // Em primeira pessoa a aura do próprio jogador não pode cobrir a luta.
             boolean self = p == mc.player && mc.options.getCameraType().isFirstPerson();
-            int amount = Math.round(a.intensity() / (self ? 25f : 8f));
+            // Transformado, FormAura já tem as próprias centelhas; os pontos tapariam o corpo.
+            int amount = Math.round(a.intensity() / (self ? 25f : 20f));
+            if (formed && !self) return;
             double t = p.tickCount;
             DustParticleOptions main = dust(a.primary().value()), accent = dust(a.secondary().value());
             for (int i = 0; i < amount; i++) {

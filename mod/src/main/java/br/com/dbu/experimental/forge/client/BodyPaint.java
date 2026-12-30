@@ -7,78 +7,100 @@ import com.mojang.blaze3d.platform.NativeImage;
 import static br.com.dbu.experimental.forge.client.ModelBrush.dark;
 import static br.com.dbu.experimental.forge.client.ModelBrush.light;
 import static br.com.dbu.experimental.forge.client.ModelBrush.mix;
-/** Corpo sem roupa: pele, músculos, marcas da raça e um short liso. natural mostra as placas do Arcosiano e a casca do Bioandroide. */
+/** Corpo de cada raça em pixels grandes, um por pixel do Minecraft. natural: sem roupa por cima, então as cores da roupa pintam short e placas. */
 final class BodyPaint extends LookPaper {
+    /*
+     * Tronco: 12 linhas da borda até o meio (o outro lado é o espelho). Braço e perna: 4 colunas inteiras.
+     * s, l, d, k, O e m são pele (o relevo é traço de InkArt)   R faixa
+     * h short   H cinto   P placa   Q detalhe da placa   e barriga clara   E risco da barriga
+     */
+    private static final String[] MUSCLE = {"sssd", "ssss", "slld", "slld", "dddd", "sdls", "sdsd", "sdls", "sdsd", "HHHH", "hhhh", "hhhh"};
+    private static final String[] BACK = {"sssd", "slld", "slld", "sddd", "sssd", "dssd", "sssd", "sssd", "ssdd", "HHHH", "hhhh", "hhhh"};
+    private static final String[] MUSCLE_ARM = {"ssss", "slls", "slls", "sssd", "dssd", "sdds", "ssss", "slls", "slss", "dssd", "ssss", "sdsd"};
+    private static final String[] MUSCLE_LEG = {"hhhh", "hhhh", "hhhh", "ssss", "slls", "slls", "sdds", "ssss", "slss", "dssd", "ssss", "sdsd"};
+
+    private static final String[] NAMEK = {"OOss", "mOss", "mOsl", "mOll", "OOds", "sssO", "ssOO", "sOOm", "sOmm", "sOmm", "hhhh", "hhhh"};
+    private static final String[] NAMEK_ARM = {"OOOO", "OmmO", "OmmO", "sOOs", "ssss", "slls", "slls", "dssd", "ssss", "OOOO", "ssss", "ssds"};
+    private static final String[] NAMEK_LEG = {"hhhh", "hhhh", "sOOs", "OmmO", "OmmO", "sOOs", "slls", "slls", "ssds", "ssss", "OOOO", "ssss"};
+
+    private static final String[] ARCO = {"sssd", "sssd", "slls", "slsP", "ddPP", "ssPP", "sssP", "slls", "slls", "ssdd", "ssss", "dsss"};
+    private static final String[] ARCO_BACK = {"sssP", "sssP", "slsP", "sldP", "sddP", "sssP", "dssd", "sssd", "sssd", "ssdd", "dsss", "ddss"};
+    private static final String[] ARCO_ARM = {"PPPP", "PPPP", "ssss", "slls", "slls", "dddd", "ssss", "sPPs", "sPPs", "ssss", "dddd", "sdsd"};
+    private static final String[] ARCO_LEG = {"ssss", "slls", "slls", "slls", "ssss", "sdds", "ssss", "sPPs", "sPPs", "sPPs", "dssd", "sdsd"};
+
+    private static final String[] BIO = {"sPPP", "QPPP", "QPPP", "QPPP", "sQQQ", "ssee", "ssEe", "ssee", "ssEe", "sQQQ", "sPPP", "ssPP"};
+    private static final String[] BIO_BACK = {"ssPP", "ssPP", "ssPP", "ssPP", "sssP", "ssss", "sssd", "sssd", "ssss", "sQQQ", "sPPP", "ssPP"};
+    private static final String[] BIO_ARM = {"PPPP", "PPPP", "QQQQ", "ssss", "ssss", "sdds", "ssss", "ssss", "QQQQ", "eeee", "eeee", "EeeE"};
+    private static final String[] BIO_LEG = {"ssss", "ssss", "slls", "ssss", "sdds", "ssss", "ssss", "QQQQ", "PPPP", "PPPP", "PPPP", "EPPE"};
+
+    /** Primeira forma do Arcosiano. w branco   b short preto   r gomo escuro da pele */
+    private static final String[] ARCO_1 = {"wwww", "wwww", "wwww", "wwww", "wwww", "wwPP", "wwwP", "rwww", "srrr", "bbbb", "bbbb", "bbbb"};
+    private static final String[] ARCO_1_ARM = {"wwww", "ssss", "slls", "slls", "dssd", "rrrr", "wwww", "wQQw", "wQQw", "wwww", "ssss", "srsr"};
+    private static final String[] ARCO_1_LEG = {"bbbb", "bbbb", "ssss", "slls", "slls", "dssd", "wwww", "wQQw", "wQQw", "wQQw", "wwww", "wrwr"};
+    /** Majin de corpo nu: peitoral, barriga e braços só com três tons da pele. */
+    private static final String[] BARE = {"dsss", "slls", "slll", "dsll", "dddd", "ssld", "slls", "sdss", "ssdd", "hhhh", "hhhh", "hhhh"};
+    private static final String[] BARE_BACK = {"dsss", "slls", "dsls", "ddsd", "ssdd", "slsd", "sssd", "dssd", "ssss", "hhhh", "hhhh", "hhhh"};
+    private static final String[] BARE_ARM = {"slls", "slls", "dlls", "ddss", "ssds", "dssd", "slls", "slls", "dsls", "dsss", "ssss", "sdsd"};
+    private static final String[] BARE_LEG = {"hhhh", "hhhh", "ssls", "slls", "slls", "dsss", "sdds", "ssls", "slls", "dsls", "ssss", "sdsd"};
+    private static final String[] MAJIN = {"ssss", "ssss", "slls", "slls", "ddds", "ssss", "ssss", "sssk", "ssss", "HHHH", "hhhh", "hhhh"};
+    private static final String[] MAJIN_ARM = {"ssss", "slls", "slls", "ssss", "ssss", "dssd", "skks", "ssss", "skks", "ssss", "ssss", "sdsd"};
+
     private static final int SHORTS = 0x2C313A;
-    private final boolean natural;
-    BodyPaint(NativeImage img, Appearance a, RaceId race, boolean natural) { super(img, a, race); this.natural = natural; }
+    private final int p, q;
+    BodyPaint(NativeImage img, Appearance a, RaceId race, boolean natural) {
+        super(img, a, race);
+        // Com roupa por cima, as cores dela não podem vazar para o corpo.
+        boolean plates = race == RaceId.CLA_FREEZA || race == RaceId.BIOANDROIDE;
+        p = natural ? c1 : plates ? trait : SHORTS;
+        q = natural ? c2 : plates ? dark(trait, 60) : light(SHORTS);
+    }
 
     @Override void paint() {
-        fine(16, 16, 8, 12, 4, this::torso);
-        fine(40, 16, 4, 12, 4, this::arm); fine(32, 48, 4, 12, 4, this::arm);
-        fine(0, 16, 4, 12, 4, this::leg); fine(16, 48, 4, 12, 4, this::leg);
+        String[] front = switch (race) { case NAMEKUSEIJIN -> NAMEK; case CLA_FREEZA -> ARCO; case BIOANDROIDE -> BIO; case MAJIN -> MAJIN; default -> MUSCLE; };
+        String[] back = switch (race) { case CLA_FREEZA -> ARCO_BACK; case BIOANDROIDE -> BIO_BACK; default -> BACK; };
+        String[] arm = switch (race) { case NAMEKUSEIJIN -> NAMEK_ARM; case CLA_FREEZA -> ARCO_ARM; case BIOANDROIDE -> BIO_ARM; case MAJIN -> MAJIN_ARM; default -> MUSCLE_ARM; };
+        String[] leg = switch (race) { case NAMEKUSEIJIN -> NAMEK_LEG; case CLA_FREEZA -> ARCO_LEG; case BIOANDROIDE -> BIO_LEG; default -> MUSCLE_LEG; };
+        if (kind == RaceTrait.COURACA_E_CHIFRES) { front = back = ARCO_1; arm = ARCO_1_ARM; leg = ARCO_1_LEG; }
+        if (race == RaceId.MAJIN && flat()) { front = BARE; back = BARE_BACK; arm = BARE_ARM; leg = BARE_LEG; }
+        body(front, back, arm, leg);
     }
-    private int torso(Face f, int x, int y) {
-        if (f == Face.TOP || f == Face.BOTTOM) return skin;
-        if (natural) return natural(f, x, y, f == Face.LEFT || f == Face.RIGHT ? 0 : Math.min(x, 15 - x));
-        return y >= 20 ? (y == 20 ? light(SHORTS) : SHORTS) : chest(f, x, y);
+    private void body(String[] front, String[] back, String[] arm, String[] leg) {
+        blocks(16, 16, 8, (f, x, y) -> {
+            if (f == Face.TOP) return skin;
+            if (f == Face.BOTTOM) return color(front[11].charAt(2), f, x, y);
+            if (f == Face.LEFT || f == Face.RIGHT) return color(front[y].charAt(0), f, x, y);
+            return color((f == Face.BACK ? back : front)[y].charAt(Math.min(x, 7 - x)), f, x, y);
+        });
+        for (int[] at : new int[][]{{40, 16}, {32, 48}}) blocks(at[0], at[1], 4, (f, x, y) -> limb(arm, f, x, y));
+        for (int[] at : new int[][]{{0, 16}, {16, 48}}) blocks(at[0], at[1], 4, (f, x, y) -> limb(leg, f, x, y));
     }
-    private int arm(Face f, int x, int y) {
-        if (!natural) return bareArm(f, x, y);
-        if (f == Face.TOP || f == Face.BOTTOM) return f == Face.TOP && race == RaceId.CLA_FREEZA ? c1 : skin;
-        if (race == RaceId.BIOANDROIDE) return y >= 19 ? mix(skin, 0xF1EBD8, 55) : y == 18 || y == 4 ? c2 : y < 4 ? c1 : skinAt(f, x, y, 24);
-        return y == 11 || y == 20 ? c2 : y == 6 ? dark(skin, 80) : skinAt(f, x, y, 24);
+    private void blocks(int u, int v, int w, Paint paint) { ultra(u, v, w, 12, 4, (f, x, y) -> paint.at(f, x / 4, y / 4)); }
+    private int limb(String[] map, Face f, int x, int y) {
+        if (f == Face.TOP) return color(map[0].charAt(1), f, x, 0);
+        if (f == Face.BOTTOM) return dark(color(map[11].charAt(1), f, x, 11), 80);
+        return color(map[y].charAt(x), f, x, y);
     }
-    private int leg(Face f, int x, int y) {
-        if (f == Face.TOP) return natural ? skin : SHORTS;
-        if (f == Face.BOTTOM) return dark(skin, 80);
-        int c = skinAt(f, x, y, 24);
-        if (natural) return race == RaceId.BIOANDROIDE ? (y >= 19 ? (y == 19 ? c2 : dark(c1, 92)) : c) : y == 7 || y == 20 ? c2 : c;
-        if (y < 9) return y == 8 ? dark(SHORTS, 70) : x == 3 && y > 2 ? dark(SHORTS, 86) : SHORTS;
-        if (f == Face.FRONT) {
-            if (y == 14 && x > 1 && x < 6 || y == 12 && (x == 2 || x == 5)) return dark(c, 84); // joelho
-            if (y >= 22 && x % 2 == 1) return dark(c, 78); // dedos
-            return y > 9 && y < 12 && (x == 3 || x == 4) || y > 15 && y < 19 && x == 3 ? light(c) : c;
+    private int color(char c, Face f, int x, int y) {
+        // Sem traço por cima, cada pixel do Minecraft tem o seu tom; nas outras raças a cor é chapada e o relevo é traço de InkArt.
+        int speck = Math.floorMod((x + f.ordinal() * 5) * 73 + y * 151 + x * y * 37, 7);
+        if (flat()) switch (c) {
+            case 's': return speck < 2 ? dark(skin, 94) : speck == 6 ? mix(skin, 0xFFFFFF, 5) : skin;
+            case 'l': return mix(skin, 0xFFFFFF, speck < 3 ? 10 : 15);
+            case 'd': return dark(skin, speck < 3 ? 80 : 86);
+            case 'r': return dark(skin, 72);
+            case 'O': return speck < 2 ? 0x7E141C : 0x8F1A22;
+            case 'm': return kind == RaceTrait.ANTENAS_LONGAS ? speck < 3 ? 0xD9921E : 0xEBAA32 : speck < 3 ? 0xB9576A : 0xC96C7D;
+            case 'w': return speck < 2 ? 0xDAD6E2 : 0xEDEAF2;
+            case 'b': return 0x17161A;
+            default: break;
         }
-        return f == Face.BACK && (y == 13 || y == 18 && x > 1 && x < 6) ? dark(c, 84) : c;
-    }
-    /** Peito e barriga marcados, 16x24 pontos. */
-    private int chest(Face f, int x, int y) {
-        int c = skinAt(f, x, y, 24), m = Math.min(x, 15 - x);
-        if (f == Face.BACK) return m == 7 && y > 2 || y == 9 && m >= 2 && m <= 5 ? dark(c, 84) : c;
-        if (f != Face.FRONT) return c;
-        if (y == 8 && m >= 2 && m <= 6 || y == 7 && (m == 1 || m == 7)) return dark(c, 74);
-        if (m == 7 && y > 2) return dark(c, 84);
-        if ((y == 12 || y == 16) && m >= 4) return dark(c, 82);
-        if (m == 3 && y > 9 && y < 20) return dark(c, 88);
-        return y < 7 && m >= 3 && m <= 5 ? light(c) : c;
-    }
-    /** Braço nu, 8x24 pontos. */
-    private int bareArm(Face f, int x, int y) {
-        if (f == Face.TOP || f == Face.BOTTOM) return skin;
-        if (race == RaceId.NAMEKUSEIJIN) {
-            // Placas de músculo com contorno, nos braços.
-            boolean edge = (y == 3 || y == 9 || y == 12 || y == 18) && x > 0 && x < 7 || (x == 0 || x == 7) && (y > 3 && y < 9 || y > 12 && y < 18);
-            if (edge) return dark(skin, 66);
-            if (y > 3 && y < 9 || y > 12 && y < 18) return y % 3 == 1 ? mix(skin, 0xC96A66, 72) : mix(skin, 0xDE8D80, 72);
-        }
-        if (race == RaceId.MAJIN && f != Face.BACK && (y == 13 || y == 16) && (x == 3 || x == 4)) return dark(skin, 45);
-        int c = skinAt(f, x, y, 24);
-        return y == 8 && x > 1 && x < 6 || y == 12 && x > 2 ? dark(c, 84) : y > 3 && y < 7 && (x == 3 || x == 4) ? light(c) : c;
-    }
-    /** Placas do corpo do Arcosiano e casca do Bioandroide. */
-    private int natural(Face f, int x, int y, int m) {
-        int c = skinAt(f, x, y, 24);
-        if (race == RaceId.BIOANDROIDE) {
-            if (f == Face.FRONT && y < 15 && m >= 1) return m == 1 || y == 14 ? c2 : y % 5 == 4 ? light(c1) : c1;
-            if (f == Face.FRONT && y >= 15) return m >= 4 ? mix(skin, 0xF1EBD8, 55) : c;
-            return f == Face.BACK && m >= 5 ? dark(c1, 90) : c;
-        }
-        if (f == Face.FRONT) {
-            if (y >= 2 && y <= 8 && m >= 2) return y == 2 || y == 8 || m == 2 ? dark(c1, 62) : y == 3 && m < 6 ? mix(c1, 0xFFFFFF, 45) : c1;
-            if (y >= 11 && y <= 18 && m >= 4) return y == 11 || y == 18 || m == 4 ? dark(c1, 62) : y == 12 ? mix(c1, 0xFFFFFF, 40) : c1;
-            return (y == 10 || y == 20) && m >= 1 ? c2 : c;
-        }
-        return f == Face.BACK && m >= 5 && y < 16 ? (m == 5 ? dark(c1, 62) : c1) : y == 10 || y == 20 ? c2 : c;
+        return switch (c) {
+            case 'R' -> 0xA32420;
+            case 'h', 'P' -> p;
+            case 'H', 'Q' -> q;
+            case 'e' -> mix(skin, 0xF1EBD8, 65);
+            case 'E' -> mix(skin, 0xF1EBD8, 65);
+            default -> skin;
+        };
     }
 }

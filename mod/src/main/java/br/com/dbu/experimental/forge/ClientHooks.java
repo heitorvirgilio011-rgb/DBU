@@ -31,6 +31,9 @@ public final class ClientHooks {
     public static final KeyMapping RAISE = new KeyMapping("key.dbuexperimental.release_up", InputConstants.KEY_K, "key.categories.dbuexperimental");
     public static final KeyMapping LOWER = new KeyMapping("key.dbuexperimental.release_down", InputConstants.KEY_N, "key.categories.dbuexperimental");
     private static int releasing;
+    /** Ticks segurando a tecla de Ki. */
+    private static int charging;
+    private static final int CHARGE_EVERY = 5;
     private static boolean guarding, casting, formHeld, flightHeld, lockHeld;
     private ClientHooks() {}
 
@@ -39,6 +42,16 @@ public final class ClientHooks {
         boolean clicked = false;
         while (key.consumeClick()) clicked = true;
         return clicked && !held;
+    }
+
+    /** Por pacote próprio: um comando por repetição da tecla fazia o Minecraft expulsar por spam quem não é operador. */
+    private static void charge(Minecraft mc) {
+        boolean tapped = false;
+        while (CHARGE.consumeClick()) tapped = true;
+        if (mc.screen != null || !tapped && !CHARGE.isDown()) { charging = 0; return; }
+        if (!ClientState.own.created()) { if (tapped) mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal("Crie seu personagem primeiro: ").append(MENU.getTranslatedKeyMessage()), true); return; }
+        if (charging++ % CHARGE_EVERY == 0) DbuNet.sendAct(DbuNet.Act.CHARGE);
+        if (!CHARGE.isDown()) charging = 0;
     }
 
     /** Sem direção apertada, a esquiva vai para trás. */
@@ -66,7 +79,7 @@ public final class ClientHooks {
         @SubscribeEvent public static void tick(TickEvent.ClientTickEvent event) {
             if (event.phase != TickEvent.Phase.END) return;
             Minecraft mc = Minecraft.getInstance();
-            if (mc.player == null) { guarding = casting = false; releasing = 0; return; }
+            if (mc.player == null) { guarding = casting = false; releasing = charging = 0; return; }
             // Segurar e soltar: o servidor mede o tempo de carga e da defesa.
             boolean guard = mc.screen == null && GUARD.isDown(), cast = mc.screen == null && BLAST.isDown();
             if (guard != guarding) { guarding = guard; DbuNet.sendAct(guard ? DbuNet.Act.GUARD_ON : DbuNet.Act.GUARD_OFF); }
@@ -83,7 +96,7 @@ public final class ClientHooks {
             formHeld = FORM.isDown();
             flightHeld = FLIGHT.isDown();
             while (SKILLS.consumeClick()) if (mc.screen == null && ClientState.own.created()) mc.setScreen(new SkillsScreen());
-            while (CHARGE.consumeClick()) if (mc.screen == null && mc.player != null) mc.player.connection.sendCommand("dbu ki carregar");
+            charge(mc);
             while (MENU.consumeClick()) if (mc.screen == null && mc.player != null) mc.setScreen(ClientState.own.created() ? new CharacterScreen() : new DbuMenuScreen());
         }
     }

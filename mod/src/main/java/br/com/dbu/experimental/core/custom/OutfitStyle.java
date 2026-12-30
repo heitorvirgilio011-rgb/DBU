@@ -16,14 +16,17 @@ public enum OutfitStyle implements CodedOption {
     ARMADURA_DE_BATALHA(7, "armadura_de_batalha", "Armadura de Batalha", "Peitoral com ombreiras sobre um traje justo."),
     COLETE_ABERTO(8, "colete_aberto", "Colete Aberto", "Colete curto aberto no peito e calça larga."),
     CAPA_COM_OMBREIRAS(9, "capa_com_ombreiras", "Capa com Ombreiras", "Quimono com ombreiras largas e capa comprida."),
-    CORPO_NATURAL(10, "corpo_natural", "Corpo Natural", "Sem roupa: aparecem as placas do corpo. Só Arcosiano e Bioandroide.");
+    CORPO_NATURAL(10, "corpo_natural", "Corpo Natural", "Mostra o corpo da raça: músculos, marcas ou placas. As cores da roupa pintam o short ou as placas."),
+    CALCA_E_BRACELETES(11, "calca_e_braceletes", "Calça e Braceletes", "Torso nu, calça larga, cinto e braceletes com borda dourada."),
+    OMBREIRAS_DE_GOMOS(12, "ombreiras_de_gomos", "Ombreiras de Gomos", "Torso nu, ombreiras largas em gomos, short e caneleiras."),
+    ARMADURA_COM_BORDA(13, "armadura_com_borda", "Armadura com Borda", "Peitoral de borda branca com pedra verde, pano na cintura e calça.");
 
     private final int code;
     private final String id, label, description;
     OutfitStyle(int code, String id, String label, String description) {
         this.code = code; this.id = id; this.label = label; this.description = description;
     }
-    public boolean fits(RaceId r) { return this != CORPO_NATURAL || r == RaceId.CLA_FREEZA || r == RaceId.BIOANDROIDE; }
+    public boolean fits(RaceId r) { Checks.present(r); return true; }
     /** O que a tela oferece para a raça. */
     public static List<OutfitStyle> options(RaceId r) { return Arrays.stream(values()).filter(o -> o.fits(r)).toList(); }
 

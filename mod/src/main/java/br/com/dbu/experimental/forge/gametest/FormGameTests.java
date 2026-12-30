@@ -136,4 +136,72 @@ public final class FormGameTests {
             h.succeed();
         });
     }
+
+    private static final String KEY = "dbu2_fight_v1";
+    private static net.minecraft.nbt.CompoundTag saved(FakePlayer p) {
+        MinecraftForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(p));
+        return p.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG).getCompound(KEY);
+    }
+    private static void race(FakePlayer p, String race) {
+        ProfileStore.write(p, PlayerProfile.restore(race, 500, 100, 20, -1, -1, -1, "COMPLETED", true, false, true, true, 0, 0, 0, "minecraft:overworld"));
+    }
+
+    /** TX183: a linha só abre em ordem, com 25% de domínio na anterior, e só para a raça dona dela. */
+    @GameTest(template = "empty", batch = "formas5", timeoutTicks = 100)
+    public static void linhaDaRacaAbreEmOrdem(GameTestHelper h) {
+        for (var race : br.com.dbu.experimental.core.RaceId.values()) {
+            FakePlayer p = hero(h, "linha" + race.ordinal(), 500, 20, 100);
+            race(p, race.id());
+            var line = FormCatalog.options(race);
+            String first = line.get(0).id(), second = line.get(1).id(), third = line.get(2).id();
+            for (var f : FormCatalog.all()) if (f.race() != null && f.race() != race) act(p, DbuNet.Act.LEARN, f.id());
+            act(p, DbuNet.Act.LEARN, third);
+            act(p, DbuNet.Act.LEARN, second);
+            h.assertTrue(saved(p).getCompound("forms").isEmpty(), race + " pulou a ordem ou pegou forma alheia");
+            act(p, DbuNet.Act.LEARN, first);
+            act(p, DbuNet.Act.LEARN, second);
+            var t = saved(p);
+            h.assertTrue(t.getCompound("forms").getAllKeys().equals(java.util.Set.of(first)), race + " abriu sem dominio: " + t.getCompound("forms"));
+            t.getCompound("forms").putInt(first, 2499);
+            act(p, DbuNet.Act.LEARN, second);
+            t = saved(p);
+            h.assertTrue(!t.getCompound("forms").contains(second), race + " abriu com 24,99%");
+            t.getCompound("forms").putInt(first, 2500);
+            act(p, DbuNet.Act.LEARN, second);
+            act(p, DbuNet.Act.LEARN, third);
+            t = saved(p);
+            h.assertTrue(t.getCompound("forms").contains(second) && !t.getCompound("forms").contains(third), race + " segunda: " + t.getCompound("forms"));
+            h.assertTrue(t.getCompound("forms").getInt(first) == 2500 && ProfileStore.read(p).profile().tp() == 500, race + " gastou dominio ou TP");
+            p.discard();
+        }
+        h.succeed();
+    }
+
+    /** TX183: quem muda de raça não usa a forma antiga, mas ela e o domínio voltam junto com a raça. */
+    @GameTest(template = "empty", batch = "formas6", timeoutTicks = 250)
+    public static void trocarDeRacaGuardaAForma(GameTestHelper h) {
+        FakePlayer p = hero(h, "guarda", 500, 20, 100);
+        race(p, "saiyajin");
+        String own = "brasa_dourada";
+        act(p, DbuNet.Act.LEARN, own);
+        saved(p).getCompound("forms").putInt(own, 1234);
+        race(p, "majin");
+        h.onEachTick(() -> { if (!p.isRemoved()) Fighting.tick(p); });
+        act(p, DbuNet.Act.SELECT, own);
+        press(p);
+        h.runAfterDelay(50, () -> {
+            h.assertTrue(Fighting.activeForm(p).isEmpty() && ProfileStore.read(p).profile().ki() >= 100, "majin usou forma saiyajin ou pagou por ela");
+            h.assertTrue(saved(p).getCompound("forms").getInt(own) == 1234, "perdeu o dominio");
+            race(p, "saiyajin");
+            act(p, DbuNet.Act.SELECT, own);
+            press(p);
+        });
+        h.runAfterDelay(100, () -> {
+            h.assertTrue(Fighting.activeForm(p).equals(own), "a forma nao voltou com a raca: " + Fighting.activeForm(p));
+            float hit = punch(h, p);
+            h.assertTrue(hit > 2.4f && hit < 2.6f, "dano da forma devia ser 2 x 1,25: " + hit);
+            p.discard();
+            h.succeed();
+        });
+    }
 }

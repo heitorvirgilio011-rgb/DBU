@@ -391,7 +391,7 @@ public final class Saga {
     }
     private static void set(Mob mob, Attribute a, double value) { if (mob.getAttribute(a) != null) mob.getAttribute(a).setBaseValue(value); }
     /** Perto do jogador, com chão e sem parede dentro do corpo. */
-    private static Vec3 beside(ServerPlayer p, Mob mob, int index) {
+    public static Vec3 beside(ServerPlayer p, Mob mob, int index) {
         for (double d = 5; d >= 2; d--) for (int turn = 0; turn < 8; turn++) {
             double a = Math.toRadians(p.getYRot() + 90 + (turn % 2 == 0 ? 1 : -1) * ((turn + 1) / 2) * 45 + index * 60);
             for (int up = 2; up >= -4; up--) {

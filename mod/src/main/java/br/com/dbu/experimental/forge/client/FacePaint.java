@@ -17,30 +17,14 @@ final class FacePaint extends LookPaper {
      * * e + brilho (um em cada olho, para a luz vir do mesmo lado)   b sobrancelha   r osso da testa   k dobra da pele   t risco da raça
      * i, g e G íris acesa, da cor pura à mais clara   h luz na pele
      */
-    /** Anguloso e fechado, íris pequena colada na pálpebra e sobrancelha pesada. */
-    private static final String[] SAIYAJIN = {
-        ".............", ".bb..........", ".bbbbb.......", "..bbbbbbb....", "....bbbbbbbb.", "##.....bbbbb.", ".####....bbb.",
-        ".#######.....", ".##wwss####..", "..#wwwsdd###.", "..#wwwd*+d#..", "..#wwwdppd#..", "...#wwdiid#..", "....kwwll#...", ".....kkkk...."};
-    /** Redondo e aberto, íris grande e colorida, sobrancelha fina em arco. */
-    private static final String[] HUMANO = {
-        ".............", "....bbbbb....", "..bbbbbbbbb..", ".bb......bbb.", ".............", "...######....", ".##########..",
-        ".##ssdddddss.", "..#wwd*p+dww.", "..#wwdpppdww.", "..#wwdipidww.", "...kwiilliw..", "....wwlllw...", "....kkkkkk..."};
-    /** Fundo e estreito, sob um osso de testa largo; íris mínima, sem brilho. */
-    private static final String[] NAMEKUSEIJIN = {
-        ".............", ".rr..........", ".rrrrrr......", "..rrrrrrrrr..", "....rrrrrrrr.", "...kk...rrrr.", ".##kkkkk..rr.",
-        ".#########...", "..##wwsssd##.", "..#wwwwdpd##.", "...#wwwdpd#..", "....##wwdd#..", "......####...", "....kk.......", "......kkkk..."};
-    /** Felino: ponta que sobe para a têmpora e risco colorido embaixo. */
-    private static final String[] ARCOSIANO = {
-        ".............", ".............", ".............", "......rrrr...", "#.......rrrr.", "##.......rrr.", ".###.........",
-        ".######......", "..#sss#####..", "..#wwdiid###.", "..t#wdpidw#..", "..tt#wdidw#t.", "...tt######t.", "....ttttttt.."};
-    /** Fundo negro com a íris acesa, sem pupila. */
-    private static final String[] MAJIN = {
-        ".............", ".............", ".............", "..rrrr.......", ".rrrrrrrr....", ".....rrrrrr..", "...######....",
-        ".##########..", ".#BBBBBBBB##.", ".#BBBdiidBB#.", ".#BBdi*+idB#.", "..#BdillidB#.", "..#BBdlldB#..", "...########..", ".....kkkk...."};
-    /** De inseto: a íris toma o olho inteiro e a pupila é uma fenda. */
-    private static final String[] BIOANDROIDE = {
-        ".............", ".............", ".rr..........", ".rrrrr.......", "...rrrrrrr...", "......rrrrrr.", "###......rrr.",
-        ".#####.......", ".##ddd####...", "..#d*+dpd###.", "..#diiipid#..", "...#dilpld#..", "....#dlpl#...", ".....####...."};
+    /** Olhos da raça em pixels grandes: 16 pontos de largura, da borda do rosto (esquerda) ao meio (direita), a partir da linha CLASSIC_Y. */
+    private static final int CLASSIC_Y = 6;
+    private static final String[] SAIYAJIN = {".bbb....", ".bbbbbb.", "..wwii..", "..wwii..", "..wwii..", "..kkkk.."};
+    private static final String[] HUMANO = {"..bbbb..", "..####..", "..wiiw..", "..wiiw..", "..wiiw.."};
+    private static final String[] NAMEKUSEIJIN = {"rrrr....", ".rrrrrr.", "..wwii..", "..wwii..", "..rrrr.."};
+    private static final String[] ARCOSIANO = {"........", "..####..", "..wwii..", "..wiiw..", ".t####..", ".tt.....", ".t......"};
+    private static final String[] MAJIN = {"..rrrr..", "........", "..BBBB..", "..BiiB..", "..BBBB.."};
+    private static final String[] BIOANDROIDE = {".rrr....", "..rrrr..", "..##ii..", "..#iii..", "..iii..."};
 
     // Estilos que servem em qualquer raça.
     private static final String[] FEROZ = {
@@ -59,8 +43,16 @@ final class FacePaint extends LookPaper {
         ".............", ".bb..........", ".bbbbb.......", "..bbbbbbb....", "....bbbbbbb..", "hh....bbbbbb.", "####h....bb..",
         ".######hhh...", ".h#iggg####h.", ".hh#iGGGgi#h.", "..hh#iGGgi#h.", "...hh##ii##h.", "....hhh##hh..", "......hhhh..."};
 
+    /** Super Saiyajin 3: sem sobrancelha, só o osso da testa marcado. */
+    boolean browless;
+    /** Cabelo que brilha: a sobrancelha precisa ser mais escura para aparecer na pele. */
+    boolean golden;
     FacePaint(NativeImage img, Appearance a, RaceId race) { super(img, a, race); }
-    @Override void paint() { ultra(0, 0, 8, 8, 8, this::head); }
+    @Override void paint() {
+        // O rosto da raça é traço de InkArt sobre cor chapada; os outros estilos continuam em pontos.
+        if (classic()) ultra(0, 0, 8, 8, 8, (f, x, y) -> race == RaceId.CLA_FREEZA && (f == Face.TOP || f != Face.FRONT && f != Face.BOTTOM && y < 6) ? trait : skin);
+        else ultra(0, 0, 8, 8, 8, this::head);
+    }
 
     private String[] eye() {
         return switch (eyeStyle) { case FEROZ -> FEROZ; case SERENO -> SERENO; case VIVO -> VIVO; case AFIADO -> AFIADO; case ACESO -> ACESO; case DA_RACA, CICATRIZ -> natural(); };
@@ -68,16 +60,19 @@ final class FacePaint extends LookPaper {
     private String[] natural() {
         return switch (race) { case SAIYAJIN -> SAIYAJIN; case NAMEKUSEIJIN -> NAMEKUSEIJIN; case CLA_FREEZA -> ARCOSIANO; case MAJIN -> MAJIN; case BIOANDROIDE -> BIOANDROIDE; default -> HUMANO; };
     }
+    private boolean classic() { return eyeStyle == EyeStyle.DA_RACA || eyeStyle == EyeStyle.CICATRIZ; }
+    /** Letra do desenho no ponto; '.' onde é só pele. */
+    private char glyph(int px, int py) {
+        String[] map = eye();
+        int half = Math.min(px, 31 - px), col = classic() ? half / 2 : half - EYE_X, row = classic() ? py / 2 - CLASSIC_Y : py - EYE_Y;
+        return row < 0 || row >= map.length || col < 0 || col >= map[row].length() ? '.' : map[row].charAt(col);
+    }
     /** Cor do ponto do olho ou da sobrancelha; -1 onde é só pele. */
     private int eye(int px, int py, boolean noHair) {
-        String[] map = eye();
-        int col = Math.min(px, 31 - px) - EYE_X, row = py - EYE_Y;
-        if (row < 0 || row >= map.length || col < 0 || col >= map[row].length()) return -1;
-        char c = map[row].charAt(col);
-        boolean own = map == natural();
+        char c = glyph(px, py);
         if (c == '*' || c == '+') {
             if (c == '*' == px < 16) return 0xFFFFFF;
-            c = own && race == RaceId.MAJIN ? 'l' : own && race == RaceId.BIOANDROIDE ? 'i' : 'p';
+            c = 'p';
         }
         return switch (c) {
             case '#' -> race == RaceId.MAJIN ? dark(skin, 30) : 0x15110F;
@@ -91,8 +86,8 @@ final class FacePaint extends LookPaper {
             case 'g' -> mix(bright(eyes), 0xFFFFFF, 25);
             case 'G' -> mix(bright(eyes), 0xFFFFFF, 80);
             case 'h' -> mix(skin, bright(eyes), 40);
-            case 'b' -> noHair ? dark(skin, 60) : dark(hairColor, 84);
-            case 'r' -> dark(skin, row > 0 && map[row - 1].charAt(col) == 'r' ? 60 : 74);
+            case 'b' -> noHair ? dark(skin, 60) : dark(hairColor, golden ? 60 : 84);
+            case 'r' -> dark(skin, 62);
             case 'k' -> dark(skin, 68);
             case 't' -> dark(trait, 74);
             default -> -1;
@@ -106,10 +101,8 @@ final class FacePaint extends LookPaper {
     /** Corte antigo num lado só: atravessa sobrancelha, pálpebra e bochecha, mas passa por trás do globo do olho. */
     private int scar(int px, int py) {
         if (eyeStyle != EyeStyle.CICATRIZ || py < 5 || py > 26) return -1;
-        int at = px - 10 + (py - 5) / 6, row = py - EYE_Y, col = px - EYE_X;
-        if (at < 0 || at > 1) return -1;
-        String[] map = eye();
-        if (row >= 0 && row < map.length && col >= 0 && col < map[row].length() && "wsdilpB*+".indexOf(map[row].charAt(col)) >= 0) return -1;
+        int at = px - 10 + (py - 5) / 6;
+        if (at < 0 || at > 1 || "wsdilpB*+".indexOf(glyph(px, py)) >= 0) return -1;
         return at == 0 ? mix(dark(skin, 70), 0x8E2F2A, 50) : mix(skin, 0xFFFFFF, 30);
     }
     private int head(Face f, int px, int py) {
@@ -121,17 +114,13 @@ final class FacePaint extends LookPaper {
         }
         int m = Math.min(x, 15 - x); // metade do rosto: 0 é a borda, 7 é o meio
         boolean noHair = !HairStyle.grows(race) || hair == HairStyle.SEIXO, black = race == RaceId.MAJIN;
-        int pm = Math.min(px, 31 - px), drawn = eye(px, py, noHair); // pm: 0 é a borda, 15 é o meio
+        int pm = Math.min(px, 31 - px), drawn = eye(px, py, noHair || browless); // pm: 0 é a borda, 15 é o meio
         int cut = scar(px, py);
         if (cut >= 0) return cut;
         if (drawn >= 0) return drawn;
-        boolean flat = race == RaceId.CLA_FREEZA || race == RaceId.MAJIN;
-        if (py == 25 && px >= 14 && px <= 17) return dark(skin, flat ? 84 : 68);
-        if (px == 17 && py >= 21 && py <= 24) return dark(skin, flat ? 94 : 86);
-        if (px == 15 && py >= 20 && py <= 23 && !flat) return light(skin);
-        // Boca com um canto levantado e a sombra do lábio.
-        if (!black && (py == 28 && px >= 12 && px <= 18 || py == 27 && (px == 19 || px == 20))) return race == RaceId.CLA_FREEZA ? 0x3A2430 : race == RaceId.BIOANDROIDE ? 0x2A2420 : dark(skin, 44);
-        if (py == 30 && px >= 14 && px <= 17) return dark(base, 88);
+        // Nariz e boca em pixels grandes.
+        if (y == 11 && (x == 7 || x == 8)) return dark(skin, 86);
+        if (y == 13 && x >= 6 && x <= 9 && !black) return race == RaceId.CLA_FREEZA ? 0x1E1420 : dark(skin, 52);
         switch (race) {
             case MAJIN -> {
                 if (y == 13 && x >= 5 && x <= 10) return dark(skin, 45);

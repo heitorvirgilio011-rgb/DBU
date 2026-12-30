@@ -11,11 +11,41 @@ public final class CoreSelfTest {
         checks++;
         if(!value) throw new AssertionError("FAIL ["+checks+"]: "+message);
     }
+    /** Construções do céu: cabem no mundo, são sempre iguais e dá para andar da chegada até dentro do salão. */
+    private static void skyBuilds() {
+        expect(br.com.dbu.experimental.core.world.SkyBuild.find("nada")==null,"unknown structure rejected");
+        for (String id : new String[]{"mirante","alem"}) {
+            var plan=br.com.dbu.experimental.core.world.SkyBuild.find(id);
+            var b=plan.blocks();
+            expect(b.size()>5000 && b.size()<60000,"structure size "+id+" "+b.size());
+            expect(b.equals(br.com.dbu.experimental.core.world.SkyBuild.find(id).blocks()),"structure is deterministic "+id);
+            expect(b.keySet().stream().allMatch(q -> Math.abs(q.x())<=60 && Math.abs(q.z())<=80 && q.y()>=-20 && q.y()<=40),"structure bounds "+id);
+            var at=plan.arrival();
+            var queue=new java.util.ArrayDeque<br.com.dbu.experimental.core.world.SkyBuild.Spot>();
+            var seen=new java.util.HashSet<br.com.dbu.experimental.core.world.SkyBuild.Spot>();
+            expect(stands(b,at.x(),at.y(),at.z()),"arrival stands on the floor "+id);
+            queue.add(at); seen.add(at);
+            while (!queue.isEmpty()) {
+                var q=queue.poll();
+                for (int[] d : new int[][]{{1,0},{-1,0},{0,1},{0,-1}}) {
+                    var n=new br.com.dbu.experimental.core.world.SkyBuild.Spot(q.x()+d[0],q.y(),q.z()+d[1]);
+                    if (stands(b,n.x(),n.y(),n.z()) && seen.add(n)) queue.add(n);
+                }
+            }
+            int hall=id.equals("mirante")?-13:-18;
+            expect(seen.contains(new br.com.dbu.experimental.core.world.SkyBuild.Spot(0,1,hall)),"main hall reachable on foot "+id);
+        }
+    }
+    private static boolean stands(java.util.Map<br.com.dbu.experimental.core.world.SkyBuild.Spot,Character> b,int x,int y,int z) {
+        return b.containsKey(new br.com.dbu.experimental.core.world.SkyBuild.Spot(x,y-1,z)) && !b.containsKey(new br.com.dbu.experimental.core.world.SkyBuild.Spot(x,y,z)) && !b.containsKey(new br.com.dbu.experimental.core.world.SkyBuild.Spot(x,y+1,z));
+    }
+
     public static void main(String[] args) throws Exception {
-        expect(RaceId.values().length==6,"exactly 6 races");
+        skyBuilds();
+        expect(RaceId.PLAYABLE.equals(java.util.List.of(RaceId.SAIYAJIN,RaceId.HIBRIDO,RaceId.HUMANO,RaceId.NAMEKUSEIJIN)) && RaceId.values().length==7,"4 playable races, retired ones still load");
         expect(RaceId.parse("ARCOSIANO").orElseThrow()==RaceId.CLA_FREEZA,"race label alias");
         expect(RaceId.CLA_FREEZA.id().equals("cla_freeza"),"stable technical ID");
-        expect(RaceId.parse("arcosiano7").isEmpty(),"no 7th race");
+        expect(RaceId.parse("arcosiano7").isEmpty(),"unknown race rejected");
         expect(RaceId.parse(null).isEmpty(),"null rejected");
         expect(RaceId.parse("saIyAjIn").orElseThrow()==RaceId.SAIYAJIN,"case-insensitive input");
 

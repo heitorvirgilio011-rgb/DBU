@@ -223,7 +223,7 @@ public final class CustomizeScreen extends Screen implements Ui.Page {
 
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
         Ui.backdrop(g, this);
-        Ui.panel(g, left, top, SIDE, 156);
+        Ui.sky(g, left, top, SIDE, 156);
         g.drawCenteredString(font, title.copy().append(" · " + race().display()), width / 2, top - 13, 0xFFFFFF);
         boolean menu = tab == Section.MENU;
         // Na aba Menu a miniatura da tela divide o painel com o personagem.
@@ -231,7 +231,7 @@ public final class CustomizeScreen extends Screen implements Ui.Page {
         if (close && ClientState.part != LookPart.OUTFIT) view.face(g, left + 1, top + 2, SIDE - 2, 153, d().appearance().height());
         else view.draw(g, left + SIDE / 2, top + 144, menu ? 28 : 54);
         if (ClientState.part == LookPart.OUTFIT && ClientState.part.outfit(d().appearance(), race()) == null)
-            g.drawWordWrap(font, Component.literal("Sem roupa: as placas são do corpo."), left + 8, top + 60, SIDE - 16, Ui.soft());
+            g.drawWordWrap(font, Component.literal("Sem roupa: é o corpo da raça."), left + 8, top + 60, SIDE - 16, Ui.soft());
         g.drawWordWrap(font, status, left + 2, top + 195, SIDE - 4, 0xFFFFFFFF);
         int x = x(), w = w();
         if (tab == Section.TRAINING) {

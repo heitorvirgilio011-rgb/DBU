@@ -5,8 +5,8 @@ import br.com.dbu.experimental.core.custom.Appearance;
 import br.com.dbu.experimental.core.custom.HairStyle;
 import br.com.dbu.experimental.core.custom.OutfitStyle;
 import br.com.dbu.experimental.core.custom.RaceTrait;
+import br.com.dbu.experimental.core.form.FormShape;
 import br.com.dbu.experimental.forge.DbuExperimentalMod;
-import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -35,10 +35,10 @@ import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
 
 
-/** Desenha o relevo por cima do corpo do Minecraft: BodyModel (raça), HairModel (cabelo) e OutfitModel (roupa). O único ponto de textura é branco. */
+/** Desenha o relevo por cima do corpo do Minecraft: BodyModel (raça), HairModel (cabelo) e OutfitModel (roupa). A textura das peças é Grain. */
 public final class TraitLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
-    private static final ResourceLocation WHITE = new ResourceLocation(DbuExperimentalMod.MODID, "trait_white");
-    private static boolean whiteReady;
+    private static final ResourceLocation GRAIN = new ResourceLocation(DbuExperimentalMod.MODID, "trait_grain");
+    private static boolean grainReady;
     /** Qualquer uma serve para o retrato: a cabeça é igual nos dois tipos de corpo. */
     private static TraitLayer last;
 
@@ -51,14 +51,11 @@ public final class TraitLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
         }
     }
 
-    static RenderType type() {
-        if (!whiteReady) {
-            NativeImage dot = new NativeImage(1, 1, false);
-            dot.setPixelRGBA(0, 0, 0xFFFFFFFF);
-            Minecraft.getInstance().getTextureManager().register(WHITE, new DynamicTexture(dot));
-            whiteReady = true;
-        }
-        return RenderType.entityCutoutNoCull(WHITE);
+    static RenderType type() { ready(); return RenderType.entityCutoutNoCull(GRAIN); }
+    private static void ready() {
+        if (grainReady) return;
+        Minecraft.getInstance().getTextureManager().register(GRAIN, new DynamicTexture(Grain.paint()));
+        grainReady = true;
     }
 
     @Override public void render(PoseStack p, MultiBufferSource buffers, int packedLight, AbstractClientPlayer player, float limbSwing, float limbAmount,
@@ -70,6 +67,7 @@ public final class TraitLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
         RaceTrait trait = a.trait().resolve(race);
         PlayerModel<AbstractClientPlayer> m = getParentModel();
         ModelBrush b = new ModelBrush(p, buffers.getBuffer(type()), packedLight, LivingEntityRenderer.getOverlayCoords(player, 0), age);
+        b.moving(Sway.of(player, age));
         boolean bodyless = shown.part() == LookPart.OUTFIT, chest = player.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
         // As peças da roupa só fazem sentido junto com a roupa pintada pelo mod.
         OutfitStyle o = painted(player) ? shown.outfit() : null;
@@ -80,12 +78,13 @@ public final class TraitLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
             BodyModel body = new BodyModel(b, m);
             boolean elytra = player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ElytraItem, cape = chest && o == OutfitStyle.CAPA_COM_OMBREIRAS;
             body.on(m.body, () -> body.body(trait, a.shownTraitColor(race).value(), a.skin().value(), elytra, cape));
-            if (natural && chest) body.plates(race, a.outfitPrimary().value());
+            if (natural && chest) body.plates(race, a.outfitPrimary().value(), a.outfitSecondary().value(), shown.form() == null ? trait : null);
+            if (shown.form() != null && shown.form().shape() == FormShape.QUINTA_FORMA && chest) FormModel.blades(b, body, m, a.outfitPrimary().value());
         }
         if (o == null || natural) return;
         OutfitModel outfit = new OutfitModel(b, m, a, o);
         float walk = Math.min(1, limbAmount);
-        if (chest) { outfit.torso(walk); outfit.sash(walk, !bodyless && trait == RaceTrait.CAUDA_NA_CINTURA); }
+        if (chest) { outfit.torso(walk); outfit.sash(walk, !bodyless && (trait == RaceTrait.CAUDA_NA_CINTURA || trait == RaceTrait.CAUDA_PRESA)); }
         // Calça ou bota vestida ocupa o lugar da perna de pano.
         outfit.legs(player.getItemBySlot(EquipmentSlot.LEGS).isEmpty(), player.getItemBySlot(EquipmentSlot.FEET).isEmpty());
     }
@@ -99,16 +98,20 @@ public final class TraitLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
         int skin = a.skin().value();
         BodyModel body = new BodyModel(b, m);
         body.on(m.head, () -> {
-            if (hair.modeled()) HairModel.draw(b, hair, a.hairColor().value());
+            boolean own = shown.form() != null && shown.form().shape().ownHair() && hair != HairStyle.SEIXO;
+            if (own) HairModel.form(b, shown.form().shape(), a.hairColor().value());
+            else if (hair.modeled()) HairModel.draw(b, hair, a.hairColor().value());
+            b.grain = Grain.PLAIN;
             if (!HairStyle.grows(race) && !painted(player)) HairModel.bald(b, skin);
             if (painted(player)) body.blink(player, age, skin, a.eyeStyle());
-            body.head(a.trait().resolve(race), a.shownTraitColor(race).value(), skin);
+            if (FormModel.hidesTrait(shown.form())) FormModel.head(b, shown.form().shape(), a.outfitPrimary().value(), a.shownTraitColor(race).value());
+            else body.head(a.trait().resolve(race), a.shownTraitColor(race).value(), skin);
         });
     }
     /** Tronco do busto: a roupa ou, sem ela, as placas do corpo. */
     private static Runnable clothes(ModelBrush b, PlayerModel<AbstractClientPlayer> m, ClientState.Shown shown, OutfitStyle o) {
         Appearance a = shown.look().appearance();
-        return o == OutfitStyle.CORPO_NATURAL ? () -> new BodyModel(b, m).plates(shown.race(), a.outfitPrimary().value()) : () -> new OutfitModel(b, m, a, o).torso(0);
+        return o == OutfitStyle.CORPO_NATURAL ? () -> new BodyModel(b, m).plates(shown.race(), a.outfitPrimary().value(), a.outfitSecondary().value(), shown.form() == null ? a.trait().resolve(shown.race()) : null) : () -> new OutfitModel(b, m, a, o).torso(0);
     }
     /** Busto do jogador para o HUD: não segue a pose do corpo, então não treme nem sai do quadro. x é o centro e neck a linha do pescoço. */
     static boolean portrait(GuiGraphics g, AbstractClientPlayer player, float x, float neck, float scale) {

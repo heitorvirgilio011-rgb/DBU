@@ -94,6 +94,24 @@ public final class Ui {
         g.fill(x + 1, y, x + w - 1, y + 2, accent());
         g.fillGradient(x, y + 2, x + w, y + 14, alpha(accent(), 0x30), alpha(accent(), 0));
     }
+    /** Quadro azul de céu com borda preta, atrás do personagem. */
+    public static void sky(GuiGraphics g, int x, int y, int w, int h) {
+        g.fill(x + 2, y, x + w - 2, y + h, 0xFF10131A);
+        g.fill(x, y + 2, x + w, y + h - 2, 0xFF10131A);
+        g.fill(x + 2, y + 1, x + w - 2, y + h - 1, 0xFF7CC4FF);
+        g.fill(x + 1, y + 2, x + w - 1, y + h - 2, 0xFF7CC4FF);
+    }
+    /** Botão quadrado amarelo com seta. */
+    private static void arrow(GuiGraphics g, int x, int y, boolean right, boolean hot) {
+        g.fill(x, y, x + 16, y + 16, 0xFF10131A);
+        g.fill(x + 1, y + 1, x + 15, y + 15, hot ? 0xFFFFFFFF : 0xFF2F9BE8);
+        g.fill(x + 2, y + 2, x + 14, y + 14, hot ? 0xFFFFF27A : 0xFFFFE100);
+        for (int i = 0; i < 5; i++) {
+            int at = right ? x + 5 + i : x + 10 - i;
+            g.fill(at, y + 3 + i, at + 2, y + 4 + i, 0xFF10131A);
+            g.fill(at, y + 12 - i, at + 2, y + 13 - i, 0xFF10131A);
+        }
+    }
     public static void bar(GuiGraphics g, int x, int y, int w, int h, long value, long max, int color) {
         g.fill(x, y, x + w, y + h, 0x80000000);
         int end = (int) (w * Math.max(0, Math.min(value, max)) / Math.max(1, max));
@@ -203,10 +221,10 @@ public final class Ui {
             face(g, getX(), getY(), width, height, active, isHoveredOrFocused(), false);
             boolean left = isHovered() && mouseX < getX() + width / 2, right = isHovered() && !left;
             Font f = Minecraft.getInstance().font;
-            g.drawString(f, "<", getX() + 5, getY() + 6, left ? accent() : soft(), false);
-            g.drawString(f, ">", getX() + width - 10, getY() + 6, right ? accent() : soft(), false);
+            arrow(g, getX() + 2, getY() + 2, false, left);
+            arrow(g, getX() + width - 18, getY() + 2, true, right);
             // Sem espaço para "nome: valor", fica só o valor.
-            label(g, f.width(getMessage()) > width - 26 ? Component.literal(values.get(at).label()) : getMessage(), getX() + 10, getY(), width - 20, height, colors().text());
+            label(g, f.width(getMessage()) > width - 44 ? Component.literal(values.get(at).label()) : getMessage(), getX() + 18, getY(), width - 36, height, colors().text());
         }
         @Override protected void updateWidgetNarration(NarrationElementOutput out) { defaultButtonNarrationText(out); }
     }

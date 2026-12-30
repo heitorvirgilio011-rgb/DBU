@@ -58,6 +58,9 @@ public final class DbuExperimentalMod {
     public static final String MODID = "dbuexperimental";
     public static final String BOSS_OWNER = "dbu_exp_quest_owner";
     public static final String MASTER_TAG = "dbu_exp_master";
+    /** Mestre chamado pela tela de Missões: um por jogador, some quando ele sai. O do comando de operador não tem esta marca. */
+    private static final String CALLED_BY = "dbu_exp_master_of";
+    private static final Map<UUID, UUID> CALLED = new HashMap<>();
     private static final Map<UUID, Long> BOSS_COOLDOWN = new HashMap<>();
     private static final Map<UUID, UUID> ACTIVE_BOSS = new HashMap<>();
     private static final Map<UUID, Long> BLAST_READY = new HashMap<>();
@@ -92,6 +95,9 @@ public final class DbuExperimentalMod {
                 .then(Commands.literal("tp").requires(s -> s.hasPermission(2))
                     .then(Commands.argument("quantia",IntegerArgumentType.integer(1,100000)).executes(c -> giveTp(c.getSource().getPlayerOrException(),IntegerArgumentType.getInteger(c,"quantia")))))
                 .then(Commands.literal("mestre").requires(s -> s.hasPermission(2)).executes(c -> spawnMaster(c.getSource().getPlayerOrException())))
+                .then(Commands.literal("estrutura").requires(s -> s.hasPermission(2))
+                    .then(Commands.argument("nome",StringArgumentType.word()).suggests((c,b) -> b.suggest("mirante").suggest("alem").buildFuture())
+                        .executes(c -> {ServerPlayer p=c.getSource().getPlayerOrException();say(p,SkyPlaces.build(p,StringArgumentType.getString(c,"nome")));return 1;})))
                 .then(Commands.literal("rajada").executes(c -> blast(c.getSource().getPlayerOrException())))
                 .then(Commands.literal("perfil").executes(c -> profile(c.getSource().getPlayerOrException())))
                 .then(Commands.literal("treinar").executes(c -> physical(c.getSource().getPlayerOrException())))
@@ -154,7 +160,12 @@ public final class DbuExperimentalMod {
         @SubscribeEvent
         public static void onJoin(EntityJoinLevelEvent event) {
             Entity e = event.getEntity();
-            if (event.getLevel().isClientSide() || !e.getPersistentData().contains(BOSS_OWNER)) return;
+            if (event.getLevel().isClientSide()) return;
+            if (e.getPersistentData().contains(CALLED_BY)) {
+                if (!e.getUUID().equals(CALLED.get(uuid(e.getPersistentData().getString(CALLED_BY))))) event.setCanceled(true);
+                return;
+            }
+            if (!e.getPersistentData().contains(BOSS_OWNER)) return;
             UUID owner;
             try { owner = UUID.fromString(e.getPersistentData().getString(BOSS_OWNER)); }
             catch (IllegalArgumentException ex) { return; } // zumbi de cenário posto por comando (foto de teste)
@@ -170,7 +181,7 @@ public final class DbuExperimentalMod {
         /** No mundo local, trocar de mundo não reinicia o Java; nada pode sobrar do mundo anterior. */
         @SubscribeEvent
         public static void onServerStopped(ServerStoppedEvent event) {
-            BOSS_COOLDOWN.clear(); ACTIVE_BOSS.clear(); BLAST_READY.clear();
+            BOSS_COOLDOWN.clear(); ACTIVE_BOSS.clear(); CALLED.clear(); BLAST_READY.clear();
             RACE.clear(); ORIGINS.clear(); MENTAL.clear(); PHYSICAL.clear(); REWARDS.clear();
         }
 
@@ -198,6 +209,7 @@ public final class DbuExperimentalMod {
         public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
             MENTAL.cancel(event.getEntity().getUUID()); ORIGINS.remove(event.getEntity().getUUID());
             PHYSICAL.cancel(event.getEntity().getUUID()); RACE.remove(event.getEntity().getUUID());
+            if (event.getEntity() instanceof ServerPlayer p) dismissMaster(p);
         }
 
         @SubscribeEvent
@@ -246,8 +258,9 @@ public final class DbuExperimentalMod {
         player.sendSystemMessage(Component.literal("[DBU] " + message));
     }
     private static int help(ServerPlayer p) {
-        say(p,"/dbu criar <saiyajin|humano|namekuseijin|arcosiano|majin|bioandroide>");
+        say(p,"/dbu criar <saiyajin|hibrido|humano|namekuseijin>");
         say(p,"/dbu perfil | /dbu treinar | /dbu ki carregar | /dbu rajada | /dbu mestre (op). Teclas: V personagem, B missões, J técnicas, R técnica, botão do meio trocar técnica, Z defender, C esquivar, H voar, G carregar Ki, K e N subir e baixar o poder, Alt esquerdo travar a mira");
+        say(p,"/dbu estrutura <mirante|alem> (op): constrói no céu, acima de você, e leva até lá");
         say(p,"/dbu mental iniciar, respirar, visualizar, defender, atacar, cancelar");
         say(p,"/dbu missao iniciar, explorar, seguir, status, batedor  (V personagem, B missões)");
         return 1;
@@ -256,12 +269,12 @@ public final class DbuExperimentalMod {
         ProfileStore.ReadResult loaded = ProfileStore.read(p);
         if (loaded.state()==ProfileStore.State.PROTECTED) {say(p,"Dados inválidos ou futuros detectados. Preservados; criação bloqueada.");return 0;}
         if (loaded.state()==ProfileStore.State.VALID) {say(p,"Personagem já criado: "+loaded.profile().race().display());return 0;}
-        RaceId race=RaceId.parse(input).orElse(null);
+        RaceId race=RaceId.parse(input).filter(RaceId::playable).orElse(null);
         if (race==null) {say(p,"Raça inválida. Use /dbu ajuda");return 0;}
         PlayerProfile profile=new PlayerProfile(race);
         ProfileStore.write(p,profile);
         DbuNet.sendAll(p);
-        say(p,"Personagem criado: "+race.display()+". Perfil salvo no NBT do jogador.");
+        say(p,"Personagem criado: "+race.display()+". Aperte V para escolher sua classe e B para chamar o Mestre e começar a história.");
         return 1;
     }
     private static PlayerProfile requireProfile(ServerPlayer p) {
@@ -292,7 +305,7 @@ public final class DbuExperimentalMod {
     private static int profile(ServerPlayer p) {
         PlayerProfile s=requireProfile(p);
         if (s==null) return 0;
-        say(p,"Raça: "+s.race().display()+" ["+s.race().id()+"] | TP: "+s.tp()+" | Ki: "+s.ki()+"/100 | Mente: "+s.mentalMastery()+" | Missão: "+s.stage());
+        say(p,"Raça: "+s.race().display()+" ["+s.race().id()+"] | TP: "+s.tp()+" | Ki: "+s.ki()+"/"+Fighting.attributes(p).maxKi()+" | Classe: "+Fighting.attributes(p).fighterClass().display()+" | Mente: "+s.mentalMastery()+" | Missão: "+s.stage());
         return 1;
     }
     private static int physical(ServerPlayer p) {
@@ -313,7 +326,7 @@ public final class DbuExperimentalMod {
         RaceChangeRules.State state=RACE.getOrDefault(p.getUUID(),RaceChangeRules.State.restored(data.contains(RACE_KEY)?data.getLong(RACE_KEY):-1L));
         boolean busy=MENTAL.isActive(p.getUUID())||PHYSICAL.isActive(p.getUUID())||Fighting.busy(p)||s.stage()==MissionStage.FIGHT;
         RaceChangeRules.Context c=new RaceChangeRules.Context(s.race(),s.tp(),busy,time(p));
-        RaceId target=RaceId.parse(input).orElse(null);
+        RaceId target=RaceId.parse(input).filter(RaceId::playable).orElse(null);
         RaceChangeRules.Result r=confirm?RaceChangeRules.confirm(c,state,target):RaceChangeRules.request(c,state,target);
         RACE.put(p.getUUID(),r.state());
         if (r.approved()) {
@@ -357,15 +370,16 @@ public final class DbuExperimentalMod {
             case NONE -> { }
         }
     }
-    private static int charge(ServerPlayer p) {
+    public static int charge(ServerPlayer p) {
         if (away(p)) return 0;
         PlayerProfile s=requireProfile(p);
         if (s==null) return 0;
-        if (s.ki()<GameRules.MAX_KI) Fighting.gather(p);
-        if (!s.chargeKi(time(p))) {p.displayClientMessage(Component.literal(s.ki()>=GameRules.MAX_KI?"Ki cheio.":"Concentrando..."),true);return 0;}
+        int max=Fighting.attributes(p).maxKi();
+        if (s.ki()<max) Fighting.gather(p);
+        if (!s.chargeKi(time(p),max)) {p.displayClientMessage(Component.literal(s.ki()>=max?"Ki cheio.":"Concentrando..."),true);return 0;}
         ProfileStore.write(p,s);
         DbuNet.broadcastAura(p);
-        p.displayClientMessage(Component.literal("Ki "+s.ki()+"/"+GameRules.MAX_KI),true);
+        p.displayClientMessage(Component.literal("Ki "+s.ki()+"/"+max),true);
         return 1;
     }
     private static int mentalStart(ServerPlayer p) {
@@ -418,9 +432,45 @@ public final class DbuExperimentalMod {
         if (!s.skipMentalRoute()) {say(p,"Disponível após explorar e fazer /dbu treinar. O treino mental é opcional e está adiado.");return 0;}
         ProfileStore.write(p,s);say(p,"Rota básica: use /dbu missao batedor e derrote o inimigo.");return 1;
     }
+    private static UUID uuid(String s) { try { return UUID.fromString(s); } catch (IllegalArgumentException ex) { return null; } }
+    private static void dismissMaster(ServerPlayer p) {
+        UUID id = CALLED.remove(p.getUUID());
+        if (id != null) for (ServerLevel level : p.server.getAllLevels()) { Entity old = level.getEntity(id); if (old != null) old.discard(); }
+    }
+    /** Botão da tela de Missões. Sem ele, num mundo sem trapaças, a história não teria como começar. */
+    public static void callMaster(ServerPlayer p) {
+        if (away(p)) return;
+        PlayerProfile s = requireProfile(p);
+        if (s == null) return;
+        if (s.stage() == MissionStage.COMPLETED) {say(p,"Você já concluiu O Caminho do Guerreiro.");return;}
+        UUID id = CALLED.get(p.getUUID());
+        Entity now = id == null ? null : p.serverLevel().getEntity(id);
+        if (now != null && !now.isRemoved() && now.distanceTo(p) <= 8) {say(p,"O Mestre já está ao seu lado. Clique nele com o botão direito.");return;}
+        dismissMaster(p);
+        Villager m = master(p);
+        if (m == null) {say(p,"Falha ao criar o Mestre.");return;}
+        m.getPersistentData().putString(CALLED_BY, p.getUUID().toString());
+        Vec3 at = Saga.beside(p, m, 0);
+        float yaw = (float) Math.toDegrees(Math.atan2(at.x - p.getX(), p.getZ() - at.z));
+        m.moveTo(at.x, at.y, at.z, yaw, 0.0f);
+        m.setYBodyRot(yaw); m.setYHeadRot(yaw);
+        CALLED.put(p.getUUID(), m.getUUID()); // antes de entrar no mundo: onJoin confere este registro
+        if (!p.serverLevel().addFreshEntity(m)) {CALLED.remove(p.getUUID());say(p,"Falha ao gerar o Mestre.");return;}
+        say(p,"O Mestre chegou. Clique nele com o botão direito para falar.");
+    }
     private static int spawnMaster(ServerPlayer p) {
-        Villager m = EntityType.VILLAGER.create(p.serverLevel());
+        Villager m = master(p);
         if (m == null) {say(p,"Falha ao criar o Mestre.");return 0;}
+        // Nasce a leste do jogador, olhando para ele; sem IA, o corpo não gira sozinho.
+        m.moveTo(p.getX() + 2.0, p.getY(), p.getZ(), 90.0f, 0.0f);
+        m.setYBodyRot(90.0f); m.setYHeadRot(90.0f);
+        if (!p.serverLevel().addFreshEntity(m)) {say(p,"Falha ao gerar o Mestre.");return 0;}
+        say(p,"Mestre criado. Clique com o botão direito nele para falar.");
+        return 1;
+    }
+    private static Villager master(ServerPlayer p) {
+        Villager m = EntityType.VILLAGER.create(p.serverLevel());
+        if (m == null) return null;
         m.setCustomName(Component.literal("Mestre do Vale"));
         m.setCustomNameVisible(true);
         m.setNoAi(true);
@@ -428,12 +478,7 @@ public final class DbuExperimentalMod {
         m.setInvulnerable(true);
         m.setPersistenceRequired();
         m.getPersistentData().putBoolean(MASTER_TAG, true);
-        // Nasce a leste do jogador, olhando para ele; sem IA, o corpo não gira sozinho.
-        m.moveTo(p.getX() + 2.0, p.getY(), p.getZ(), 90.0f, 0.0f);
-        m.setYBodyRot(90.0f); m.setYHeadRot(90.0f);
-        if (!p.serverLevel().addFreshEntity(m)) {say(p,"Falha ao gerar o Mestre.");return 0;}
-        say(p,"Mestre criado. Clique com o botão direito nele para falar.");
-        return 1;
+        return m;
     }
     private static void masterTalk(ServerPlayer p, Entity master) {
         if (away(p)) return;
@@ -512,7 +557,9 @@ public final class DbuExperimentalMod {
         helmet.getOrCreateTag().putBoolean("Unbreakable",true); // protege do sol sem gastar
         boss.setItemSlot(EquipmentSlot.HEAD,helmet);
         boss.setDropChance(EquipmentSlot.HEAD,0.0f);
-        boss.moveTo(p.getX()+3.0,p.getY(),p.getZ()+3.0,p.getYRot(),0.0f);
+        // Em lugar livre e com chão: dentro da parede ele sufocava e a missão não contava.
+        Vec3 at=Saga.beside(p,boss,0);
+        boss.moveTo(at.x,at.y,at.z,p.getYRot()+180,0.0f);
         // O anterior pode estar carregado em outra dimensão.
         if (activeId!=null) for (ServerLevel level : p.server.getAllLevels()) { Entity old=level.getEntity(activeId); if (old!=null) old.discard(); }
         ACTIVE_BOSS.put(p.getUUID(),boss.getUUID()); // antes de entrar no mundo: onJoin confere este registro

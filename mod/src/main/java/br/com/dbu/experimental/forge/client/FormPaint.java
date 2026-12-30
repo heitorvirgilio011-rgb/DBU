@@ -6,7 +6,6 @@ import br.com.dbu.experimental.core.form.FormCatalog;
 import com.mojang.blaze3d.platform.NativeImage;
 
 import static br.com.dbu.experimental.forge.client.ModelBrush.dark;
-import static br.com.dbu.experimental.forge.client.ModelBrush.light;
 import static br.com.dbu.experimental.forge.client.ModelBrush.mix;
 /** Marcas das formas de poder, por cima de tudo. */
 final class FormPaint extends LookPaper {

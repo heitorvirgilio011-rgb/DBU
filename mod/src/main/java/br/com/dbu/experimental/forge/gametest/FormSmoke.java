@@ -70,11 +70,11 @@ public final class FormSmoke {
                 server(mc, 1, 20, "kill @e[type=!player]", "gamemode survival @s", "time set noon", "weather clear", "tp @s 0.5 150 0.5 0 0", "fill -9 149 -9 9 149 40 grass_block", "fill -9 150 -9 9 156 40 air"); }
             case 70 -> mc.setScreen(new SkillsScreen());
             case 74 -> click(mc, "Formas", 0);
-            case 78 -> { AbstractWidget b = button(mc, "Despertar", 0); check(b != null && !b.active, "sem requisito o botao fica apagado"); shot = "01-falta"; }
+            case 78 -> { AbstractWidget b = button(mc, "Despertar", 3); check(b != null && !b.active, "sem requisito o botao fica apagado"); shot = "01-falta"; }
             case 80 -> server(mc, 10, 500);
             case 90 -> { check(ClientState.fight.mind() == 10, "treino mental na tela: " + ClientState.fight.mind()); shot = "02-liberado"; }
-            case 92 -> click(mc, "Despertar", 1);
-            case 100 -> click(mc, "Despertar", 0);
+            case 92 -> click(mc, "Despertar", 4);
+            case 100 -> click(mc, "Despertar", 3);
             case 110 -> { check(ClientState.fight.learned().contains("raiz_de_basalto") && ClientState.fight.learned().contains("veu_de_moncao"), "despertou as duas"); check(ClientState.fight.form().equals("raiz_de_basalto"), "escolhida " + state()); shot = "03-despertas"; }
             case 114 -> { mc.setScreen(null); mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); }
             case 118 -> shot = "04-normal";

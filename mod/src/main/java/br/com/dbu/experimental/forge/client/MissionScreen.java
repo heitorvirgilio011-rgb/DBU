@@ -1,6 +1,7 @@
 package br.com.dbu.experimental.forge.client;
 
 import br.com.dbu.experimental.core.MissionStage;
+import br.com.dbu.experimental.forge.net.DbuNet;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -15,7 +16,9 @@ public final class MissionScreen extends Screen implements Ui.Page {
 
     @Override protected void init() {
         Ui.nav(left(), width, Ui.Tab.MISSOES, this::addRenderableWidget);
-        addRenderableWidget(Ui.button("Fechar", width / 2 - 49, height / 2 + 76, 98, 20, this::onClose));
+        boolean open = !ClientState.own.stage().equals(MissionStage.COMPLETED.name());
+        addRenderableWidget(Ui.button("Fechar", width / 2 - 49 + (open ? 56 : 0), height / 2 + 76, 98, 20, this::onClose));
+        if (open) addRenderableWidget(Ui.button("Chamar o Mestre", width / 2 - 105, height / 2 + 76, 106, 20, () -> { DbuNet.sendAct(DbuNet.Act.MASTER); onClose(); }));
     }
     @Override public boolean isPauseScreen() { return false; }
 

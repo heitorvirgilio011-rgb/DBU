@@ -31,7 +31,8 @@ public final class FormMachine {
     /** Libera se os requisitos foram cumpridos. Só chamar por regra do servidor. */
     public boolean unlock(String id, PlayerProfile profile) {
         FormDefinition f = FormCatalog.find(id).orElse(null);
-        return f != null && f.requirements().metBy(profile) && mastery.putIfAbsent(id, 0) == null;
+        return f != null && f.fits(profile == null ? null : profile.race()) && f.requirements().metBy(profile)
+                && (f.previous() == null || mastery(f.previous()) >= FORM_NEXT_MASTERY) && mastery.putIfAbsent(id, 0) == null;
     }
 
     /** Id da forma ligada ou ligando, ou vazio. É a única fonte: a forma escolhida na tela pode ser outra. */

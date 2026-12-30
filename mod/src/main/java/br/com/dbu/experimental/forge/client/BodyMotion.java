@@ -33,8 +33,8 @@ import java.util.UUID;
 public final class BodyMotion {
     /** BLOW é a menor espera entre dois golpes do combo: o braço volta antes do próximo acerto. */
     private static final float BLEND = 4, BLOW = 7, FULL_SPEED = 0.5f, FULL_LEAN = 1.25f;
-    /** Acima disto o corpo entende um pico de velocidade como esquiva. Correr inclina, esquiva estica. */
-    private static final float DASH_SPEED = 0.42f, RUN_LEAN = 0.14f, DASH_LEAN = 0.6f;
+    /** Acima disto o corpo entende um pico de velocidade como esquiva (ela sai a 0,95). Correr pulando passa de 0,6 e não pode contar; acima de TELEPORT é teleporte. */
+    private static final float DASH_SPEED = 0.75f, TELEPORT = 4, RUN_LEAN = 0.14f, DASH_LEAN = 0.6f;
     static final class State {
         BodyPose pose = BodyPose.NORMAL, before = BodyPose.NORMAL;
         boolean flying;
@@ -74,6 +74,8 @@ public final class BodyMotion {
         s.poseAt = m.body() == s.before && done >= 0 && done < BLEND ? now - (BLEND - done) : now;
         s.before = s.pose; s.pose = m.body();
     }
+    /** Segura uma pose sem passagem, mesmo que o servidor mande outra. Usado pela vitrine. */
+    static void hold(java.util.UUID id, BodyPose pose) { State s = STATES.computeIfAbsent(id, k -> new State()); s.pose = s.before = pose; }
     public static void onBlow(DbuNet.Blow m) {
         State s = STATES.computeIfAbsent(m.player(), k -> new State());
         s.step = m.step(); s.blowAt = clock(m.player());
@@ -81,6 +83,8 @@ public final class BodyMotion {
     static void clear() { STATES.clear(); drawing(null, null); }
     static void drawing(Player p, PoseStack at) { drawn = p; stack = at; }
     static State state(UUID id) { return STATES.get(id); }
+    /** Para o roteiro de teste no cliente. */
+    public static float dashing(UUID id) { State s = STATES.get(id); return s == null ? 0 : s.dash; }
     /** Para o roteiro de teste no cliente. */
     public static BodyPose shown(UUID id) { State s = STATES.get(id); return s == null ? BodyPose.NORMAL : s.pose; }
 
@@ -104,8 +108,9 @@ public final class BodyMotion {
             s.run = Mth.lerp(0.25f, s.run, ground && p.isSprinting() && !p.isCrouching() && speed > 0.06 ? 1 : 0);
             s.crouch = Mth.lerp(0.3f, s.crouch, ground && p.isCrouching() ? 1 : 0);
             // Esquiva ou empurrão: um pico de velocidade horizontal. O corpo acompanha e volta sozinho.
-            s.dash = ground && speed > DASH_SPEED ? 1 : Mth.lerp(0.3f, s.dash, 0);
-            s.dashDir = Mth.lerp(0.3f, s.dashDir, ahead >= 0 ? 1 : -1);
+            s.dash = ground && speed > DASH_SPEED && speed < TELEPORT ? 1 : Mth.lerp(0.3f, s.dash, 0);
+            // Proporcional: numa esquiva de lado o corpo não tomba para a frente nem para trás.
+            if (speed > DASH_SPEED && speed < TELEPORT) s.dashDir = (float) (ahead / speed);
             // Curva no voo: o corpo deita para o lado da virada.
             float turnRate = Mth.wrapDegrees(p.yBodyRot - p.yBodyRotO);
             s.roll = Mth.lerp(0.25f, s.roll, s.flying ? Mth.clamp(-turnRate * 0.09f, -0.35f, 0.35f) : 0);
@@ -232,6 +237,7 @@ public final class BodyMotion {
             case MAOS_NA_CINTURA -> { arms(a, 0.1f + shake, -0.35f, 0.05f, -0.85f + shake, 0.55f, 0); a[TURN] = 0.6f; stance(a, 0.4f, -0.4f, fly); }
             case MAO_A_FRENTE -> { arms(a, ahead, yaw + 0.25f, 0, 0.25f, 0, -0.3f); a[TURN] = -0.3f; stance(a, -0.25f, 0.3f, fly); }
             case DISPARO -> { arms(a, ahead + shake, yaw - 0.42f, 0, ahead - shake, yaw + 0.42f, 0); a[TURN] = 0; stance(a, 0.45f, -0.45f, fly); }
+            case BRACOS_ERGUIDOS -> { arms(a, -2.95f, 0, -0.22f, -2.95f, 0, 0.22f); a[TURN] = 0; a[RLX] = 0.12f; a[LLX] = -0.12f; }
             case CONCENTRANDO -> { arms(a, -0.1f + shake, 0, 0.55f + shake, -0.1f - shake, 0, -0.55f + shake); a[TURN] = 0; a[RLX] = a[LLX] = 0; a[RLZ] = 0.2f; a[LLZ] = -0.2f; }
         }
         return a;

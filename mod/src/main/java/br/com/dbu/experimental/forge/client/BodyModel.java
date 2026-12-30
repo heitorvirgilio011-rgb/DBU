@@ -32,50 +32,52 @@ final class BodyModel extends ModelParts {
     }
 
     /** Casca do Bioandroide e placas do Arcosiano. */
-    void plates(RaceId race, int c1) {
+    /** kind null: transformado, sem a couraça da primeira forma. */
+    void plates(RaceId race, int c1, int c2, RaceTrait kind) {
         if (race == RaceId.BIOANDROIDE) {
             // Casca do peito em gomos e ombros arredondados.
             on(m.body, () -> {
                 for (int i = 0; i < 3; i++) b.shade(-3 + i * 0.25f, 0.5f + i * 2.3f, -2.6f + i * 0.12f, 6 - i * 0.5f, 2.05f, 0.7f, mix(c1, 0xFFFFFF, 16), dark(c1, 74));
             });
             for (int s = -1; s <= 1; s += 2) { ModelPart arm = s < 0 ? m.rightArm : m.leftArm; ring(arm, s, -2.7f, -1.4f, 1.7f, 2.4f, light(c1), c1); ring(arm, s, -1.4f, 0.1f, 2.4f, 2.2f, c1, dark(c1, 78)); }
+        } else if (kind == RaceTrait.COURACA_E_CHIFRES) {
+            armor(c1, c2);
         } else if (race == RaceId.CLA_FREEZA) {
-            // Ombros, antebraços e canelas com placas salientes. No braço, x=0 fica na articulação.
+            // Só os ombros saltam; peito, costas e canelas estão pintados em BodyPaint.
             arm(m.rightArm, -1, c1); arm(m.leftArm, 1, c1);
-            on(m.body, () -> {
-                plate(-3, 1, 6, 3.5f, c1); plate(-2, 5.5f, 4, 4, c1);
-                b.shade(-1.1f, 0.4f, 1.9f, 2.2f, 7.6f, 0.6f, light(c1), dark(c1, 76));
-            });
-            for (ModelPart leg : new ModelPart[]{m.rightLeg, m.leftLeg}) on(leg, () -> b.box(-1.7f, 4.6f, -2.5f, 3.4f, 5, 0.7f, c1));
         }
     }
 
     void head(RaceTrait t, int c, int skin) {
+        b.grain = Grain.SHELL;
         for (int s = -1; s <= 1; s += 2) switch (t) {
             case FAIXA_NA_TESTA -> {
+                // Pontas de pano que voam atrás da cabeça.
+                b.grain = Grain.PLAIN;
                 b.at(s * 0.7f, -5.6f, 5);
                 b.rotate(0, 0, s * -16);
-                b.chain(4, 1.8f, 0.8f, 0.6f, 22, false, 5, c, dark(c, 80), -6);
+                for (int i = 0; i < 5; i++) { b.rotate(i == 0 ? 24 + Math.max(0, -b.nod()) * 3 : -4 + b.sway(i, 4), 0, b.tilt() / 4 + b.sway(i + s, 5)); b.shade(-0.95f, 0, -0.18f, 1.9f, 1.7f, 0.36f, i % 2 == 0 ? c : dark(c, 90), dark(c, 84)); b.pose.translate(0, 1.6f / 16, 0); }
                 b.end();
             }
-            case ANTENAS_CURTAS -> { antenna(s, 3, 1.5f, 200, 22, c); ear(s, skin); }
-            case ANTENAS_LONGAS -> { antenna(s, 6, 1.5f, 188, 17, c); ear(s, skin); }
+            case ANTENAS_CURTAS -> { antenna(s, c, 0.95f, 206, 10, 16, 20, 20); ear(s, skin); }
+            case ANTENAS_LONGAS -> { antenna(s, c, 1.4f, 202, -2, -8, -13, -17, -18, -18, -16); ear(s, skin); }
+            case COURACA_E_CHIFRES -> {
+                // Chifres curtos e retos, um degrau mais fino na ponta.
+                b.at(s * 3.3f, -7.6f, -0.6f); b.rotate(0, 0, s * 12);
+                b.box(-1.35f, -3.4f, -1.35f, 2.7f, 3.4f, 2.7f, 0x1B191F); b.box(-0.95f + s * -0.3f, -5.6f, -0.95f, 1.9f, 2.3f, 1.9f, 0x2A2730);
+                b.end();
+            }
             case CHIFRES_LATERAIS -> {
                 b.at(s * 3.4f, -5.8f, -0.4f);
-                b.chain(7, 1.4f, 1.3f, 0.12f, s * -98, true, 0, c, light(c), s * -6, s * -14, s * -18, s * -16, s * -10, s * -6);
+                b.chain(7, 1.4f, 1.45f, 0.12f, s * -98, true, 0, c, light(c), s * -6, s * -14, s * -18, s * -16, s * -10, s * -6);
                 b.end();
             }
-            case PENDAO_DUPLO -> {
-                b.at(s * 2, -7.4f, 1);
-                b.rotate(0, 0, s * 14);
-                b.chain(8, 1.6f, 1.1f, 0.4f, 182, false, 3, c, dark(c, 90), -14, -22, -26);
-                b.end();
-            }
+            case PENDAO_DUPLO -> { b.at(s * 2, -7.4f, 1); b.rotate(0, 0, s * 14); b.tendril(9, 1.5f, 1.25f, 0.4f, 182, c, dark(c, 88), -12, -20, -24, -24, -16); b.end(); }
             case CRISTA_E_ASAS, FERRAO -> {
                 // Coroa em V: duas pontas altas que saem da testa e abrem para fora.
                 b.at(s * 2.2f, -7, -1.8f);
                 b.rotate(0, 0, s * 16);
-                b.chain(6, 1.4f, 1.7f, 0.25f, 186, false, 0, c, dark(c, 60), -5, -5, 4, 6);
+                b.chain(6, 1.45f, 1.8f, 0.2f, 186, false, 0, c, dark(c, 60), -5, -5, 4, 6);
                 b.end();
                 b.box(s < 0 ? -4.5f : 3.7f, -7, -2.6f, 0.8f, 5.4f, 4.6f, dark(c, 78));
             }
@@ -87,65 +89,97 @@ final class BodyModel extends ModelParts {
                 b.box(-4.8f, -6.9f, -4.75f, 0.6f, 1.5f, 9.5f, c); b.box(4.2f, -6.9f, -4.75f, 0.6f, 1.5f, 9.5f, c);
                 b.box(-1, -7.1f, 4.6f, 2, 1.9f, 0.8f, dark(c, 78));
             }
-            case CHIFRES_LATERAIS -> dome(mix(skin, c, 40), 0.35f);
+            case CHIFRES_LATERAIS -> dome(mix(skin, c, 40), 0.2f);
+            case COURACA_E_CHIFRES -> dome(c, 0.1f);
             case CUPULA_LISA -> {
                 dome(c, 0.5f);
-                for (int s = -1; s <= 1; s += 2) { b.box(s < 0 ? -4.5f : 4, -4.8f, -0.9f, 0.5f, 2.2f, 2.2f, dark(c, 80)); b.box(s < 0 ? -4.6f : 4.1f, -4.3f, -0.4f, 0.5f, 1.2f, 1.2f, light(c)); }
+                for (int s = -1; s <= 1; s += 2) { b.at(s * 3.9f, -3.7f, 0.2f); b.rotate(0, 0, s * -90); b.loft(dark(c, 84), light(c), 0, 1.3f, 1.3f, 0.45f, 1.25f, 1.25f, 0.8f, 0.7f, 0.7f, 0.85f, 0, 0); b.end(); }
             }
             case CRISTA_DE_PLACAS -> {
-                dome(dark(c, 88), 0.3f);
-                for (int i = 0; i < 5; i++) b.spike(0, -8, -3 + i * 1.7f, 0, 14 + i * 14, 0.7f, 1.2f, 2.6f + i * 0.55f, 8, i % 2 == 0 ? c : dark(c, 84));
+                dome(dark(c, 88), 0.2f);
+                for (int i = 0; i < 5; i++) b.lock(0, -8.6f, -3 + i * 1.7f, 0, 14 + i * 14, 0.8f, 1.3f, 2.8f + i * 0.6f, 14, i % 2 == 0 ? c : dark(c, 88));
             }
-            case PENDAO -> {
-                b.at(0, -7.2f, -0.6f);
-                b.taper(2.4f, 2.4f, 2.4f, 2.4f, -1.4f, 0, c);
-                b.chain(10, 1.9f, 2.1f, 0.6f, 186, false, 2.5f, c, dark(c, 92), -14, -20, -26, -26, -20, -12, -6, 4, 10);
-                b.end();
+            case CORPO_FORTE -> {
+                b.at(0, -7.2f, -0.2f); b.rotate(-10, 0, 10); b.tendril(8, 1.5f, 2.1f, 0.6f, 184, c, dark(c, 88), -8, -20, -30, -30, -22, -10, 4); b.end();
+                for (int s = -1; s <= 1; s += 2) smallEar(s, skin);
             }
+            case TOPETE_E_ORELHAS -> {
+                b.grain = Grain.PLAIN;
+                // Cobre o alto, as laterais e a nuca, em degraus de tom.
+                b.box(-4.5f, -9, -4.5f, 9, 2, 9, dark(c, 92)); b.box(-4.55f, -7.1f, 0.4f, 9.1f, 5.6f, 4.2f, dark(c, 82));
+                for (int s = -1; s <= 1; s += 2) { b.box(s < 0 ? -4.6f : 3.7f, -7.1f, -4.4f, 0.9f, 3, 4.9f, dark(c, 88)); b.box(s < 0 ? -4.6f : 3.7f, -4.1f, -3, 0.9f, 2.2f, 3.5f, dark(c, 78)); }
+                // Mechas grandes: uma cai na frente do rosto, as outras pendem dos lados e levantam atrás.
+                b.lock(-0.3f, -9.2f, -4.7f, 166, -7, 1.3f, 0.9f, 4.9f, 0, mix(c, 0xFFFFFF, 34), 0, 0.2f);
+                b.lock(-2.4f, -9.2f, -4.2f, 228, -5, 1.7f, 1.1f, 6.2f, 0, mix(c, 0xFFFFFF, 12), 0, 0.2f);
+                b.lock(-3.4f, -9, 0.4f, -50, 0, 2.1f, 2, 8.4f, 0, c, 165, 0.25f); b.lock(3.2f, -9, -0.6f, 40, -4, 2.1f, 2, 9, 0, mix(c, 0xFFFFFF, 22), 175, 0.25f);
+                b.lock(-0.6f, -9, 0.6f, -12, 4, 2.3f, 2, 5.6f, 0, mix(c, 0xFFFFFF, 26), 40, 0.3f); b.lock(1.2f, -8.8f, 2.6f, 10, 44, 2.6f, 2, 8, 95, dark(c, 92), 0, 0.3f); b.lock(-2.4f, -7.6f, 3.6f, -14, 78, 2.2f, 1.7f, 6.4f, 26, dark(c, 86), 0, 0.3f);
+                b.grain = Grain.SHELL;
+                for (int s = -1; s <= 1; s += 2) smallEar(s, skin);
+            }
+            case PENDAO -> { b.at(0, -7.2f, -0.6f); b.tendril(13, 1.6f, 2.5f, 0.55f, 186, c, dark(c, 90), -8, -13, -18, -22, -24, -22, -17, -11, -5, 2, 8, 10); b.end(); }
             case CRISTA_E_ASAS, FERRAO -> { b.box(-2.2f, -8.5f, -4.4f, 4.4f, 1.6f, 7, dark(c, 88)); b.box(-0.8f, -7.4f, -4.5f, 1.6f, 1.8f, 0.6f, dark(c, 78)); }
             default -> { }
         }
+        b.grain = Grain.PLAIN;
     }
 
-    /** Placa brilhante no alto da cabeça, em dois degraus para parecer arredondada. */
+    /** Placa arredondada e brilhante que cobre o alto da cabeça. */
     private void dome(int c, float rise) {
-        b.box(-3.6f, -8.2f - rise, -4.3f, 7.2f, 2.2f + rise, 8.6f, c);
-        b.box(-4.3f, -8.2f - rise, -3.4f, 8.6f, 2.2f + rise, 7, c);
-        b.box(-2.8f, -8.7f - rise, -3, 5.6f, 0.6f, 6.2f, light(c));
-        b.box(-2.2f, -8.8f - rise, -2.4f, 1.6f, 0.2f, 2.2f, mix(c, 0xFFFFFF, 60));
+        b.loft(dark(c, 88), mix(c, 0xFFFFFF, 14), -6.1f, 4.4f, 4.4f, -7.3f, 4.5f, 4.5f, -8.2f - rise * 0.4f, 4.3f, 4.3f, -8.8f - rise, 3.7f, 3.7f, -9.2f - rise, 2.6f, 2.6f, -9.4f - rise, 1.2f, 1.2f, -9.42f - rise, 0, 0);
     }
-    private void antenna(int side, int parts, float length, float start, float bend, int c) {
-        b.at(side * 1.7f, -7.2f, -3.8f);
-        b.rotate(0, 0, side * 9);
-        b.taper(0.75f, 0.6f, 0.75f, 0.6f, -0.7f, 0.7f, dark(c, 90));
-        b.chain(parts, length, 0.5f, 0.36f, start, false, 2, c, c, bend);
-        // A ponta redonda refaz o caminho da haste para ficar no fim dela.
-        for (int i = 0; i < parts; i++) { b.rotate(i == 0 ? start : bend, 0, b.sway(i, 2)); b.pose.translate(0, length / 16, 0); }
-        b.taper(0.5f, 0.5f, 0.9f, 0.9f, -0.5f, 0.2f, light(c)); b.taper(0.9f, 0.9f, 0.5f, 0.5f, 0.2f, 1.2f, light(c));
+    /** Haste fina que nasce na testa, curva e termina em botão; balança com o passo e com o giro da cabeça. */
+    private void antenna(int side, int c, float length, float start, float... bends) {
+        int n = bends.length + 1;
+        float[] back = new float[n], out = new float[n];
+        for (int i = 0; i < n; i++) { back[i] = (i == 0 ? start : bends[i - 1]) - b.nod() * 1.6f / n; out[i] = (i == 0 ? side * 17 : side * -2) + b.tilt() * 1.4f / n; }
+        b.at(side * 1.6f, -7, -3.7f);
+        b.tube(length, back, out, s -> 0.62f - 0.22f * Math.min(1, s * 2.5f), dark(c, 94), light(c),
+            () -> b.loft(c, light(c), -0.5f, 0.35f, 0.35f, 0, 0.72f, 0.72f, 0.6f, 0.85f, 0.85f, 1.1f, 0.6f, 0.6f, 1.35f, 0, 0));
         b.end();
     }
-    /** Orelha comprida em ponta, com a parte de dentro mais escura. */
+    /** Orelha comprida em ponta, com a parte de dentro rosada. */
     private void ear(int side, int c) {
-        b.at(side * 3.8f, -3.6f, 0.2f);
+        b.grain = Grain.PLAIN;
+        b.at(side * 3.7f, -3.4f, 0.2f);
         b.rotate(18, 0, side * -122);
-        b.taper(1.5f, 0.55f, 1.1f, 0.45f, 0, 2.2f, c); b.taper(1.1f, 0.45f, 0.1f, 0.1f, 2.2f, 5, dark(c, 94));
-        b.box(-0.6f, 0.3f, -0.7f, 1.2f, 2.2f, 0.3f, mix(c, 0xC9707A, 45));
+        b.leaf(1.5f, 0.55f, 5, -16, c, dark(c, 94));
+        b.at(0, 0.6f, -0.42f); b.leaf(0.8f, 0.24f, 3.1f, -10, mix(c, 0xC9707A, 55), mix(c, 0xC9707A, 30)); b.end();
         b.end();
+        b.grain = Grain.SHELL;
+    }
+
+    private void smallEar(int side, int c) {
+        b.at(side * 3.8f, -3.6f, 0.4f); b.rotate(14, 0, side * -128); b.leaf(1.6f, 0.5f, 4.6f, -10, mix(c, 0xFFFFFF, 14), mix(c, 0xFFFFFF, 26)); b.end();
+    }
+    /** Couraça da primeira forma do Arcosiano: peito branco com emblema e ombros largos em gomos. */
+    private void armor(int emblem, int rib) {
+        on(m.body, () -> {
+            b.box(-4.4f, 0.1f, -2.7f, 8.8f, 5.4f, 5.4f, 0xEDEAF2);
+            b.box(-3.6f, 0.9f, -3, 2.4f, 1.5f, 0.5f, emblem); b.box(1.2f, 0.9f, -3, 2.4f, 1.5f, 0.5f, emblem);
+            b.box(-1.9f, 2.6f, -3, 3.8f, 1.5f, 0.5f, emblem); b.box(-1, 4.1f, -3, 2, 1.2f, 0.5f, emblem);
+            OutfitModel.pads(b, 0xD9D5E2, rib);
+        });
     }
 
     /** No tronco, y vai de 0 (ombros) a 12 (quadril) e z positivo é as costas. */
     void body(RaceTrait t, int c, int skin, boolean elytra, boolean cape) {
         switch (t) {
-            case CAUDA_SOLTA -> {
-                b.at(0, 10.6f, 1.8f);
-                b.chain(13, 1.55f, 0.95f, 0.75f, 52, false, 4, c, dark(c, 76), 6, 8, 10, 12, 12, 10, 4, -8, -16, -20, -20, -14);
+            case CAUDA_SOLTA, CAUDA_CURTA -> {
+                b.grain = Grain.FUR;
+                float puff = b.sway == null ? 1 : b.sway.puff();
+                b.at(0, 10.4f, 1.7f);
+                // Tufo de pelo na raiz, para a cauda não parecer encaixada.
+                b.box(-1.7f, -1.3f, -0.5f, 3.4f, 2.6f, 1.3f, dark(c, 78));
+                boolean half = t == RaceTrait.CAUDA_CURTA;
+                float thick = half ? puff * 0.86f : puff;
+                tail(Sway.Tail.PELUDA, half ? 12 : 18, 1.5f, s -> thick * (1 + 0.22f * Mth.sin(Mth.PI * s)), c, dark(c, 74), this::fur, () -> brushTip(1.05f * thick, dark(c, 74)));
                 b.end();
             }
-            case CAUDA_NA_CINTURA -> {
-                b.box(-4.7f, 9.3f, -2.9f, 9.4f, 1.9f, 0.9f, c); b.box(-4.7f, 9.3f, 2, 9.4f, 1.9f, 0.9f, c);
-                b.box(-4.9f, 9.3f, -2.8f, 0.9f, 1.9f, 5.6f, dark(c, 92)); b.box(4, 9.3f, -2.8f, 0.9f, 1.9f, 5.6f, dark(c, 92));
-                b.at(2.6f, 10.4f, -2.8f);
-                b.chain(4, 1.2f, 0.9f, 0.5f, -14, false, 4, c, dark(c, 78), 10);
+            case CAUDA_NA_CINTURA, CAUDA_PRESA -> {
+                b.grain = Grain.FUR;
+                b.loft(c, dark(c, 84), 9, 4.15f, 2.15f, 9.35f, 4.75f, 2.75f, 10.1f, 4.98f, 2.98f, 10.85f, 4.75f, 2.75f, 11.2f, 4.15f, 2.15f);
+                b.at(2.6f, 10.3f, -2.7f);
+                tail(Sway.Tail.CINTURA, 8, 1.1f, s -> 0.95f, c, dark(c, 74), this::fur, () -> brushTip(0.85f, dark(c, 74)));
                 b.end();
             }
             case CACHECOL -> {
@@ -157,17 +191,31 @@ final class BodyModel extends ModelParts {
                 for (int i = 0; i < 6; i++) { b.rotate(i == 0 ? 14 : 4, 0, b.sway(i, 4)); b.box(-1.3f, 0, -0.3f, 2.6f, 2.1f, 0.6f, i % 2 == 0 ? c : dark(c, 90)); b.pose.translate(0, 2 / 16f, 0); }
                 b.end();
             }
-            case CHIFRES_LATERAIS, CUPULA_LISA, CRISTA_DE_PLACAS -> {
-                b.at(0, 10.2f, 1.2f);
-                b.chain(14, 1.9f, 2, 0.35f, 44, false, 3, skin, t == RaceTrait.CUPULA_LISA ? skin : dark(skin, 82), 8, 8, 7, 7, 6, 6, 6, 8, 10, 10);
+            case CHIFRES_LATERAIS, COURACA_E_CHIFRES, CUPULA_LISA, CRISTA_DE_PLACAS -> {
+                b.grain = Grain.SHELL;
+                b.at(0, 10, 1);
+                tail(Sway.Tail.GROSSA, 16, 1.75f, s -> 2.15f * (float) Math.pow(1 - s, 0.8) + 0.34f, skin, t == RaceTrait.CUPULA_LISA ? skin : dark(skin, 82),
+                    // Gomos: anel saliente em cada junta e uma placa por cima que vai sumindo; quem tem couraça usa a cor dela.
+                    (i, s, r, len, tone) -> {
+                        b.taper(r + 0.22f, r + 0.22f, r + 0.22f, r + 0.22f, len - 0.75f, len, dark(tone, 86));
+                        if (s < 0.75f && t != RaceTrait.CUPULA_LISA) b.box(-r * 0.55f, 0.35f, r - 0.1f, r * 1.1f, len - 1.4f, 0.5f, c);
+                    }, () -> { int e = t == RaceTrait.CUPULA_LISA ? skin : dark(skin, 82); b.taper(0.42f, 0.42f, 0.42f, 0.42f, -0.2f, 1.1f, e); b.taper(0.22f, 0.22f, 0.22f, 0.22f, 1, 2, e); });
                 b.end();
             }
             case FERRAO -> {
-                float[] turn = {46, 8, 10, 12, 14, 12, 8, 0, -10};
-                b.at(0, 10.2f, 1.6f);
-                b.chain(9, 1.9f, 1.5f, 0.8f, 46, false, 3, skin, 0x2B2622, 8, 10, 12, 14, 12, 8, 0, -10);
-                for (int i = 0; i < turn.length; i++) { b.rotate(turn[i], 0, b.sway(i, 3)); b.pose.translate(0, 1.9f / 16, 0); }
-                b.taper(1, 1, 0.05f, 0.05f, -0.2f, 3.4f, 0x2B2622);
+                b.grain = Grain.SHELL;
+                b.at(0, 10, 1.4f);
+                tail(Sway.Tail.FERRAO, 14, 1.6f, s -> 1.75f - 0.85f * s, skin, 0x2B2622,
+                    (i, s, r, len, tone) -> {
+                        b.taper(r + 0.2f, r + 0.2f, r + 0.2f, r + 0.2f, len - 0.7f, len, dark(tone, 72));
+                        // Pintas do corpo continuam na cauda, trocando de lado.
+                        if (s < 0.8f) { b.box(i % 2 == 0 ? -r * 0.7f : 0.1f, 0.5f, r - 0.1f, r * 0.7f, 1, 0.25f, dark(c, 80)); b.box(i % 2 == 0 ? r - 0.1f : -r - 0.15f, 1.1f, -r * 0.5f, 0.25f, 1, r * 0.8f, dark(c, 80)); }
+                    },
+                    // Bulbo em degraus e agulha comprida.
+                    () -> {
+                        b.taper(1.15f, 1.15f, 1.15f, 1.15f, -0.4f, 0.6f, 0x3A332C); b.taper(1.6f, 1.6f, 1.6f, 1.6f, 0.5f, 2.3f, 0x2B2622); b.taper(1.1f, 1.1f, 1.1f, 1.1f, 2.2f, 3.3f, 0x231E1A);
+                        b.taper(0.65f, 0.65f, 0.65f, 0.65f, 3.2f, 4.7f, 0x17130F); b.taper(0.3f, 0.3f, 0.3f, 0.3f, 4.6f, 6.6f, 0x4A4038);
+                    });
                 b.end();
             }
             case CRISTA_E_ASAS -> {
@@ -183,18 +231,32 @@ final class BodyModel extends ModelParts {
             }
             default -> { }
         }
+        b.grain = Grain.PLAIN;
     }
-    /** Placa do peito em dois degraus, com o miolo mais claro. */
-    private void plate(float x, float y, float w, float h, int c) {
-        b.box(x, y, -2.3f, w, h, 0.4f, dark(c, 62));
-        b.shade(x + 0.4f, y + 0.4f, -2.6f, w - 0.8f, h - 0.8f, 0.5f, mix(c, 0xFFFFFF, 32), dark(c, 86));
-    }
+    /** Ombreira redonda do Arcosiano. */
     private void arm(ModelPart part, int side, int c) {
         on(part, () -> {
+            b.grain = Grain.SHELL;
             b.at(side, 0, 0);
-            b.taper(1.8f, 1.9f, 2.5f, 2.5f, -2.9f, -1.4f, light(c)); b.taper(2.5f, 2.5f, 2.35f, 2.4f, -1.4f, 1, c);
-            b.box(side < 0 ? -2.5f : 1.9f, 4.4f, -1.7f, 0.6f, 4, 3.4f, c);
+            b.loft(dark(c, 84), light(c), 0.5f, 2.2f, 2.2f, 0.1f, 2.7f, 2.7f, -1.3f, 2.75f, 2.75f, -2.3f, 2.35f, 2.35f, -2.8f, 1.4f, 1.4f, -2.9f, 0, 0);
             b.end();
+            b.grain = Grain.PLAIN;
         });
+    }
+    /** Pelo: em cada bloco, tufos que passam da borda para trás e para os lados, alternados. */
+    private void fur(int i, float s, float r, float len, int c) {
+        // Tufos baixos e alternados: quebram a borda reta sem parecer uma placa.
+        float out = 0.24f, w = r * 0.5f;
+        int soft = dark(c, 94);
+        if (i % 2 == 0) { b.box(-w * 1.3f, len * 0.4f, r - 0.1f, w * 1.6f, len * 0.5f, out + 0.1f, soft); b.box(-r - out, len * 0.55f, -w, out + 0.1f, len * 0.5f, w * 1.6f, soft); }
+        else { b.box(-w * 0.3f, len * 0.4f, -r - out, w * 1.6f, len * 0.5f, out + 0.1f, soft); b.box(r - 0.1f, len * 0.55f, -w * 0.6f, out + 0.1f, len * 0.5f, w * 1.6f, soft); }
+    }
+    /** Ponta da cauda peluda: engorda um pouco e fecha em bico. */
+    private void brushTip(float r, int c) {
+        b.taper(r * 1.12f, r * 1.12f, r * 1.12f, r * 1.12f, -0.6f, 1.2f, c); b.taper(r * 0.8f, r * 0.8f, r * 0.8f, r * 0.8f, 1.1f, 2.3f, dark(c, 92)); b.taper(r * 0.42f, r * 0.42f, r * 0.42f, r * 0.42f, 2.2f, 3.3f, dark(c, 84));
+    }
+    private void tail(Sway.Tail kind, int parts, float length, ModelBrush.Along radius, int c, int tip, ModelBrush.Dress dress, Runnable end) {
+        float[][] turn = b.sway == null ? new float[2][parts] : b.sway.curve(kind, parts);
+        b.tube(length, turn[0], turn[1], radius, c, tip, dress, end);
     }
 }

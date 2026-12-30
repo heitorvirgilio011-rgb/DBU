@@ -1,5 +1,6 @@
 package br.com.dbu.experimental.core.progression;
 
+import br.com.dbu.experimental.core.GameRules;
 import br.com.dbu.experimental.core.PlayerProfile;
 
 import java.util.EnumMap;
@@ -12,10 +13,27 @@ public final class AttributeLevels {
     public static final long BASE_COST = 20L, COST_PER_LEVEL = 10L;
     public static final double STRIKE_PER_LEVEL = 0.04, TECHNIQUE_PER_LEVEL = 0.04, TAKEN_PER_LEVEL = 0.02;
     public static final int BASE_STAMINA = 100, STAMINA_PER_LEVEL = 5;
+    /** Vida em pontos do Minecraft (2 = 1 coração). */
+    public static final int HEALTH_PER_LEVEL = 2, KI_PER_LEVEL = 10;
 
     public enum Purchase { OK, PEDIDO_ANTIGO, NIVEL_MAXIMO, TP_INSUFICIENTE, DADOS_INVALIDOS }
 
     private final Map<Attribute, Integer> levels = new EnumMap<>(Attribute.class);
+    private FighterClass fighterClass = FighterClass.NENHUMA;
+
+    public FighterClass fighterClass() { return fighterClass; }
+    /** Leitura do save. Para o jogador escolher, use choose(). */
+    public AttributeLevels withClass(FighterClass c) { if (c == null) throw new IllegalArgumentException("no class"); fighterClass = c; return this; }
+
+    /** O pedido diz o preço que o jogador via: a primeira escolha é grátis e a repetição de um pedido não vira troca paga. */
+    public Purchase choose(FighterClass c, double seenPrice, PlayerProfile profile) {
+        if (c == null || c == FighterClass.NENHUMA || profile == null || !Double.isFinite(seenPrice)) return Purchase.DADOS_INVALIDOS;
+        long price = FighterClass.price(fighterClass);
+        if (c == fighterClass || seenPrice != price) return Purchase.PEDIDO_ANTIGO;
+        if (!profile.spendTp(price)) return Purchase.TP_INSUFICIENTE;
+        fighterClass = c;
+        return Purchase.OK;
+    }
 
     public int level(Attribute a) { return levels.getOrDefault(a, 0); }
     /** Preço para sair deste nível e ir ao próximo. */
@@ -48,10 +66,13 @@ public final class AttributeLevels {
         return Purchase.OK;
     }
 
-    public double strikeMultiplier() { return 1 + STRIKE_PER_LEVEL * level(Attribute.FORCA); }
-    public double techniqueMultiplier() { return 1 + TECHNIQUE_PER_LEVEL * level(Attribute.ESPIRITO); }
-    public double takenMultiplier() { return 1 - TAKEN_PER_LEVEL * level(Attribute.RESISTENCIA); }
-    public int maxStamina() { return BASE_STAMINA + STAMINA_PER_LEVEL * level(Attribute.VIGOR); }
+    public double strikeMultiplier() { return (1 + STRIKE_PER_LEVEL * level(Attribute.FORCA)) * fighterClass.strike(); }
+    public double techniqueMultiplier() { return (1 + TECHNIQUE_PER_LEVEL * level(Attribute.ESPIRITO)) * fighterClass.technique(); }
+    public double takenMultiplier() { return (1 - TAKEN_PER_LEVEL * level(Attribute.RESISTENCIA)) * fighterClass.taken(); }
+    public int maxStamina() { return BASE_STAMINA + STAMINA_PER_LEVEL * level(Attribute.VIGOR) + fighterClass.stamina(); }
+    /** Quanto somar à vida máxima do Minecraft. */
+    public int bonusHealth() { return HEALTH_PER_LEVEL * level(Attribute.VIDA) + fighterClass.health(); }
+    public int maxKi() { return GameRules.MAX_KI + KI_PER_LEVEL * level(Attribute.KI) + fighterClass.ki(); }
 
     public Map<String, Integer> save() {
         Map<String, Integer> out = new LinkedHashMap<>();

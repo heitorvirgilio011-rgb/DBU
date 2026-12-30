@@ -35,8 +35,8 @@ public final class DbuMenuScreen extends Screen implements Ui.Page {
         panelW = Math.min(360, width - 8);
         listW = panelW < 360 ? 88 : 104; viewW = panelW < 360 ? 96 : 122; infoX = listW + viewW + 12;
         left = (width - panelW) / 2; top = Math.max(24, height / 2 - 92);
-        for (RaceId r : RaceId.values())
-            addRenderableWidget(Ui.button(r.display(), left, top + r.ordinal() * 27, listW, 25, () -> { race = r; rebuildWidgets(); }).chosen(r == race));
+        for (RaceId r : RaceId.PLAYABLE)
+            addRenderableWidget(Ui.button(r.display(), left, top + RaceId.PLAYABLE.indexOf(r) * 41, listW, 39, () -> { race = r; rebuildWidgets(); }).chosen(r == race));
         addRenderableWidget(Ui.button("Virar", left + listW + 6, top + H + 4, viewW, 20, view::flip));
         addRenderableWidget(Ui.button(own == null ? "Criar" : "Trocar", left + infoX, top + H + 4, panelW - infoX, 20, this::confirm).enabled(refusal() == null));
         addRenderableWidget(Ui.button("Fechar", left, top + H + 4, listW, 20, this::onClose));
@@ -85,7 +85,7 @@ public final class DbuMenuScreen extends Screen implements Ui.Page {
         Ui.backdrop(g, this);
         HudOverlay.Colors c = Ui.colors();
         g.drawCenteredString(font, title, width / 2, top - 14, 0xFFFFFF);
-        Ui.panel(g, left + listW + 6, top, viewW, H);
+        Ui.sky(g, left + listW + 6, top, viewW, H);
         Ui.stage(g, left + listW + 6, top, viewW, H, top + 145, look().aura().primary().value());
         view.draw(g, left + listW + 6 + viewW / 2, top + 146, 60);
         int x = left + infoX, w = panelW - infoX - 12;

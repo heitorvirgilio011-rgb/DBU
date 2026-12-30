@@ -21,6 +21,10 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import br.com.dbu.experimental.core.RaceId;
+import br.com.dbu.experimental.core.form.FormCatalog;
+import br.com.dbu.experimental.core.form.FormDefinition;
+
 import java.util.List;
 import java.util.Map;
 
@@ -40,6 +44,27 @@ public final class ScenePlayer {
             new Shot(40, 15, 1.4f, 1.6f, 1.6f), new Shot(70, -10, 1.7f, 1.6f, 1.6f),
             new Shot(70, -30, 3.0f, 0.4f, 1.2f), new Shot(120, -200, 5.0f, 2.8f, 1.2f)), new int[]{4, 43, 73}));
 
+    /** Serve às formas de raça: mãos, rosto e o corpo inteiro na hora em que o poder solta. */
+    private static final Script LINE = new Script(120, List.of(
+        new Shot(0, -35, 1.7f, 0.7f, 0.8f), new Shot(38, 0, 1.6f, 1.1f, 1.2f),
+        new Shot(38, 35, 1.5f, 1.7f, 1.6f), new Shot(76, 10, 1.3f, 1.6f, 1.6f),
+        new Shot(76, -10, 4.0f, 0.5f, 1.2f), new Shot(120, 30, 5.2f, 1.4f, 1.1f)), new int[]{4, 41, 79});
+    /** Forma de raça da cena atual, ou null. */
+    private static FormDefinition form(String scene) {
+        return FormCatalog.find(scene.replaceFirst("^despertar_", "")).filter(f -> f.race() != null).orElse(null);
+    }
+    private static String opening(RaceId race) {
+        return switch (race) {
+            case SAIYAJIN -> "O sangue ferve antes do pensamento.";
+            case HIBRIDO -> "Dois sangues respondem ao mesmo chamado.";
+            case HUMANO -> "Você respira fundo. O mundo espera.";
+            case NAMEKUSEIJIN -> "A terra chama pelo seu nome.";
+            case CLA_FREEZA -> "O silêncio pesa. As placas se movem.";
+            case MAJIN -> "Alguma coisa ri aí dentro.";
+            case BIOANDROIDE -> "O corpo decide sozinho que já é hora.";
+        };
+    }
+
     private static String id;
     private static Script script;
     private static int tick;
@@ -56,7 +81,7 @@ public final class ScenePlayer {
 
     public static void start(String scene) {
         Minecraft mc = Minecraft.getInstance();
-        Script s = SCRIPTS.get(scene);
+        Script s = form(scene) != null ? LINE : SCRIPTS.get(scene);
         if (s == null || mc.player == null || ClientState.custom.story().pace() == StoryPace.SKIP) { DbuNet.sendAct(DbuNet.Act.SCENE_END); return; }
         stop(false);
         id = scene; script = s; yaw = mc.player.getYRot();
@@ -141,7 +166,9 @@ public final class ScenePlayer {
                 int n = 0;
                 for (int i = 0; i < 3; i++) if (tick >= script.captions[i]) n = i + 1;
                 if (n > 0) {
-                    Component text = Component.translatable("scene.dbuexperimental." + id + "." + n);
+                    FormDefinition form = form(id);
+                    Component text = form == null ? Component.translatable("scene.dbuexperimental." + id + "." + n)
+                        : Component.literal(n == 1 ? opening(form.race()) : n == 2 ? form.concept() : form.displayName());
                     if (n < 3) g.drawCenteredString(font, text, w / 2, h - bar / 2 - 4, 0xFFFFFF);
                     else {
                         g.pose().pushPose();

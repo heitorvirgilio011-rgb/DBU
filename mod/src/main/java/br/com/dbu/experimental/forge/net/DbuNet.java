@@ -42,7 +42,7 @@ import java.util.function.Supplier;
 
 /** O cliente só pede; o servidor valida, grava e devolve o que vale. */
 public final class DbuNet {
-    private static final String VERSION = "15";
+    private static final String VERSION = "21";
     private static final int MAX_PAIRS = 64, MAX_KEY = 64, MAX_VALUE = 32;
     private static final Map<UUID, Long> NEXT_SAVE = new HashMap<>();
     /** Pedidos por jogador: rajada de BURST e reposição de um por tick. Vale {tick do último pedido, fichas}. */
@@ -63,13 +63,13 @@ public final class DbuNet {
     public record OwnCustom(boolean accepted, Map<String, String> values) {}
     public record Look(UUID player, String race, String code) {}
     public record AuraPulse(UUID player) {}
-    public enum Act { GUARD_ON, GUARD_OFF, DODGE, CAST_BEGIN, CAST_END, NEXT_TECHNIQUE, SELECT, LEARN, FLIGHT, FORM, SCENE_END, ATTRIBUTE, STORY, RELEASE, SENSE }
-    /** Pedido de luta. x e z são a direção da esquiva; em ATTRIBUTE, x é o nível que o jogador via na tela e z é quantos níveis comprar; em STORY, x é o pedido de Saga; em RELEASE, x é o lado (1 sobe, -1 desce, 0 para); em SENSE, id é o número da entidade, vazio para. */
+    public enum Act { GUARD_ON, GUARD_OFF, DODGE, CAST_BEGIN, CAST_END, NEXT_TECHNIQUE, SELECT, LEARN, FLIGHT, FORM, SCENE_END, ATTRIBUTE, STORY, RELEASE, SENSE, CHARGE, MASTER, CLASS }
+    /** Pedido de luta. x e z são a direção da esquiva; em ATTRIBUTE, x é o nível que o jogador via na tela e z é quantos níveis comprar; em STORY, x é o pedido de Saga; em RELEASE, x é o lado (1 sobe, -1 desce, 0 para); em CLASS, id é a classe e x é o preço que o jogador via; em SENSE, id é o número da entidade, vazio para. */
     public record Action(Act act, String id, float x, float z) {}
     /** Estado de luta para a tela do próprio jogador. */
     public record Fight(String selected, int cooldown, int fatigue, boolean guarding, boolean flying, List<String> learned,
                         String form, String formState, int strain, int stamina, int maxStamina, List<Integer> attributes,
-                        int release, int power, List<Integer> mastery, List<Integer> formMastery, int exhaustion, int mind) {}
+                        int release, int power, List<Integer> mastery, List<Integer> formMastery, int exhaustion, int mind, int maxKi, String fighterClass) {}
     /** Poder do alvo travado, só para quem travou. Negativo = o alvo esconde a presença. */
     public record Sense(int entity, int power) {}
     /** Forma visível a todos por perto; id vazio = nenhuma. */
@@ -146,10 +146,10 @@ public final class DbuNet {
                 b.writeCollection(m.learned, (x, s) -> x.writeUtf(s, 40)); b.writeUtf(m.form, 40); b.writeUtf(m.formState, 16); b.writeVarInt(m.strain);
                 b.writeVarInt(m.stamina); b.writeVarInt(m.maxStamina); b.writeCollection(m.attributes, FriendlyByteBuf::writeVarInt);
                 b.writeVarInt(m.release); b.writeVarInt(m.power); b.writeCollection(m.mastery, FriendlyByteBuf::writeVarInt);
-                b.writeCollection(m.formMastery, FriendlyByteBuf::writeVarInt); b.writeVarInt(m.exhaustion); b.writeVarInt(m.mind); },
+                b.writeCollection(m.formMastery, FriendlyByteBuf::writeVarInt); b.writeVarInt(m.exhaustion); b.writeVarInt(m.mind); b.writeVarInt(m.maxKi); b.writeUtf(m.fighterClass, 32); },
             b -> new Fight(b.readUtf(40), b.readVarInt(), b.readVarInt(), b.readBoolean(), b.readBoolean(), b.readList(x -> x.readUtf(40)),
                 b.readUtf(40), b.readUtf(16), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readList(FriendlyByteBuf::readVarInt),
-                b.readVarInt(), b.readVarInt(), b.readList(FriendlyByteBuf::readVarInt), b.readList(FriendlyByteBuf::readVarInt), b.readVarInt(), b.readVarInt()),
+                b.readVarInt(), b.readVarInt(), b.readList(FriendlyByteBuf::readVarInt), b.readList(FriendlyByteBuf::readVarInt), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readUtf(32)),
             (m, c) -> client(c, () -> ClientState.fight = m), Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(id++, Pose.class, (m, b) -> { b.writeUUID(m.player); b.writeEnum(m.body); b.writeBoolean(m.flying); },
             b -> new Pose(b.readUUID(), b.readEnum(BodyPose.class), b.readBoolean()),

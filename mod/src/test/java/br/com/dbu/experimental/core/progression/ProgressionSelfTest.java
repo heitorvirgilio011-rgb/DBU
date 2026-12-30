@@ -13,7 +13,7 @@ import java.util.Map;
 
 public final class ProgressionSelfTest {
     public static void main(String[] args) {
-        buying(); bulk(); combat(); effects(); saving(); stamina();
+        buying(); bulk(); combat(); effects(); saving(); stamina(); bodyAndClass();
         finish("ProgressionSelfTest");
     }
     private static PlayerProfile rich(long tp) { PlayerProfile p = new PlayerProfile(RaceId.SAIYAJIN); p.grantStoryTp(tp); return p; }
@@ -106,5 +106,34 @@ public final class ProgressionSelfTest {
         near(StaminaState.restore(12.5, 100).value(), 12.5, "volta com o que tinha");
         near(StaminaState.restore(500, 100).value(), 100, "save acima do limite é cortado");
         rejects(() -> StaminaState.restore(-1, 100), "negativa"); rejects(() -> StaminaState.restore(Double.NaN, 100), "NaN");
+    }
+
+    private static void bodyAndClass() {
+        AttributeLevels a = new AttributeLevels();
+        that(a.bonusHealth() == 0 && a.maxKi() == 100 && a.fighterClass() == FighterClass.NENHUMA, "save antigo fica igual");
+        a = AttributeLevels.restore(Map.of("vida", 20, "ki", 20));
+        that(a.bonusHealth() == 40 && a.maxKi() == 300, "vida e Ki no máximo");
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        for (FighterClass c : FighterClass.values()) {
+            that(ids.add(c.id()), "id repetido " + c.id());
+            that(FighterClass.find(c.id()).isPresent() == (c != FighterClass.NENHUMA), "busca " + c.id());
+            for (int level : new int[]{0, 20}) {
+                AttributeLevels x = AttributeLevels.restore(Map.of("forca", level, "resistencia", level, "vigor", level, "espirito", level, "vida", level, "ki", level)).withClass(c);
+                that(x.maxKi() > 0 && x.maxKi() <= br.com.dbu.experimental.core.GameRules.KI_LIMIT && x.bonusHealth() >= 0 && x.maxStamina() >= 100 && x.takenMultiplier() > 0.5, "limites de " + c.id());
+            }
+        }
+        PlayerProfile p = rich(250);
+        a = new AttributeLevels();
+        that(a.choose(FighterClass.NENHUMA, 0, p) == Purchase.DADOS_INVALIDOS && a.choose(null, 0, p) == Purchase.DADOS_INVALIDOS && a.choose(FighterClass.GUERREIRO, Double.NaN, p) == Purchase.DADOS_INVALIDOS, "pedido inválido");
+        that(a.choose(FighterClass.GUERREIRO, 0, p) == Purchase.OK && p.tp() == 250, "primeira é grátis");
+        that(a.choose(FighterClass.GUERREIRO, 200, p) == Purchase.PEDIDO_ANTIGO && a.choose(FighterClass.ESPIRITUALISTA, 0, p) == Purchase.PEDIDO_ANTIGO && p.tp() == 250, "repetido não cobra");
+        near(a.strikeMultiplier(), 1.15, "soco do Guerreiro"); that(a.maxKi() == 90, "Ki do Guerreiro");
+        that(a.choose(FighterClass.ESPIRITUALISTA, 200, p) == Purchase.OK && p.tp() == 50, "troca paga");
+        that(a.choose(FighterClass.GUERREIRO, 200, p) == Purchase.TP_INSUFICIENTE && a.fighterClass() == FighterClass.ESPIRITUALISTA && p.tp() == 50, "sem TP não troca");
+        p.gainKi(500, 140); that(p.ki() == 140, "Ki ganho para no máximo");
+        p.gainKi(10, 90); that(p.ki() == 140, "ganhar Ki nunca tira");
+        that(!p.chargeKi(0, 140), "cheio não carrega");
+        that(p.consumeKi(140) && p.chargeKi(0, 300) && p.ki() == 45, "carga é 15% do máximo");
+        rejects(() -> p.chargeKi(1, 0), "máximo zero"); rejects(() -> p.gainKi(-1, 100), "ganho negativo");
     }
 }

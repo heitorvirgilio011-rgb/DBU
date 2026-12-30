@@ -364,7 +364,10 @@ public final class CustomizationSelfTest {
         expect(old.ok() && old.look().appearance().equals(first) && old.look().aura().equals(glow), "código antigo DBU1 continua valendo");
         // Código real gerado pela TX102 com o terceiro modelo do Saiyajin.
         LookCode.Result two = LookCode.decode("DBU2-zpZoCRwaIFs6Hm5yByQmLrB6RY9v4PTx3gQ8CjoqIth4ZpM");
-        Customization third = StarterLooks.models(RaceId.SAIYAJIN).get(2);
+        // Escrito por extenso: o modelo atual pode mudar, o visual guardado no código não.
+        Customization third = Customization.DEFAULT
+            .with(new Appearance(new Rgb(0xCE9668), HairStyle.JUBA_LONGA, new Rgb(0x1C1A20), new Rgb(0x5B3A1E), 110, 114, OutfitStyle.ARMADURA_DE_BATALHA, new Rgb(0x24262E), new Rgb(0xB07A45), RaceTrait.CAUDA_SOLTA, new Rgb(0x3A2A22)))
+            .with(new AuraConfig(new Rgb(0x8F6FE0), new Rgb(0xF4F1DE), AuraShape.FIOS_DE_TEAR, AuraConfig.DEFAULT.intensity()));
         expect(two.ok() && two.look().appearance().equals(third.appearance()) && two.look().aura().equals(third.aura()), "código antigo DBU2 continua valendo com os olhos da raça");
         for (EyeStyle e : EyeStyle.values()) {
             Appearance a = third.appearance().withEyeStyle(e);

@@ -64,10 +64,19 @@ public final class PlayerProfile {
         return true;
     }
 
-    public boolean chargeKi(long tick) {
+    /** Ki ganho junto com um máximo maior; nunca passa dele. */
+    public void gainKi(int amount, int max) {
+        if (amount < 0 || max < 1 || max > GameRules.KI_LIMIT) throw new IllegalArgumentException("invalid Ki gain");
+        ki = Math.max(ki, Math.min(max, ki + amount));
+    }
+
+    public boolean chargeKi(long tick) { return chargeKi(tick, GameRules.MAX_KI); }
+    /** A carga é uma parte do máximo: quem tem mais Ki não demora mais para encher. */
+    public boolean chargeKi(long tick, int max) {
+        if (max < 1 || max > GameRules.KI_LIMIT) throw new IllegalArgumentException("invalid max Ki");
         if (!isCooldownReady(lastKiChargeTick, tick, GameRules.KI_CHARGE_COOLDOWN_TICKS)) return false;
-        if (ki == GameRules.MAX_KI) return false;
-        ki = Math.min(GameRules.MAX_KI, ki + 15);
+        if (ki >= max) return false;
+        ki = Math.min(max, ki + Math.max(15, max * 15 / 100));
         lastKiChargeTick = tick;
         return true;
     }
@@ -189,7 +198,7 @@ public final class PlayerProfile {
             double x, double y, double z, String dim) {
         RaceId race = RaceId.parse(raceId).orElseThrow(() -> new IllegalArgumentException("invalid race"));
         if (!race.id().equals(raceId) || tp < 0 || tp > GameRules.MAX_TP ||
-                ki < 0 || ki > GameRules.MAX_KI || mastery < 0 || mastery > 10_000 ||
+                ki < 0 || ki > GameRules.KI_LIMIT || mastery < 0 || mastery > 10_000 ||
                 lastMental < -1 || lastPhysical < -1 || lastCharge < -1 ||
                 !Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z) ||
                 dim == null || dim.length() > 200) throw new IllegalArgumentException("invalid profile values");

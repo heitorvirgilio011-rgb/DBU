@@ -70,11 +70,20 @@ public final class ExperimentalNumbers {
     /** Sair a partir desta tensão causa exaustão proporcional. */
     public static final double FORM_SAFE_EXIT_STRAIN = 50.0;
     public static final int FORM_MAX_MASTERY = 10_000;
-    /** Ticks ativos EM COMBATE para ganhar 1 ponto de domínio. */
-    public static final long FORM_TICKS_PER_MASTERY = 20L;
+    /** Ticks ativos EM COMBATE para ganhar 1 ponto de domínio: 25% em cerca de 10 minutos de luta transformado. */
+    public static final long FORM_TICKS_PER_MASTERY = 5L;
+    /** Domínio na forma anterior que libera a próxima da linha: 25%. */
+    public static final int FORM_NEXT_MASTERY = FORM_MAX_MASTERY / 4;
     /** Com domínio máximo, custo por segundo e tensão caem nesta fração. */
     public static final double FORM_MASTERY_DISCOUNT = 0.4;
     public static final double EXHAUSTED_DAMAGE = 0.85, EXHAUSTED_TAKEN = 1.1, EXHAUSTED_SPEED = 0.85;
+
+    // Formas de raça, da primeira à terceira. O jeito de cada raça soma-se em FormCatalog.
+    public static final int[] LINE_MIND = {2, 5, 8}, LINE_TP = {50, 150, 300};
+    public static final int[] LINE_ACTIVATION_TICKS = {30, 35, 40}, LINE_ACTIVATION_KI = {15, 25, 40}, LINE_KI_PER_SECOND = {3, 5, 8};
+    public static final double[] LINE_STRAIN_PER_TICK = {0.10, 0.14, 0.20};
+    public static final int[] LINE_EXHAUSTION_TICKS = {400, 500, 700};
+    public static final double[] LINE_DAMAGE = {1.20, 1.40, 1.65}, LINE_TAKEN = {0.95, 0.90, 0.85}, LINE_SPEED = {1.10, 1.15, 1.20};
 
     // Forma Raiz de Basalto
     public static final int BASALTO_MIND = 3;

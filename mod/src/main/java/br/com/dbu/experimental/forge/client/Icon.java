@@ -18,6 +18,7 @@ enum Icon {
     BEAM(".........", "..##.....", ".####....", "#########", "#########", "#########", ".####....", "..##.....", "........."),
     BELL("....#....", "...###...", "..#####..", "..#####..", "..#####..", ".#######.", "#########", ".........", "...###..."),
     SUN("#...#...#", ".#.....#.", "...###...", "..#####..", "#.#####.#", "..#####..", "...###...", ".#.....#.", "#...#...#"),
+    HEART(".........", ".##...##.", "####.####", "#########", "#########", ".#######.", "..#####..", "...###...", "....#...."),
     WING("#........", "###......", "#####....", "#######..", ".########", "..#######", "...#####.", ".....##..", ".........");
 
     static final int SIZE = 9;
@@ -31,7 +32,7 @@ enum Icon {
             g.fill(x + from, y + r, x + c + 1, y + r + 1, color);
         }
     }
-    static Icon of(Attribute a) { return switch (a.ordinal()) { case 0 -> FIST; case 1 -> SHIELD; case 2 -> BOLT; default -> FLAME; }; }
+    static Icon of(Attribute a) { return switch (a.ordinal()) { case 0 -> FIST; case 1 -> SHIELD; case 2 -> BOLT; case 4 -> HEART; case 5 -> SPARK; default -> FLAME; }; }
     static Icon technique(String id) {
         return switch (id) {
             case "lanca_da_mare_alta" -> LANCE;

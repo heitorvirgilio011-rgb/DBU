@@ -80,10 +80,10 @@ public final class DbuGameTests {
     @GameTest(template = "empty")
     public static void criarSalvarEReler(GameTestHelper h) {
         FakePlayer p = player(h, "criar");
-        run(p, "dbu criar arcosiano");
-        h.assertTrue(read(h, p).race() == RaceId.CLA_FREEZA, "raca nao gravada");
+        run(p, "dbu criar hibrido");
+        h.assertTrue(read(h, p).race() == RaceId.HIBRIDO, "raca nao gravada");
         run(p, "dbu criar humano");
-        h.assertTrue(read(h, p).race() == RaceId.CLA_FREEZA, "raca sobrescrita");
+        h.assertTrue(read(h, p).race() == RaceId.HIBRIDO, "raca sobrescrita");
         h.succeed();
     }
 
@@ -93,14 +93,14 @@ public final class DbuGameTests {
         Customization c = Customization.DEFAULT.with(new AuraConfig(new Rgb(0x123456), new Rgb(0xABCDEF), AuraShape.FIOS_DE_TEAR, 80));
         Map<String, String> values = new HashMap<>(CustomizationCodec.encode(c, PresetBook.EMPTY, Map.of()).values());
         h.assertTrue(!DbuNet.trySave(p, values), "gravou sem personagem");
-        run(p, "dbu criar majin");
-        h.assertTrue(CustomStore.read(p, read(h, p)).equals(StarterLooks.forRace(RaceId.MAJIN)), "visual inicial da raca");
+        run(p, "dbu criar hibrido");
+        h.assertTrue(CustomStore.read(p, read(h, p)).equals(StarterLooks.forRace(RaceId.HIBRIDO)), "visual inicial da raca");
         h.assertTrue(DbuNet.trySave(p, values), "recusou visual valido");
         h.assertTrue(CustomStore.read(p, read(h, p)).equals(c), "visual relido diferente");
         values.put("aura.intensidade", "9999");
         h.assertTrue(!DbuNet.trySave(p, values), "aceitou intensidade invalida");
         h.assertTrue(CustomStore.read(p, read(h, p)).equals(c), "recusa mudou o save");
-        h.assertTrue(read(h, p).race() == RaceId.MAJIN, "perfil alterado");
+        h.assertTrue(read(h, p).race() == RaceId.HIBRIDO, "perfil alterado");
         h.succeed();
     }
 
@@ -110,6 +110,11 @@ public final class DbuGameTests {
         for (RaceId race : RaceId.values()) {
             FakePlayer p = player(h, "traco_" + race.ordinal());
             run(p, "dbu criar " + race.id());
+            if (!race.playable()) {
+                // Raça retirada: ninguém cria, mas o personagem salvo continua abrindo.
+                h.assertTrue(ProfileStore.read(p).state() == ProfileStore.State.ABSENT, "criou raca retirada " + race);
+                ProfileStore.write(p, new PlayerProfile(race));
+            }
             h.assertTrue(CustomStore.read(p, read(h, p)).appearance().trait() == RaceTrait.DA_RACA, "traco inicial " + race);
             for (Customization c : StarterLooks.models(race)) {
                 h.assertTrue(DbuNet.trySave(p, CustomizationCodec.encode(c, PresetBook.EMPTY, Map.of()).values()), "recusou modelo " + race);
@@ -136,13 +141,13 @@ public final class DbuGameTests {
     @GameTest(template = "empty", timeoutTicks = 200)
     public static void treinoExigeEsforco(GameTestHelper h) {
         FakePlayer p = player(h, "treino");
-        run(p, "dbu criar arcosiano");
+        run(p, "dbu criar hibrido");
         run(p, "dbu treinar");
         h.assertTrue(read(h, p).tp() == 0, "TP sem esforco");
         for (int i = 1; i <= 12; i++)
             h.runAfterDelay(i * 6L, () -> MinecraftForge.EVENT_BUS.post(new LivingEvent.LivingJumpEvent(p)));
         h.runAfterDelay(80, () -> {
-            h.assertTrue(read(h, p).tp() == 30, "TP esperado 30, veio " + read(h, p).tp());
+            h.assertTrue(read(h, p).tp() == 22, "TP esperado 22, veio " + read(h, p).tp());
             h.succeed();
         });
     }
@@ -322,18 +327,18 @@ public final class DbuGameTests {
     @GameTest(template = "empty", timeoutTicks = 150)
     public static void trocaDeRacaCobraUmaVez(GameTestHelper h) {
         FakePlayer p = fighter(h, "raca", 7000);
-        run(p, "dbu raca confirmar majin");
-        run(p, "dbu raca trocar majin");
-        run(p, "dbu raca confirmar majin");
+        run(p, "dbu raca confirmar hibrido");
+        run(p, "dbu raca trocar hibrido");
+        run(p, "dbu raca confirmar hibrido");
         h.assertTrue(read(h, p).race() == RaceId.HUMANO, "trocou sem esperar o aviso");
         h.runAfterDelay(45, () -> {
-            run(p, "dbu raca confirmar majin");
-            h.assertTrue(read(h, p).race() == RaceId.MAJIN && read(h, p).tp() == 4000, "troca: " + read(h, p).race() + " " + read(h, p).tp());
+            run(p, "dbu raca confirmar hibrido");
+            h.assertTrue(read(h, p).race() == RaceId.HIBRIDO && read(h, p).tp() == 4000, "troca: " + read(h, p).race() + " " + read(h, p).tp());
             run(p, "dbu raca trocar humano");
         });
         h.runAfterDelay(95, () -> {
             run(p, "dbu raca confirmar humano");
-            h.assertTrue(read(h, p).race() == RaceId.MAJIN && read(h, p).tp() == 4000, "trocou de novo sem esperar");
+            h.assertTrue(read(h, p).race() == RaceId.HIBRIDO && read(h, p).tp() == 4000, "trocou de novo sem esperar");
             h.succeed();
         });
     }

@@ -69,6 +69,8 @@ minecraft {
             // Laboratorio: -Pmundo=nome entra em run/saves/nome; -Proteiro=racas liga o roteiro automatico dbu.racas
             if (providers.gradleProperty('mundo').present) args '--quickPlaySingleplayer', providers.gradleProperty('mundo').get()
             if (providers.gradleProperty('roteiro').present) systemProperty 'dbu.' + providers.gradleProperty('roteiro').get(), 'true'
+            // -Pcena=penteados, corpos, caudas ou aura roda so um pedaco do roteiro persona
+            if (providers.gradleProperty('cena').present) systemProperty 'dbu.cena', providers.gradleProperty('cena').get()
         }
 
         register('server') {

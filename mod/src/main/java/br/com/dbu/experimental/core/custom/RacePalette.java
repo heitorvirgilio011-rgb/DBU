@@ -17,7 +17,7 @@ public final class RacePalette {
     public static List<Rgb> skin(RaceId race) {
         Checks.present(race);
         return switch (race) {
-            case SAIYAJIN, HUMANO -> of(0xF6D7BE, 0xE8B98F, 0xCE9668, 0xB9835A, 0x9A6240, 0x7A4B2E, 0x5A3722, 0x3E2618);
+            case SAIYAJIN, HIBRIDO, HUMANO -> of(0xF6D7BE, 0xE8B98F, 0xCE9668, 0xB9835A, 0x9A6240, 0x7A4B2E, 0x5A3722, 0x3E2618);
             case NAMEKUSEIJIN -> of(0xA9CF8A, 0x86B86A, 0x6FA35A, 0x558A4C, 0x3F6E42, 0x8FB0A0, 0xB7B36A, 0x8C7A5B);
             case CLA_FREEZA -> of(0xF0EEF5, 0xD9D3E3, 0xB9A9CC, 0x8E7BA8, 0x9FB6C9, 0xC98F8F, 0x4E4A5C, 0x6E5148);
             case MAJIN -> of(0xF2B8C8, 0xE59AB2, 0xD98AA6, 0xC06A8C, 0xB79AD0, 0x9FB5DD, 0x9A9AA3, 0xC08A5A);
@@ -25,7 +25,7 @@ public final class RacePalette {
         };
     }
     /** Cauda tem cor de pelo, faixa tem cor de pano; nas outras raças o traço combina com a pele. */
-    public static List<Rgb> trait(RaceId race) { return race == RaceId.SAIYAJIN ? HAIR : race == RaceId.HUMANO ? CLOTH : skin(race); }
+    public static List<Rgb> trait(RaceId race) { return race == RaceId.SAIYAJIN || race == RaceId.HIBRIDO ? HAIR : race == RaceId.HUMANO ? CLOTH : skin(race); }
 
     private static List<Rgb> of(int... colors) { return Arrays.stream(colors).mapToObj(Rgb::new).toList(); }
 }

@@ -18,7 +18,9 @@ public enum HairStyle implements CodedOption {
     JUBA_LONGA(9, "juba_longa", "Juba Longa", "Mechas compridas que descem até o meio das costas."),
     ESPETADO_CURTO(10, "espetado_curto", "Espetado Curto", "Curto, com pontas pequenas para cima."),
     FRANJA_LATERAL(11, "franja_lateral", "Franja Lateral", "Liso até o queixo, com a franja caída para um lado."),
-    RABO_ALTO(12, "rabo_alto", "Rabo Alto", "Preso no alto da cabeça, com o rabo balançando.");
+    RABO_ALTO(12, "rabo_alto", "Rabo Alto", "Preso no alto da cabeça, com o rabo balançando."),
+    JUBA_CHEIA(13, "juba_cheia", "Juba Cheia", "Volumosa, com blocos grossos para todos os lados."),
+    MECHAS_CAIDAS(14, "mechas_caidas", "Mechas Caídas", "Camadas de mechas retas que caem em volta da cabeça, com franja.");
 
     private final int code;
     private final String id, label, description;

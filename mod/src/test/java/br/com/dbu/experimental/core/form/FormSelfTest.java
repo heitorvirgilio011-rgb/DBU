@@ -5,6 +5,8 @@ import static br.com.dbu.experimental.core.combat.Check.*;
 import static br.com.dbu.experimental.core.combat.ExperimentalNumbers.*;
 
 import br.com.dbu.experimental.core.PlayerProfile;
+import br.com.dbu.experimental.core.RaceId;
+import br.com.dbu.experimental.core.custom.*;
 import br.com.dbu.experimental.core.combat.ActionResult;
 import br.com.dbu.experimental.core.combat.Check.TestKi;
 
@@ -23,14 +25,50 @@ public final class FormSelfTest {
     }
 
     public static void main(String[] args) {
-        requirements(); lifecycle(); endings(); masteryAndSave();
+        requirements(); lifecycle(); endings(); masteryAndSave(); lines();
         finish("FormSelfTest");
+    }
+
+    private static PlayerProfile of(RaceId race) {
+        return PlayerProfile.restore(race.id(), 1000, 100, 100, -1, -1, -1, "COMPLETED", true, true, true, 0, 0, 0, "demo:world");
+    }
+    private static void lines() {
+        java.util.Set<String> ids = new java.util.HashSet<>(), names = new java.util.HashSet<>();
+        for (FormDefinition f : FormCatalog.all()) that(ids.add(f.id()) && names.add(f.race() + f.displayName()), "repetida " + f.id());
+        for (RaceId race : RaceId.values()) {
+            java.util.List<FormDefinition> line = FormCatalog.options(race);
+            that(line.size() == 5 && line.get(3) == F && line.get(4) == V, "linha e formas de todos: " + race);
+            FormMachine m = new FormMachine();
+            for (int i = 0; i < 3; i++) {
+                FormDefinition f = line.get(i);
+                that(f.race() == race && f.tier() == i + 1 && (i == 0 ? f.previous() == null : f.previous().equals(line.get(i - 1).id())), "ordem " + f.id());
+                that(f.activationKi() < 90 && f.kiPerSecond() > 0 && f.modifiers().damageTaken() < 1.05 && f.modifiers().damageTaken() > 0.5, "números " + f.id());
+                if (i > 0) that(f.modifiers().damageDealt() > line.get(i - 1).modifiers().damageDealt() && f.kiPerSecond() > line.get(i - 1).kiPerSecond(), "mais forte e mais cara " + f.id());
+                RaceId other = RaceId.values()[(race.ordinal() + 1) % RaceId.values().length];
+                that(!m.unlock(f.id(), of(other)) && !f.missing(other, 100, 1000, true, 10_000).isEmpty(), "outra raça não desperta " + f.id());
+                if (i > 0) {
+                    that(!m.unlock(f.id(), of(race)) && f.missing(race, 100, 1000, true, m.mastery(f.previous())).contains("25% de domínio em " + line.get(i - 1).displayName()), "pulou degrau " + f.id());
+                    m = FormMachine.restore(new FormMachine.Saved(Map.of(f.previous(), FORM_NEXT_MASTERY - 1), 0, 0), 0);
+                    that(!m.unlock(f.id(), of(race)), "um ponto a menos " + f.id());
+                    m = FormMachine.restore(new FormMachine.Saved(Map.of(f.previous(), FORM_NEXT_MASTERY), 0, 0), 0);
+                }
+                that(m.unlock(f.id(), of(race)) && f.missing(race, 100, 1000, true, FORM_NEXT_MASTERY).isEmpty(), "desperta " + f.id());
+                // A aparência do jogador em qualquer extremo tem de aceitar a forma.
+                for (int size : new int[]{0, 1}) {
+                    Appearance a = Appearance.DEFAULT.withBody(size == 0 ? Appearance.MIN_HEIGHT : Appearance.MAX_HEIGHT, size == 0 ? Appearance.MIN_BUILD : Appearance.MAX_BUILD);
+                    that(f.look().apply(a, race).outfit() == a.outfit(), "visual " + f.id());
+                }
+                Appearance bald = Appearance.DEFAULT.withHair(HairStyle.SEIXO, new Rgb(0));
+                that(f.look().apply(bald, race).hair() == HairStyle.SEIXO, "careca continua careca " + f.id());
+                that(f.look().apply(new AuraConfig(new Rgb(0), new Rgb(0), AuraShape.ANEIS_DE_ECO, 0)).intensity() == 0, "aura desligada " + f.id());
+            }
+        }
     }
 
     private static void requirements() {
         FormMachine m = new FormMachine();
         TestKi ki = new TestKi(100);
-        that(FormCatalog.all().size() == 2, "duas formas");
+        that(FormCatalog.all().size() == 23, "duas de todos e três por raça");
         that(m.state(F.id(), 0) == FormState.BLOQUEADA && m.state(null, 0) == FormState.BLOQUEADA, "começa bloqueada");
         that(m.activate(F.id(), 0, ki) == ActionResult.BLOQUEADA, "não ativa bloqueada");
         that(m.activate("x", 0, ki) == ActionResult.DADOS_INVALIDOS && m.activate(null, 0, ki) == ActionResult.DADOS_INVALIDOS, "id inválido");
@@ -119,7 +157,7 @@ public final class FormSelfTest {
         double before = m.strain();
         m.tick(t + 1_000_000, ki, true);
         near(m.strain(), before + F.strainPerTick() * MAX_CATCHUP_TICKS, "pausa longa limitada");
-        that(m.mastery(F.id()) <= 1, "pausa longa não dá domínio de graça");
+        that(m.mastery(F.id()) <= MAX_CATCHUP_TICKS / FORM_TICKS_PER_MASTERY, "pausa longa não dá domínio de graça");
     }
 
     private static void masteryAndSave() {

@@ -1,5 +1,6 @@
 package br.com.dbu.experimental.core;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -10,7 +11,12 @@ public enum RaceId {
     NAMEKUSEIJIN("namekuseijin", "Namekuseijin", 105),
     CLA_FREEZA("cla_freeza", "Arcosiano", 150),
     MAJIN("majin", "Majin", 110),
-    BIOANDROIDE("bioandroide", "Bioandroide", 115);
+    BIOANDROIDE("bioandroide", "Bioandroide", 115),
+    HIBRIDO("hibrido", "Híbrido", 110);
+
+    /** As raças do jogo, na ordem da tela (decisão do fundador, 30/12/2026). As outras só continuam para quem já tem o personagem e para os chefes. */
+    public static final List<RaceId> PLAYABLE = List.of(SAIYAJIN, HIBRIDO, HUMANO, NAMEKUSEIJIN);
+    public boolean playable() { return PLAYABLE.contains(this); }
 
     private final String id;
     private final String display;

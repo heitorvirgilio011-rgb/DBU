@@ -3,7 +3,10 @@ package br.com.dbu.experimental.core;
 /** Valores apenas experimentais; EDITH, ORACLE e ATLAS deverão revisar antes do produto. */
 public final class GameRules {
     public static final long MAX_TP = 1_000_000L;
+    /** Ki de quem não tem nível nem classe. O máximo de cada jogador é AttributeLevels.maxKi(). */
     public static final int MAX_KI = 100;
+    /** Maior Ki aceito num save; folga acima do que atributo e classe somam hoje. */
+    public static final int KI_LIMIT = 1_000;
     public static final int MENTAL_START_KI = 10;
     public static final int MENTAL_REWARD_TP = 50;
     public static final int PHYSICAL_REWARD_TP = 20;

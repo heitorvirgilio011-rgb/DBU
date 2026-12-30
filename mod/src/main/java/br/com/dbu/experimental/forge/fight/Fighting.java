@@ -8,6 +8,7 @@ import br.com.dbu.experimental.core.custom.StoryPace;
 import br.com.dbu.experimental.core.form.*;
 import br.com.dbu.experimental.core.progression.Attribute;
 import br.com.dbu.experimental.core.progression.AttributeLevels;
+import br.com.dbu.experimental.core.progression.FighterClass;
 import br.com.dbu.experimental.forge.AttributeStore;
 import br.com.dbu.experimental.forge.CustomStore;
 import br.com.dbu.experimental.forge.DbuExperimentalMod;
@@ -144,6 +145,7 @@ public final class Fighting {
         s = load(p);
         s.lastPos = p.position();
         SESSIONS.put(p.getUUID(), s);
+        fit(p, s.attributes);
         return s;
     }
 
@@ -229,6 +231,9 @@ public final class Fighting {
         if (s == null || !p.isAlive() || p.isSpectator()) return;
         long now = now(p);
         if (now < s.sceneUntil && a.act() != DbuNet.Act.SCENE_END) return;
+        // Não mexem no estado da luta: quem grava e avisa é o próprio pedido.
+        if (a.act() == DbuNet.Act.CHARGE) { DbuExperimentalMod.charge(p); return; }
+        if (a.act() == DbuNet.Act.MASTER) { DbuExperimentalMod.callMaster(p); return; }
         ActionResult r = switch (a.act()) {
             case GUARD_ON -> s.combat.raiseGuard(now);
             case GUARD_OFF -> { s.combat.lowerGuard(now); yield ActionResult.OK; }
@@ -238,13 +243,14 @@ public final class Fighting {
             case NEXT_TECHNIQUE -> { next(s); save(p, s); yield ActionResult.OK; }
             case FORM -> form(p, s, now);
             case SCENE_END -> { s.sceneUntil = 0; yield ActionResult.OK; }
-            case SELECT -> { if (s.form.state(a.id(), now) != FormState.BLOQUEADA) chooseForm(p, s, a.id()); if (s.caster.knows(a.id())) { s.selected = a.id(); save(p, s); } yield ActionResult.OK; }
+            case SELECT -> { if (s.form.state(a.id(), now) != FormState.BLOQUEADA && fits(p, a.id())) chooseForm(p, s, a.id()); if (s.caster.knows(a.id())) { s.selected = a.id(); save(p, s); } yield ActionResult.OK; }
             case LEARN -> learn(p, s, a.id());
             case FLIGHT -> flight(p, s, now);
             case ATTRIBUTE -> attribute(p, s, a.id(), a.x(), a.z());
+            case CLASS -> fighterClass(p, s, a.id(), a.x());
             case RELEASE -> { s.release.hold(a.x()); yield ActionResult.OK; }
             case SENSE -> { sense(p, s, a.id()); yield ActionResult.OK; }
-            case STORY -> ActionResult.OK; // atendido acima, sem mexer na luta
+            case STORY, CHARGE, MASTER -> ActionResult.OK; // atendidos acima, sem mexer na luta
         };
         // As mãos ficam no feixe: qualquer outra ação que deu certo o encerra. O Ki já gasto não volta.
         if (r.ok() && switch (a.act()) { case GUARD_ON, DODGE, CAST_BEGIN, FORM -> true; default -> false; }) stopBeam(p);
@@ -325,6 +331,67 @@ public final class Fighting {
     public static AttributeLevels attributes(ServerPlayer p) { Session s = session(p); return s == null ? new AttributeLevels() : s.attributes; }
     public static double stamina(ServerPlayer p) { Session s = session(p); return s == null ? 0 : s.stamina.value(); }
 
+    private static final UUID HEALTH = UUID.fromString("b3f0c1de-52a7-4c0e-9d35-7a1e4f6620c8");
+
+    /** Grava TP e atributos juntos. O que cresceu entra cheio: subir Vida ou Ki não deixa a barra mais vazia. */
+    private static void keep(ServerPlayer p, Session s, AttributeLevels a, PlayerProfile profile) {
+        double grown = a.bonusHealth() - s.attributes.bonusHealth();
+        ProfileStore.write(p, profile);
+        AttributeStore.write(p, a);
+        s.attributes = a;
+        s.stamina.limit(a.maxStamina());
+        fit(p, a);
+        if (grown > 0) p.setHealth((float) (p.getHealth() + grown));
+    }
+    /** Põe a vida máxima no corpo e corta o que passar dela ou do Ki máximo. Repetir não soma de novo. */
+    private static void fit(ServerPlayer p, AttributeLevels a) {
+        AttributeInstance max = p.getAttribute(Attributes.MAX_HEALTH);
+        AttributeModifier old = max.getModifier(HEALTH);
+        if (old == null ? a.bonusHealth() != 0 : old.getAmount() != a.bonusHealth()) {
+            max.removeModifier(HEALTH);
+            // Permanente: vai no arquivo do jogador e é lido antes da vida, que senão voltaria cortada em 20.
+            if (a.bonusHealth() != 0) max.addPermanentModifier(new AttributeModifier(HEALTH, "dbu vida", a.bonusHealth(), AttributeModifier.Operation.ADDITION));
+        }
+        if (p.getHealth() > p.getMaxHealth()) p.setHealth(p.getMaxHealth());
+        PlayerProfile profile = ProfileStore.read(p).profile();
+        if (profile != null && profile.ki() > a.maxKi() && profile.consumeKi(profile.ki() - a.maxKi())) ProfileStore.write(p, profile);
+    }
+    /** O corpo novo nasce com a vida do Minecraft: recebe a do lutador, cheia se morreu e igual se só voltou do Fim. */
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOW)
+    public static void onClone(PlayerEvent.Clone e) {
+        if (!(e.getEntity() instanceof ServerPlayer p) || ProfileStore.read(p).profile() == null) return;
+        AttributeLevels a = AttributeStore.read(p);
+        if (a == null) return;
+        fit(p, a);
+        p.setHealth(e.isWasDeath() ? p.getMaxHealth() : e.getOriginal().getHealth());
+    }
+
+    private static ActionResult fighterClass(ServerPlayer p, Session s, String id, float seenPrice) {
+        FighterClass wanted = FighterClass.find(id).orElse(null);
+        PlayerProfile profile = ProfileStore.read(p).profile();
+        AttributeLevels a = AttributeStore.read(p);
+        if (profile == null || wanted == null) return ActionResult.DADOS_INVALIDOS;
+        if (a == null) { DbuExperimentalMod.say(p, "Atributos protegidos: dado inválido ou de versão futura. Nada foi cobrado."); return ActionResult.OK; }
+        if (busy(p)) { DbuExperimentalMod.say(p, "Termine a luta e volte ao normal antes de escolher a classe."); return ActionResult.OK; }
+        int before = a.maxKi();
+        switch (a.choose(wanted, seenPrice, profile)) {
+            case OK -> {
+                // Só a primeira escolha enche o que cresceu: trocar de um lado para o outro não pode virar Ki ou cura.
+                boolean first = s.attributes.fighterClass() == FighterClass.NENHUMA;
+                float health = p.getHealth();
+                if (first && a.maxKi() > before) profile.gainKi(a.maxKi() - before, a.maxKi());
+                keep(p, s, a, profile);
+                if (!first) p.setHealth(Math.min(health, p.getMaxHealth()));
+                sound(p.serverLevel(), p.position(), SoundEvents.PLAYER_LEVELUP, 0.7f, 0.9f);
+                DbuExperimentalMod.say(p, "Sua classe agora é " + wanted.display() + ".");
+            }
+            case TP_INSUFICIENTE -> DbuExperimentalMod.say(p, "Trocar de classe custa " + FighterClass.price(a.fighterClass()) + " TP.");
+            case NIVEL_MAXIMO, PEDIDO_ANTIGO -> { }
+            case DADOS_INVALIDOS -> { return ActionResult.DADOS_INVALIDOS; }
+        }
+        return ActionResult.OK;
+    }
+
     /** O TP e o nível ficam nos dados do mesmo jogador e vão juntos para o disco. */
     private static ActionResult attribute(ServerPlayer p, Session s, String id, float seenLevel, float count) {
         PlayerProfile profile = ProfileStore.read(p).profile();
@@ -333,10 +400,8 @@ public final class Fighting {
         if (a == null) { DbuExperimentalMod.say(p, "Atributos protegidos: dado inválido ou de versão futura. Nada foi cobrado."); return ActionResult.OK; }
         switch (a.buy(Attribute.find(id).orElse(null), seenLevel, count == 0 ? 1 : count, profile)) {
             case OK -> {
-                ProfileStore.write(p, profile);
-                AttributeStore.write(p, a);
-                s.attributes = a;
-                s.stamina.limit(a.maxStamina());
+                if (a.maxKi() > s.attributes.maxKi()) profile.gainKi(a.maxKi() - s.attributes.maxKi(), a.maxKi());
+                keep(p, s, a, profile);
                 sound(p.serverLevel(), p.position(), SoundEvents.PLAYER_LEVELUP, 0.5f, 1.5f);
             }
             case TP_INSUFICIENTE -> DbuExperimentalMod.say(p, "TP insuficiente para esse atributo.");
@@ -352,7 +417,8 @@ public final class Fighting {
         if (FormCatalog.find(id).isPresent() && !s.locked) {
             PlayerProfile own = ProfileStore.read(p).profile();
             if (!s.form.unlock(id, own)) {
-                String missing = FormCatalog.find(id).get().requirements().missing(own.mentalMastery(), own.tp(), own.missionRewarded());
+                FormDefinition wanted = FormCatalog.find(id).get();
+                String missing = s.form.state(id, now(p)) != FormState.BLOQUEADA ? "" : wanted.missing(own.race(), own.mentalMastery(), own.tp(), own.missionRewarded(), s.form.mastery(wanted.previous()));
                 if (!missing.isEmpty()) DbuExperimentalMod.say(p, "Para despertar, falta: " + missing + ".");
                 return ActionResult.OK;
             }
@@ -403,10 +469,16 @@ public final class Fighting {
         save(p, s);
     }
 
+    /** A forma de outra raça continua guardada com o domínio, mas só volta a valer se a raça voltar. */
+    private static boolean fits(ServerPlayer p, String id) {
+        PlayerProfile own = ProfileStore.read(p).profile();
+        return own != null && FormCatalog.find(id).filter(f -> f.fits(own.race())).isPresent();
+    }
+
     private static ActionResult form(ServerPlayer p, Session s, long now) {
         if (!s.form.current().isEmpty()) return s.form.end(now);
         if (!ServerConfig.FORMS.get()) return ActionResult.NAO_PERMITIDO;
-        if (s.selectedForm.isEmpty()) return ActionResult.BLOQUEADA;
+        if (s.selectedForm.isEmpty() || !fits(p, s.selectedForm)) return ActionResult.BLOQUEADA;
         if (s.combat.isStunned(now)) return ActionResult.ATORDOADO;
         ActionResult r = s.form.activate(s.selectedForm, now, ki(p));
         if (!r.ok()) return r;
@@ -849,13 +921,15 @@ public final class Fighting {
         PlayerProfile profile = ProfileStore.read(p).profile();
         List<String> learned = new ArrayList<>(PRICES.keySet());
         learned.removeIf(id -> id.equals(FLIGHT) ? !s.canFly : !s.caster.knows(id));
-        for (FormDefinition d : FormCatalog.all()) if (s.form.state(d.id(), now(p)) != FormState.BLOQUEADA) learned.add(d.id());
+        String form = profile != null && FormCatalog.find(s.selectedForm).filter(d -> d.fits(profile.race())).isPresent() ? s.selectedForm : "";
+        if (profile != null) for (FormDefinition d : FormCatalog.options(profile.race())) if (s.form.state(d.id(), now(p)) != FormState.BLOQUEADA) learned.add(d.id());
         DbuNet.Fight f = new DbuNet.Fight(s.selected, (int) s.caster.cooldownRemaining(s.selected, now(p)), (int) Math.ceil(s.combat.fatigue()),
             s.combat.isGuarding(), s.flight.phase() == FlightState.Phase.VOANDO, learned,
-            s.selectedForm, s.form.state(s.selectedForm, now(p)).name(), (int) Math.ceil(s.form.strain()),
+            form, s.form.state(form, now(p)).name(), (int) Math.ceil(s.form.strain()),
             (int) s.stamina.value(), s.stamina.max(), Arrays.stream(Attribute.values()).map(s.attributes::level).toList(),
             s.release.percent(), ownPower(p, s), TechniqueCatalog.all().stream().map(t -> s.mastery.points(t.id())).toList(),
-            FormCatalog.all().stream().map(d -> s.form.mastery(d.id())).toList(), seconds(s.form.exhaustionRemaining(now(p))), profile == null ? 0 : profile.mentalMastery());
+            FormCatalog.all().stream().map(d -> s.form.mastery(d.id())).toList(), seconds(s.form.exhaustionRemaining(now(p))), profile == null ? 0 : profile.mentalMastery(),
+            s.attributes.maxKi(), s.attributes.fighterClass().id());
         if (!force && f.equals(s.sent)) return;
         s.sent = f;
         DbuNet.sendFight(p, f);
