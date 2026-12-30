@@ -33,8 +33,25 @@ public final class SaveRecovery {
     private static final Set<UUID> RECOVERED = new HashSet<>();
     private SaveRecovery() {}
 
+    /**
+     * ForgeData é compartilhado com outros mods. Só um perfil DBU já presente
+     * (ou um compound PlayerPersisted incompatível) deve bloquear a restauração.
+     */
+    static boolean shouldAttemptRecovery(boolean serverPlayer, CompoundTag root) {
+        if (!serverPlayer || root == null) return false;
+        String persistedKey = Player.PERSISTED_NBT_TAG;
+        if (!root.contains(persistedKey)) return true;
+        if (!root.contains(persistedKey, Tag.TAG_COMPOUND)) return false;
+        CompoundTag persisted = root.getCompound(persistedKey);
+        for (String key : persisted.getAllKeys()) {
+            if (key.startsWith(OURS)) return false;
+        }
+        return true;
+    }
+
     @SubscribeEvent public static void onLoad(PlayerEvent.LoadFromFile e) {
-        if (!(e.getEntity() instanceof ServerPlayer p) || p.getPersistentData().contains(Player.PERSISTED_NBT_TAG)) return;
+        if (!(e.getEntity() instanceof ServerPlayer p)
+                || !shouldAttemptRecovery(true, p.getPersistentData())) return;
         File main = new File(e.getPlayerDirectory(), e.getPlayerUUID() + ".dat"), old = new File(e.getPlayerDirectory(), e.getPlayerUUID() + ".dat_old");
         if (!main.isFile() && !old.isFile() || main.isFile() && read(main) != null) return; // jogador novo ou arquivo bom: nada a recuperar
         // As próximas gravações apagariam os originais, mesmo o estragado que não tem cópia anterior.
