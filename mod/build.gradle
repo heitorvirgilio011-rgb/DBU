@@ -41,20 +41,25 @@ minecraft {
         }
 
         register('client') {
-            // TX216: keep client runtime data separate from the dedicated server's mod/run.
-            def clientDir = layout.buildDirectory.dir('tx216-client-run').get().asFile
-            def serverDir = layout.projectDirectory.dir('run').asFile
-            if (clientDir.canonicalFile == serverDir.canonicalFile) {
-                throw new GradleException("TX216: client and server working directories must be different")
-            }
-            if (new File(clientDir, 'saves').exists()) {
-                throw new GradleException("TX216: refusing to launch with a pre-existing client saves directory")
+            // TX218: isolated client directory; CI may provide a fresh path per invocation.
+            def defaultClientDir = layout.buildDirectory.dir('tx218-client-run').get().asFile
+            def configuredClientDir = providers.gradleProperty('dbuClientRunDir')
+                    .orElse(defaultClientDir.absolutePath).get()
+            def clientDir = new File(configuredClientDir).canonicalFile
+            def serverDir = layout.projectDirectory.dir('run').asFile.canonicalFile
+            def clientPath = clientDir.toPath()
+            def serverPath = serverDir.toPath()
+            if (clientPath == serverPath || clientPath.startsWith(serverPath) || serverPath.startsWith(clientPath)) {
+                throw new GradleException("TX218: client and server working directories must be disjoint: client=${clientDir}, server=${serverDir}")
             }
             if (!clientDir.exists() && !clientDir.mkdirs()) {
-                throw new GradleException("TX216: could not create isolated client working directory: ${clientDir}")
+                throw new GradleException("TX218: could not create isolated client working directory: ${clientDir}")
+            }
+            if (!clientDir.isDirectory()) {
+                throw new GradleException("TX218: client working path is not a directory: ${clientDir}")
             }
             workingDir = clientDir
-            logger.lifecycle("TX216_CLIENT_WORKING_DIR=${clientDir.canonicalFile}")
+            logger.lifecycle("TX218_CLIENT_WORKING_DIR=${clientDir}")
             systemProperty 'forge.enabledGameTestNamespaces', mod_id
             jvmArgs '-Xmx2G'
             // Laboratorio: -Pmundo=nome entra em run/saves/nome; -Proteiro=racas liga o roteiro automatico dbu.racas
