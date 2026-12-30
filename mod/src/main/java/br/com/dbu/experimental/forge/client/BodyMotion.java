@@ -34,7 +34,9 @@ public final class BodyMotion {
     /** BLOW é a menor espera entre dois golpes do combo: o braço volta antes do próximo acerto. */
     private static final float BLEND = 4, BLOW = 7, FULL_SPEED = 0.5f, FULL_LEAN = 1.25f;
     /** Acima disto o corpo entende um pico de velocidade como esquiva. Correr inclina, esquiva estica. */
-    private static final float DASH_SPEED = 0.42f, RUN_LEAN = 0.14f, DASH_LEAN = 0.6f;
+    private static final float DASH_SPEED = 0.42f, RUN_LEAN = 0.22f, DASH_LEAN = 0.6f;
+    /** Atraso do braço em relação à perna no passo, em radianos de fase. */
+    private static final float ARM_LAG = 0.38f;
     static final class State {
         BodyPose pose = BodyPose.NORMAL, before = BodyPose.NORMAL;
         boolean flying;
@@ -195,6 +197,22 @@ public final class BodyMotion {
             float free = (s.pose == BodyPose.NORMAL ? 1 : 1 - ease) * (1 - fly), dashNow = smooth(dash);
             // Esquiva: braços varridos para o lado oposto ao movimento, pernas em tesoura.
             if (dash > 0.01f) mix(now, dashPose(base, dir, age), dashNow);
+
+            // Andar e correr: o tronco torce e balança com o passo; os braços chegam um pouco depois das pernas.
+            float stepPhase = swing * 0.6662F, walk = Mth.clamp(amount, 0, 1), stride = 1 + 0.22f * run * spd;
+            float walking = walk * (1 - fly) * free * (1 - dashNow), sway = 0;
+            if (walking > 0.001f && !punching) {
+                float trunk = stepPhase - 0.5f, sprint = run * spd;
+                // O tronco acompanha o passo com atraso: torce para um lado e deita para o outro.
+                sway = Mth.sin(trunk) * 0.045f * walking * (1 + 0.6f * sprint);
+                now[TURN] += Mth.sin(trunk) * 0.14f * walking * (1 + 0.4f * sprint);
+                if (attack <= 0 && !p.isUsingItem()) {
+                    // Correndo, os braços sobem um pouco, como dobrados no cotovelo, e balançam mais alto.
+                    float lift = 0.55f * sprint, amp = walk * (1 - fly) * stride, weight = free * (1 - dashNow);
+                    if (!busy(rightArmPose)) now[RX] = Mth.lerp(weight, now[RX], Mth.cos(stepPhase + Mth.PI - ARM_LAG) * amp - lift);
+                    if (!busy(leftArmPose)) now[LX] = Mth.lerp(weight, now[LX], Mth.cos(stepPhase - ARM_LAG) * amp - lift);
+                }
+            } else sway = 0;
             // Agachado: os braços fecham um pouco à frente; as pernas continuam as do passo.
             if (crouch > 0.01f && !punching) { float c = smooth(crouch) * free; now[RX] -= c * 0.3f; now[LX] -= c * 0.3f; }
 
@@ -211,9 +229,11 @@ public final class BodyMotion {
             hat.copyFrom(head); jacket.copyFrom(body); rightSleeve.copyFrom(rightArm); leftSleeve.copyFrom(leftArm); rightPants.copyFrom(rightLeg); leftPants.copyFrom(leftLeg);
 
             float turn = tilt + tip;
-            // A esquiva também deita o tronco para o lado do impulso.
-            float bank = roll + dir * 0.18f * dashNow;
-            at.translate(0, 0.75f + fly * 0.04f * Mth.sin(age * 0.12f) + gather * 0.03f * Mth.sin(age * 0.45f), 0);
+            // A esquiva e o passo também deitam o tronco para o lado.
+            float bank = roll + dir * 0.18f * dashNow + sway;
+            // O corpo sobe um pouco no meio de cada passo.
+            float bob = walking * 0.02f * (1 - Math.abs(Mth.sin(stepPhase)));
+            at.translate(0, 0.75f + fly * 0.04f * Mth.sin(age * 0.12f) + gather * 0.03f * Mth.sin(age * 0.45f) + bob, 0);
             at.mulPose(Axis.XP.rotation(turn));
             if (Math.abs(bank) > 0.001f) at.mulPose(Axis.ZP.rotation(bank));
             at.translate(0, -0.75f, -lunge);
