@@ -321,7 +321,7 @@ public final class CombatSelfTest {
         c = new CombatState(); k = new TechniqueCaster(c); k.learn(f.id()); ki.value = 50;
         k.begin(f.id(), 0, ki); c.receive(1, 1, HitKind.GOLPE, true);
         that(k.release(3, ki, x -> true).ok(), "outras cargas resistem a dano");
-        near(TechniqueCatalog.FAGULHA_ERRANTE.damageAgainst(new TargetContext(true, false, false)), 0, "defesa apaga fagulha");
+        near(TechniqueCatalog.FAGULHA_ERRANTE.damageAgainst(new TargetContext(true, false, false)), TechniqueCatalog.FAGULHA_ERRANTE.damage(), "defesa frontal nao altera dano na definicao; mitigacao pertence ao CombatState");
         near(TechniqueCatalog.DOBRE_DO_SINO_FUNDO.damageAgainst(new TargetContext(false, true, false)), 0, "pular evita o sino");
         near(TechniqueCatalog.SEMENTE_DO_MEIO_DIA.damageAgainst(new TargetContext(false, false, true)), 0, "sair da marca");
         near(t.damageAgainst(new TargetContext(true, true, true)), t.damage(), "lança não tem fuga posicional");
