@@ -12,6 +12,7 @@ on:
       - "lab/tx229-client-smoke-budget-fix-20261231"
       - "lab/tx230-xvfb-command-chain-fix-20261231"
       - "lab/tx237-frontal-guard-event-routing-20261231"
+      - "lab/tx241-gradle-toolchain-isolation-20261231"
     paths:
       - "mod/**"
       - ".github/workflows/tx205-forge-build.yml"
@@ -97,6 +98,25 @@ jobs:
           fi
           echo "TX224_INSTALLERTOOLS_END" | tee -a tx224-netdiag/installertools.log
 
+      - name: TX241 constrain Gradle toolchain discovery to runner JDK 17
+        working-directory: mod
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -x "$JAVA_HOME/bin/java"
+          "$JAVA_HOME/bin/java" -version 2>&1 | tee ../tx241-java17-toolchain.log
+          echo "TX241_TOOLCHAIN_PATH=$JAVA_HOME" | tee -a ../tx241-java17-toolchain.log
+          ./gradlew --no-daemon \\
+            -Dorg.gradle.java.installations.auto-detect=false \\
+            -Dorg.gradle.java.installations.paths="$JAVA_HOME" \\
+            -q javaToolchains 2>&1 | tee -a ../tx241-java17-toolchain.log
+          grep -Fq "$JAVA_HOME" ../tx241-java17-toolchain.log
+          if grep -E '/temurin-25-|Java 25' ../tx241-java17-toolchain.log; then
+            echo "TX241_FAIL: Java 25 remained visible to Gradle toolchain discovery."
+            exit 1
+          fi
+          echo "TX241_TOOLCHAIN_DISCOVERY_PASS"
+
       - name: Compile and run all configured verification suites
         id: build
         working-directory: mod
@@ -105,7 +125,10 @@ jobs:
           # TX224: sem -e para poder decidir retry apos falha; pipefail preserva o codigo do Gradle no pipe com tee.
           set -uo pipefail
           run_build() {
-            ./gradlew --no-daemon clean build --stacktrace 2>&1 | tee ../tx205-build.log
+            ./gradlew --no-daemon \\
+              -Dorg.gradle.java.installations.auto-detect=false \\
+              -Dorg.gradle.java.installations.paths="$JAVA_HOME" \\
+              clean build --stacktrace 2>&1 | tee ../tx205-build.log
           }
           if run_build; then
             echo "TX224_BUILD_PASS"
