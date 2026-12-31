@@ -22,3 +22,15 @@ DEVOPS/FORGE devem integrar o probe ao workflow TX205 na branch isolada e execut
 
 ## Segurança e escopo
 Nenhuma alteração em `main`, saves reais, instalação principal, publicação ou monetização. Nenhum JAR foi comprovado nesta rodada.
+
+
+## Atualização operacional — 31/12/2026, 18:36 UTC
+
+- O probe foi integrado ao workflow TX205 no commit `273e10f5ba654488947bdba9c22a5b5cacf1897d`.
+- O bloco de compilação teve suas continuações Bash normalizadas no commit `b11ccc7ac20f8961ff94131d7bc7783d63b9cfc3`, removendo barras duplicadas que poderiam virar argumentos literais.
+- A rotina de coleta foi preparada para incluir `tx242-java17-toolchain.log` nos artefatos.
+- Consulta de runs associadas ao commit final, evento `push`: nenhum run retornado pelo conector nesta verificação. Portanto, não há execução CI TX242 comprovada, nem resultado de compilação, JAR, GameTests ou smoke de jogo.
+- O repositório e os commits foram confirmados; a execução permanece aguardando disparo/visibilidade do GitHub Actions.
+
+### Critério de retomada
+Disparar o workflow TX205 por `workflow_dispatch` na branch isolada `lab/tx241-gradle-toolchain-isolation-20261231` (o workflow já declara esse gatilho), ou confirmar a execução de push correspondente. Depois inspecionar o job e os logs; só marcar TX242 PASS se o probe terminar e o build produzir resultado verificável.
