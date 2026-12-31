@@ -15,7 +15,7 @@ public record TechniqueDefinition(String id, String displayName, String concept,
     public double damageAgainst(TargetContext target) {
         if (target == null) throw new IllegalArgumentException("target null");
         boolean countered = switch (weakness) {
-            case DEFESA_FRONTAL -> target.guardingFront();
+            case DEFESA_FRONTAL -> false; // Mitigacao frontal pertence exclusivamente a CombatState via LivingHurtEvent.
             case ALVO_NO_AR -> target.airborne();
             case SAIR_DA_MARCA -> target.leftMarkedArea();
             case CARGA_FRAGIL -> false; // resolvida durante a carga

@@ -11,6 +11,7 @@ on:
       - "lab/tx224-gametest-terrain-ci-evidence-20261230"
       - "lab/tx229-client-smoke-budget-fix-20261231"
       - "lab/tx230-xvfb-command-chain-fix-20261231"
+      - "lab/tx237-frontal-guard-event-routing-20261231"
     paths:
       - "mod/**"
       - ".github/workflows/tx205-forge-build.yml"
