@@ -9,6 +9,7 @@ on:
       - "lab/tx209-mcpconfig-maven-resolution-20261230"
       - "lab/tx210-headless-openal-null-20261230"
       - "lab/tx224-gametest-terrain-ci-evidence-20261230"
+      - "lab/tx229-client-smoke-budget-fix-20261231"
     paths:
       - "mod/**"
       - ".github/workflows/tx205-forge-build.yml"
