@@ -120,9 +120,9 @@ jobs:
           # TX224: sem -e para poder decidir retry apos falha; pipefail preserva o codigo do Gradle no pipe com tee.
           set -uo pipefail
           run_build() {
-            ./gradlew --no-daemon \\
-              -Dorg.gradle.java.installations.auto-detect=false \\
-              -Dorg.gradle.java.installations.paths="$JAVA_HOME" \\
+            ./gradlew --no-daemon \
+              -Dorg.gradle.java.installations.auto-detect=false \
+              -Dorg.gradle.java.installations.paths="$JAVA_HOME" \
               clean build --stacktrace 2>&1 | tee ../tx205-build.log
           }
           if run_build; then
