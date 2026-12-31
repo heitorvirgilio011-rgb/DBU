@@ -98,24 +98,19 @@ jobs:
           fi
           echo "TX224_INSTALLERTOOLS_END" | tee -a tx224-netdiag/installertools.log
 
-      - name: TX241 constrain Gradle toolchain discovery to runner JDK 17
+      - name: TX242 run deterministic Java 17 toolchain probe
         working-directory: mod
         shell: bash
         run: |
           set -euo pipefail
-          test -x "$JAVA_HOME/bin/java"
-          "$JAVA_HOME/bin/java" -version 2>&1 | tee ../tx241-java17-toolchain.log
-          echo "TX241_TOOLCHAIN_PATH=$JAVA_HOME" | tee -a ../tx241-java17-toolchain.log
-          ./gradlew --no-daemon \\
-            -Dorg.gradle.java.installations.auto-detect=false \\
-            -Dorg.gradle.java.installations.paths="$JAVA_HOME" \\
-            -q javaToolchains 2>&1 | tee -a ../tx241-java17-toolchain.log
-          grep -Fq "$JAVA_HOME" ../tx241-java17-toolchain.log
-          if grep -E '/temurin-25-|Java 25' ../tx241-java17-toolchain.log; then
-            echo "TX241_FAIL: Java 25 remained visible to Gradle toolchain discovery."
+          bash scripts/tx242-toolchain-probe.sh 2>&1 | tee ../tx242-java17-toolchain.log
+          grep -Fq "TX242_TOOLCHAIN_PROBE_COMMAND_COMPLETED" ../tx242-java17-toolchain.log
+          grep -Fq "$JAVA_HOME" ../tx242-java17-toolchain.log
+          if grep -E '/temurin-25-|Java 25' ../tx242-java17-toolchain.log; then
+            echo "TX242_FAIL: Java 25 remained visible to Gradle toolchain discovery."
             exit 1
           fi
-          echo "TX241_TOOLCHAIN_DISCOVERY_PASS"
+          echo "TX242_TOOLCHAIN_DISCOVERY_PASS"
 
       - name: Compile and run all configured verification suites
         id: build
