@@ -219,8 +219,9 @@ jobs:
           # TX224/TX211: o log real e tx210-client-smoke.log; nao criar mais o tx206 vazio que nunca recebia saida.
           : > ../tx210-client-smoke.log
           set +e
+          # TX230: timeout deve ser comando-filho do xvfb-run; comentário entre continuations quebrava a cadeia.
           ALSOFT_DRIVERS=null LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" \
-            # TX229: o setup do Slime Launcher sozinho levou 78,5 s no runner frio; reservar janela para o boot do cliente.\n            timeout --signal=TERM --kill-after=15s 300s \\
+            timeout --signal=TERM --kill-after=15s 300s \
             ./gradlew --no-daemon runClient -PdbuClientRunDir=build/tx210-client-smoke \
             > ../tx210-client-smoke.log 2>&1
           client_status=$?
