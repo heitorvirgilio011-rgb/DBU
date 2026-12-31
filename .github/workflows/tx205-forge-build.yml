@@ -219,7 +219,7 @@ jobs:
           : > ../tx210-client-smoke.log
           set +e
           ALSOFT_DRIVERS=null LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" \
-            timeout --signal=TERM --kill-after=10s 90s \
+            # TX229: o setup do Slime Launcher sozinho levou 78,5 s no runner frio; reservar janela para o boot do cliente.\n            timeout --signal=TERM --kill-after=15s 300s \\
             ./gradlew --no-daemon runClient -PdbuClientRunDir=build/tx210-client-smoke \
             > ../tx210-client-smoke.log 2>&1
           client_status=$?
