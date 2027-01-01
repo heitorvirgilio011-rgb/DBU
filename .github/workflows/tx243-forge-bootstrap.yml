@@ -51,7 +51,7 @@ jobs:
           )
           for url in "${urls[@]}"; do
             status=$(curl --retry 2 --retry-all-errors --connect-timeout 15 --max-time 45 -sSL -o /dev/null -w '%{http_code}' "$url" || true)
-            printf '%s %s\\n' "$status" "$url"
+            printf '%s %s\n' "$status" "$url"
           done
       - name: Build Forge mod
         run: gradle --no-daemon clean build
