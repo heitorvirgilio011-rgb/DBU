@@ -29,3 +29,15 @@ Scope: isolated Java 17 backend laboratory; no Forge/game integration.
 
 ## Acceptance
 Await GitHub Actions TX253 result. Follow-up: independent OMEGA regression and ARGUS review, then decide whether to add a Forge adapter in a disposable server harness.
+
+## Public technical reference check (2027-01-01)
+
+- Forge 1.20.1 Saved Data documentation: https://docs.minecraftforge.net/en/1.20.1/datastorage/saveddata/
+  - SavedData is level-scoped; it must call setDirty after mutation or the save hook will not be triggered.
+  - The Overworld is the recommended anchor when data must span dimensions.
+- Forge getting-started documentation: https://docs.minecraftforge.net/en/1.20.x/gettingstarted/
+  - Forge development requires a 64-bit Java 17 JDK/JVM and recommends testing a dedicated server.
+
+Architecture implication: do not treat this standalone file store as the final Forge persistence adapter. Evaluate player-attached Capability for per-player profile data and a server/Overworld SavedData ledger for global reward claims, with explicit setDirty and server-authoritative validation. This requires a separate design review and disposable-server test.
+
+Research limitations: one primary Forge documentation source was consulted for the SavedData behavior; this is authoritative API guidance, not independent community corroboration. No external contact was made.
