@@ -14,6 +14,10 @@ on:
       - "lab/tx237-frontal-guard-event-routing-20261231"
     paths:
       - "mod/**"
+      - "mod/gradle/**"
+      - "mod/gradle.properties"
+      - "mod/build.gradle"
+      - "mod/settings.gradle"
       - ".github/workflows/tx205-forge-build.yml"
   workflow_dispatch:
 
@@ -52,18 +56,24 @@ jobs:
           java -version 2>&1 | tee ../tx205-java-version.log
           ./gradlew --version 2>&1 | tee ../tx205-gradle-version.log
 
-      - name: TX221 diagnose Java executable resolution for ForgeGradle child processes
+      - name: TX221 diagnose actual Gradle JVM (not shell JAVA_HOME)
         working-directory: mod
         shell: bash
         run: |
           set -euo pipefail
+          cat > "$RUNNER_TEMP/tx221-init.gradle" <<'EOF'
+          gradle.settingsEvaluated {
+              println "TX221_GRADLE_PROCESS_JAVA_HOME=${System.getProperty('java.home')}"
+              println "TX221_GRADLE_PROCESS_JAVA_VERSION=${System.getProperty('java.version')}"
+              println "TX221_GRADLE_PROCESS_JAVA_VENDOR=${System.getProperty('java.vendor')}"
+          }
+          EOF
           {
             echo "TX221_DIAGNOSTIC_BEGIN"
-            echo "JAVA_HOME=${JAVA_HOME:-<unset>}"
+            echo "SHELL_JAVA_HOME=${JAVA_HOME:-<unset>}"
             echo "PATH_JAVA=$(command -v java)"
             java -version 2>&1
-            echo "GRADLE_JAVA_HOME=$(./gradlew --no-daemon -q help -Dorg.gradle.logging.level=quiet >/dev/null 2>&1; printf '%s' "${JAVA_HOME:-<unset>}")"
-            echo "JAVA_HOME_BIN=$(readlink -f "$(command -v java)")"
+            ./gradlew --no-daemon --init-script "$RUNNER_TEMP/tx221-init.gradle" -q help
             echo "TX221_DIAGNOSTIC_END"
           } 2>&1 | tee ../tx221-java-resolution.log
 
