@@ -1,0 +1,57 @@
+name: TX249 Forge Dedicated Server Smoke
+
+on:
+  push:
+    branches:
+      - lab/tx243-forge-bootstrap-20270101
+    paths:
+      - '.github/workflows/tx249-forge-server-smoke.yml'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'gradle.properties'
+      - 'src/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  server-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+      - name: Build isolated server runtime and verify startup
+        shell: bash
+        run: |
+          set -u
+          mkdir -p run
+          printf 'eula=true\n' > run/eula.txt
+          set +e
+          timeout --signal=TERM --kill-after=15s 240s gradle --no-daemon runServer > server-smoke.log 2>&1
+          server_exit=$?
+          set -e
+          cat server-smoke.log
+          if grep -q 'Done (' server-smoke.log; then
+            echo "SERVER_SMOKE=PASS"
+          else
+            echo "SERVER_SMOKE=FAIL (exit=$server_exit; startup marker not found)"
+            exit 1
+          fi
+      - name: Preserve server smoke log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tx249-dedicated-server-smoke-log
+          path: server-smoke.log
+          if-no-files-found: warn
+          retention-days: 7
