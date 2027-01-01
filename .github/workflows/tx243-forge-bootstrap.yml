@@ -36,16 +36,35 @@ jobs:
           gradle --version
       - name: Build Forge mod
         run: gradle --no-daemon clean build
-      - name: Publish local build evidence
+      - name: Collect JAR and build evidence
         if: always()
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p build-evidence
-          cp -R build/reports build-evidence/ 2>/dev/null || true
-          cp -R build/test-results build-evidence/ 2>/dev/null || true
+          if [ -d build/libs ]; then
+            find build/libs -maxdepth 1 -type f -name '*.jar' -exec cp {} build-evidence/ \;
+          fi
+          if [ -d build/reports ]; then
+            cp -R build/reports build-evidence/
+          fi
+          if [ -d build/test-results ]; then
+            cp -R build/test-results build-evidence/
+          fi
+          shopt -s nullglob
+          jars=(build-evidence/*.jar)
+          if [ ${#jars[@]} -eq 0 ]; then
+            echo "ERROR: no JAR found in build/libs; refusing to report artifact success."
+            exit 1
+          fi
+          (cd build-evidence && sha256sum *.jar > SHA256SUMS.txt)
+          echo "Collected artifacts:"
+          ls -lah build-evidence
+          cat build-evidence/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: tx243-build-evidence
+          name: tx245-forge-jar-and-evidence
           path: build-evidence/
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 7
