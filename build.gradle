@@ -39,6 +39,12 @@ minecraft {
     }
 }
 
+// Prefer Maven Central for widely published libraries; retain Forge Maven for Forge artifacts.
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.minecraftforge.net/' }
+}
+
 dependencies {
     minecraft 'net.minecraftforge:forge:1.20.1-47.4.32'
 }
