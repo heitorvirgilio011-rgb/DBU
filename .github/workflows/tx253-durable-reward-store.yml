@@ -1,0 +1,27 @@
+name: TX253 Durable Reward Store
+on:
+  push:
+    branches:
+      - lab/tx253-durable-reward-store-20270101
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  durable-reward-store:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout isolated lab branch
+        uses: actions/checkout@v4
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compile standalone persistence adapter
+        run: |
+          mkdir -p build/tx253
+          javac -d build/tx253 \
+            lab/backend/src/main/java/com/envisiongames/dbu/progress/DurableRewardStore.java \
+            lab/backend/src/test/java/com/envisiongames/dbu/progress/DurableRewardStoreTest.java
+      - name: Run restart and corruption tests
+        run: java -cp build/tx253 com.envisiongames.dbu.progress.DurableRewardStoreTest
