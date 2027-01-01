@@ -34,6 +34,22 @@ jobs:
         run: |
           java -version
           gradle --version
+      - name: Probe public Maven artifact endpoints
+        shell: bash
+        run: |
+          set -u
+          urls=(
+            "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.32/forge-1.20.1-47.4.32.pom"
+            "https://maven.minecraftforge.net/net/minecraftforge/fmlcore/1.20.1-47.4.32/fmlcore-1.20.1-47.4.32.pom"
+            "https://maven.minecraftforge.net/net/minecraftforge/fmlloader/1.20.1-47.4.32/fmlloader-1.20.1-47.4.32.pom"
+            "https://repo.maven.apache.org/maven2/org/spongepowered/mixin/0.8.5/mixin-0.8.5.pom"
+            "https://repo.spongepowered.org/repository/maven-public/org/spongepowered/mixin/0.8.5/mixin-0.8.5.pom"
+            "https://maven.minecraftforge.net/net/minecraftforge/srgutils/0.4.15/srgutils-0.4.15.pom"
+          )
+          for url in "${urls[@]}"; do
+            status=$(curl --retry 2 --retry-all-errors --connect-timeout 15 --max-time 45 -sSL -o /dev/null -w '%{http_code}' "$url" || true)
+            printf '%s %s\\n' "$status" "$url"
+          done
       - name: Build Forge mod
         run: gradle --no-daemon clean build
       - name: Collect JAR and build evidence
