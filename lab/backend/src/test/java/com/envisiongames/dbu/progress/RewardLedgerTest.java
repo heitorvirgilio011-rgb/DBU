@@ -18,8 +18,9 @@ public final class RewardLedgerTest {
         incompleteMissionIsRejected();
         foreignCharacterIsRejected();
         invalidRewardAndAmountAreRejected();
+        invalidIdsAndOverflowAreRejected();
         concurrentDuplicateClaimsCreditOnce();
-        System.out.println("TX252 TESTS PASSED: 6 scenarios");
+        System.out.println("TX252 TESTS PASSED: 7 scenarios");
     }
 
     private static void validClaimCreditsExactlyOnce() {
@@ -62,6 +63,20 @@ public final class RewardLedgerTest {
         var invalidAmount = claim(ledger, PLAYER, true, true, 0);
         check(invalidAmount.status() == RewardLedger.Status.INVALID_AMOUNT, "zero amount");
         check(ledger.balance(PLAYER, CHARACTER) == 0, "invalid inputs do not credit");
+    }
+
+    private static void invalidIdsAndOverflowAreRejected() {
+        RewardLedger ledger = new RewardLedger();
+        var blankId = ledger.claim(PLAYER, PLAYER, " ", "first-steps", "tp-100",
+                true, true, 1);
+        check(blankId.status() == RewardLedger.Status.INVALID_ID, "blank character id");
+
+        var nearLimit = claim(ledger, PLAYER, true, true, Long.MAX_VALUE - 5);
+        check(nearLimit.status() == RewardLedger.Status.CLAIMED, "large valid credit");
+        var overflow = ledger.claim(PLAYER, PLAYER, CHARACTER, "second-mission", "tp-10",
+                true, true, 10);
+        check(overflow.status() == RewardLedger.Status.INVALID_AMOUNT, "overflow rejected");
+        check(overflow.balance() == Long.MAX_VALUE - 5, "overflow leaves balance unchanged");
     }
 
     private static void concurrentDuplicateClaimsCreditOnce() throws Exception {
