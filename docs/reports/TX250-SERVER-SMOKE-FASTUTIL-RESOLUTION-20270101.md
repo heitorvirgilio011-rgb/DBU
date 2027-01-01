@@ -73,3 +73,34 @@ Não foram alteradas versões de dependências, código do mod, dados de jogo ou
 ## Governança
 
 Trabalho exclusivamente em laboratório. `main` não foi alterada. Nenhum save real ou instalação principal foi acessado. Sem merge, publicação ou monetização. Sem código copiado de DMZ/DBC. Texturas permanecem exclusivas do fundador.
+
+
+## Resultado da repetição — 2027-01-01 17:32 UTC
+
+A repetição foi concluída com sucesso após a inclusão do Maven Central:
+
+- Build TX243 / Run 53173581983: job `build` concluído com `success`; etapa `Build Forge mod` concluída e artefato `tx245-forge-jar-and-evidence` preservado.
+- Server smoke TX249 / Run 53173582057: job `server-smoke` concluído com `success`; artefato `tx249-dedicated-server-smoke-log` preservado (118.317 bytes; digest SHA-256 do ZIP: `c09507844e764e1090867525cd38a8f2ffa707f4767a6a3d8bf908c224a4c665`).
+- Log extraído do artefato: ModLauncher 10.0.9, Java 17.0.21.1, Minecraft 1.20.1, Forge 47.4.32.
+- Evidência de inicialização: `Starting minecraft server version 1.20.1` e `Done (24.618s)! For help, type "help"` às 17:32:55.
+- O log contém um aviso/erro de leitura de `server.properties` ausente no diretório descartável (`NoSuchFileException`), mas o servidor prosseguiu, preparou a área de spawn e atingiu o marcador `Done (`. Registrar como configuração de teste a limpar, não como falha fatal de startup.
+
+Links de execução:
+- https://github.com/heitorvirgilio011-rgb/DBU/actions/runs/53173581983
+- https://github.com/heitorvirgilio011-rgb/DBU/actions/runs/53173582057
+
+Artefatos:
+- https://api.github.com/repos/heitorvirgilio011-rgb/DBU/actions/artifacts/18414787474
+- https://api.github.com/repos/heitorvirgilio011-rgb/DBU/actions/artifacts/18415920307
+
+## Estado atualizado
+
+- Resolução da dependência: aprovada na repetição.
+- Build experimental: aprovado.
+- Inicialização de servidor dedicado Forge em ambiente CI descartável: aprovada pelo marcador `Done (`.
+- Cliente gráfico: não testado.
+- JAR com gameplay DBU funcional: não demonstrado; o artefato de build é bootstrap e não deve ser confundido com alfa jogável.
+- Persistência, missão, recompensa única, reconexão e gameplay: não testados.
+- Auditoria independente OMEGA/ARGUS: pendente.
+
+A validação de startup cobre somente o runtime dedicado vazio/experimental. Não autoriza integração à branch oficial, instalação principal, uso de saves reais ou publicação.
