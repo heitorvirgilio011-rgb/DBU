@@ -20,12 +20,15 @@ O harness foi ampliado com um sétimo cenário:
 Arquivo alterado:
 `lab/backend/src/test/java/com/envisiongames/dbu/progress/RewardLedgerTest.java`
 
-Commit: `29d091f747aaf840944dde3a96e0f0cc42bd44b6`
+Commit do teste: `29d091f747aaf840944dde3a96e0f0cc42bd44b6`  
+Commit do relatório atualizado: registrado no histórico desta branch.
 
-## Status de validação
-- Suíte anterior (6 cenários): PASS, Actions run `53196372230`.
-- Suíte ampliada (7 cenários): aguardando nova execução de Actions após o commit `29d091f`.
-- Não declarar o sétimo cenário aprovado até o job correspondente concluir verde.
+## Resultado de validação
+- Suíte ampliada (7 cenários): PASS.
+- GitHub Actions run `53202724856`: concluído com `success`.
+- Job `reward-ledger`: checkout, Java 17, compilação e execução dos cenários concluídos com sucesso.
+- A suíte inclui 32 claims concorrentes e verifica exatamente um crédito, além de IDs vazios e overflow.
+- Esta evidência é validação automatizada da mesma branch; não equivale a auditoria independente de OMEGA/ARGUS.
 - Nenhum teste de persistência em disco, reinicialização, Forge, cliente ou servidor foi executado nesta rodada.
 
 ## Limitações técnicas identificadas
@@ -36,8 +39,8 @@ Commit: `29d091f747aaf840944dde3a96e0f0cc42bd44b6`
 
 ## Próxima entrega
 VAULT/CODEX: projetar e implementar adapter durável versionado com gravação atômica e recuperação; manter o domínio desacoplado do Forge.
-PHOENIX: tentar falhar os cenários de IDs e overflow quando a nova suíte estiver verde.
-OMEGA: repetir a suíte em execução independente.
+PHOENIX: revisar os cenários negativos e tentar quebrar a idempotência.
+OMEGA: repetir a suíte em execução independente e registrar resultado separado.
 ARGUS: auditar a fronteira de confiança dos fatos de missão e propriedade.
 Critério de aceite da persistência: após claim, fechar/reabrir armazenamento, repetir a mesma chave e observar `ALREADY_CLAIMED` com saldo idêntico.
 
