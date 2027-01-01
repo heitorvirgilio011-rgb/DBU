@@ -1,0 +1,51 @@
+name: TX243 Forge Bootstrap
+
+on:
+  push:
+    branches:
+      - lab/tx243-forge-bootstrap-20270101
+    paths:
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'gradle.properties'
+      - 'src/**'
+      - '.github/workflows/tx243-forge-bootstrap.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+      - name: Verify Java
+        run: |
+          java -version
+          gradle --version
+      - name: Build Forge mod
+        run: gradle --no-daemon clean build
+      - name: Publish local build evidence
+        if: always()
+        run: |
+          mkdir -p build-evidence
+          cp -R build/reports build-evidence/ 2>/dev/null || true
+          cp -R build/test-results build-evidence/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tx243-build-evidence
+          path: build-evidence/
+          if-no-files-found: warn
+          retention-days: 7
