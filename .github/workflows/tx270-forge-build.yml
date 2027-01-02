@@ -1,9 +1,10 @@
-name: TX270 Forge 1.20.1 Build
+name: TX272 Forge 1.20.1 Build and JAR Audit
 
 on:
   push:
     branches:
       - lab/tx270-forge-minimal-project-20270102
+      - lab/tx272-single-forge-entrypoint-20270102
   workflow_dispatch:
 
 permissions:
@@ -25,12 +26,27 @@ jobs:
         run: |
           java -version
           gradle --version
+      - name: Enforce single Forge mod entrypoint
+        shell: bash
+        run: |
+          count=$(grep -R -h -E '^[[:space:]]*@Mod\(' src/main/java --include='*.java' | wc -l)
+          echo "Forge @Mod annotations: $count"
+          test "$count" -eq 1
       - name: Build Forge mod
         run: gradle --no-daemon clean build
+      - name: Audit JAR metadata
+        shell: bash
+        run: |
+          jar_file=$(find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' | head -n 1)
+          test -n "$jar_file"
+          jar tf "$jar_file" | grep -q '^META-INF/mods.toml$'
+          unzip -p "$jar_file" META-INF/mods.toml | grep -q 'modId="dbu"'
+          echo "Audited JAR: $jar_file"
+          sha256sum "$jar_file"
       - name: Upload experimental JAR
         uses: actions/upload-artifact@v4
         with:
-          name: dbu-forge-1.20.1-tx270
+          name: dbu-forge-1.20.1-tx272
           path: build/libs/*.jar
           if-no-files-found: error
           retention-days: 7
