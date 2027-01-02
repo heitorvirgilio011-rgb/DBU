@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - lab/tx255-forge-ci-preflight-20270101
+      - lab/tx261-dbu-entrypoint-audit-20270102
   workflow_dispatch:
 
 permissions:
@@ -35,7 +36,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: dbu-forge-1.20.1-tx255
+          name: dbu-forge-1.20.1-tx261
           path: build/libs/*.jar
           if-no-files-found: error
           retention-days: 7
