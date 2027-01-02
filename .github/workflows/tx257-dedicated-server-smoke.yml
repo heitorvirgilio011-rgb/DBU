@@ -75,15 +75,27 @@ jobs:
           printf 'stop\n' >&3
           STOPPED=0
           for i in $(seq 1 30); do
-            if ! kill -0 "$SERVER_PID" 2>/dev/null; then STOPPED=1; break; fi
+            STATE="$(ps -o stat= -p "$SERVER_PID" 2>/dev/null | tr -d '[:space:]' || true)"
+            if [ -z "$STATE" ] || [[ "$STATE" == Z* ]]; then STOPPED=1; break; fi
             sleep 1
           done
           if [ "$STOPPED" -ne 1 ]; then
+            echo 'Graceful stop timed out; sending TERM for disposable process'
             kill -TERM "$SERVER_PID" 2>/dev/null || true
+            for i in $(seq 1 10); do
+              STATE="$(ps -o stat= -p "$SERVER_PID" 2>/dev/null | tr -d '[:space:]' || true)"
+              if [ -z "$STATE" ] || [[ "$STATE" == Z* ]]; then STOPPED=1; break; fi
+              sleep 1
+            done
           fi
-          wait "$SERVER_PID"
+          if wait "$SERVER_PID"; then
+            WAIT_STATUS=0
+          else
+            WAIT_STATUS=$?
+          fi
           exec 3>&-
           test "$STOPPED" -eq 1
+          test "$WAIT_STATUS" -eq 0
           grep -Ei 'Stopping server|Saving players|Saving worlds|All dimensions are saved' server-console.log logs/latest.log || true
           echo 'TX258_SMOKE_RESULT=PASS'
 
