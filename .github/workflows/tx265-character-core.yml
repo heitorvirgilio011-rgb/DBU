@@ -1,0 +1,28 @@
+name: TX265 Pure Java Character Core
+on:
+  push:
+    branches:
+      - lab/tx265-saiyan-core-java17-20270102
+    paths:
+      - 'lab/tx265-character-core/**'
+      - '.github/workflows/tx265-character-core.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pure-java-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compile isolated module
+        run: |
+          mkdir -p out
+          javac --release 17 -d out \
+            lab/tx265-character-core/src/main/java/dbu/lab/character/CharacterState.java \
+            lab/tx265-character-core/src/test/java/dbu/lab/character/CharacterStateTest.java
+      - name: Run contract tests
+        run: java -cp out dbu.lab.character.CharacterStateTest
