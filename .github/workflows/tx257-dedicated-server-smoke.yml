@@ -1,0 +1,77 @@
+name: TX257 Forge dedicated server smoke
+
+on:
+  push:
+    branches:
+      - lab/tx257-dedicated-server-smoke-20270101
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  dedicated-server-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout isolated laboratory
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Download the exact TX255 build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dbu-forge-1.20.1-tx255
+          path: incoming
+          repository: heitorvirgilio011-rgb/DBU
+          run-id: 53223122636
+          github-token: ${{ github.token }}
+
+      - name: Verify and stage DBU mod JAR
+        shell: bash
+        run: |
+          set -euo pipefail
+          find incoming -type f -name '*.jar' -print
+          test "$(find incoming -type f -name '*.jar' | wc -l)" -eq 1
+          mkdir -p smoke-server/mods
+          cp "$(find incoming -type f -name '*.jar' | head -n 1)" smoke-server/mods/dbu.jar
+          jar tf smoke-server/mods/dbu.jar | head -30
+          sha256sum smoke-server/mods/dbu.jar
+
+      - name: Install disposable Forge 1.20.1 server
+        working-directory: smoke-server
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o forge-installer.jar https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.32/forge-1.20.1-47.4.32-installer.jar
+          java -jar forge-installer.jar --installServer
+          test -f libraries/net/minecraftforge/forge/1.20.1-47.4.32/unix_args.txt
+          printf 'eula=true\n' > eula.txt
+
+      - name: Start, inspect and stop disposable dedicated server
+        working-directory: smoke-server
+        shell: bash
+        run: |
+          set -euo pipefail
+          java @user_jvm_args.txt @libraries/net/minecraftforge/forge/1.20.1-47.4.32/unix_args.txt nogui > server-console.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill -INT "$SERVER_PID" 2>/dev/null || true; wait "$SERVER_PID" 2>/dev/null || true' EXIT
+          READY=0
+          for i in $(seq 1 180); do
+            if grep -q 'Done (' logs/latest.log 2>/dev/null; then READY=1; break; fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then break; fi
+            sleep 2
+          done
+          cat server-console.log
+          test "$READY" -eq 1
+          grep -Ei 'dbu|dragonballultimate' logs/latest.log
+          kill -INT "$SERVER_PID"
+          wait "$SERVER_PID"
+          trap - EXIT
+          grep -Ei 'Stopping server|Stopping the server|Saving players|Saving worlds' server-console.log logs/latest.log || true
+          echo 'TX257_SMOKE_RESULT=PASS'
