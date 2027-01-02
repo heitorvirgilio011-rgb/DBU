@@ -29,7 +29,7 @@ jobs:
       - name: Enforce single Forge mod entrypoint
         shell: bash
         run: |
-          count=$(grep -R -h -E '^[[:space:]]*@Mod\(' src/main/java --include='*.java' | wc -l)
+          count=$(grep -R -F -h '@Mod(' src/main/java --include='*.java' | wc -l)
           echo "Forge @Mod annotations: $count"
           test "$count" -eq 1
       - name: Build Forge mod
