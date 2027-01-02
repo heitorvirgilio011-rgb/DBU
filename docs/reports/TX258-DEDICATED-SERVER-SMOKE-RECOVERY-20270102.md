@@ -46,4 +46,4 @@ Updated the isolated workflow to:
 
 ## Status
 TX257: server ready marker observed, job cancelled during shutdown; overall run is NOT PASS.
-TX258: workflow fix committed; execution result must be checked before acceptance.
+TX258: workflow fix committed. A follow-up commit corrected the branch filter so the push trigger matches this isolated branch. The connector did not return a workflow run for the fix commits at the time of this report; execution is therefore NOT VERIFIED.
