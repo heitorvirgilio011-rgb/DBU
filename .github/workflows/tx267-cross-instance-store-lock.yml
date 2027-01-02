@@ -1,0 +1,31 @@
+name: TX267 Cross-instance Character Store Lock
+on:
+  push:
+    branches:
+      - lab/tx267-cross-instance-store-lock-20270102
+    paths:
+      - 'lab/tx265-character-core/**'
+      - '.github/workflows/tx267-cross-instance-store-lock.yml'
+permissions:
+  contents: read
+jobs:
+  store-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compile isolated module
+        run: |
+          mkdir -p out
+          javac --release 17 -d out \
+            lab/tx265-character-core/src/main/java/dbu/lab/character/CharacterState.java \
+            lab/tx265-character-core/src/main/java/dbu/lab/character/CharacterStateFileStore.java \
+            lab/tx265-character-core/src/test/java/dbu/lab/character/CharacterStateTest.java \
+            lab/tx265-character-core/src/test/java/dbu/lab/character/CharacterStateFileStoreTest.java
+      - name: Run state and persistence regressions
+        run: |
+          java -cp out dbu.lab.character.CharacterStateTest
+          java -cp out dbu.lab.character.CharacterStateFileStoreTest
