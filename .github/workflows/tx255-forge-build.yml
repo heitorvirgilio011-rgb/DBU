@@ -1,0 +1,41 @@
+name: TX255 Forge 1.20.1 build preflight
+
+on:
+  push:
+    branches:
+      - lab/tx255-forge-ci-preflight-20270101
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  forge-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout isolated laboratory branch
+        uses: actions/checkout@v4
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up pinned Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.1.1'
+      - name: Verify toolchain
+        run: |
+          java -version
+          gradle --version
+      - name: Build Forge mod
+        run: gradle --no-daemon build
+      - name: Upload experimental JAR
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dbu-forge-1.20.1-tx255
+          path: build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 7
