@@ -1,0 +1,114 @@
+name: TX262 TX261 DBU entrypoint server smoke
+
+on:
+  push:
+    branches:
+      - lab/tx262-tx261-server-smoke-20270102
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  tx261-dedicated-server-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout isolated laboratory
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Download exact TX261 build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dbu-forge-1.20.1-tx261
+          path: incoming
+          repository: heitorvirgilio011-rgb/DBU
+          run-id: 53261279451
+          github-token: ${{ github.token }}
+
+      - name: Verify exact JAR and stage it
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t jars < <(find incoming -type f -name '*.jar')
+          test "${#jars[@]}" -eq 1
+          mkdir -p smoke-tx261/mods
+          cp "${jars[0]}" smoke-tx261/mods/dbu-tx261.jar
+          jar tf smoke-tx261/mods/dbu-tx261.jar | tee smoke-tx261/jar-contents.txt
+          grep -F 'META-INF/mods.toml' smoke-tx261/jar-contents.txt
+          grep -F 'com/envisiongames/dbu/DragonBallUltimate.class' smoke-tx261/jar-contents.txt
+          grep -F 'pack.mcmeta' smoke-tx261/jar-contents.txt
+          sha256sum smoke-tx261/mods/dbu-tx261.jar | tee smoke-tx261/jar-sha256.txt
+
+      - name: Install disposable Forge 1.20.1 server
+        working-directory: smoke-tx261
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o forge-installer.jar https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.32/forge-1.20.1-47.4.32-installer.jar
+          java -jar forge-installer.jar --installServer
+          test -f libraries/net/minecraftforge/forge/1.20.1-47.4.32/unix_args.txt
+          printf 'eula=true\n' > eula.txt
+          : > server.properties
+
+      - name: Start server and verify DBU entrypoint
+        working-directory: smoke-tx261
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkfifo server.stdin
+          exec 3<>server.stdin
+          java @user_jvm_args.txt @libraries/net/minecraftforge/forge/1.20.1-47.4.32/unix_args.txt nogui <&3 > server-console.log 2>&1 &
+          SERVER_PID=$!
+          READY=0
+          for i in $(seq 1 180); do
+            if grep -q 'Done (' logs/latest.log 2>/dev/null; then READY=1; break; fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then break; fi
+            sleep 2
+          done
+          cat server-console.log
+          test "$READY" -eq 1
+          grep -F 'MinecraftForge v47.4.32 Initialized' logs/latest.log
+          grep -F 'DBU_BOOTSTRAP_LOADED modId=dbu' logs/latest.log
+          grep -F 'Done (' logs/latest.log
+          printf 'stop\n' >&3
+          STOPPED=0
+          for i in $(seq 1 30); do
+            STATE="$(ps -o stat= -p "$SERVER_PID" 2>/dev/null | tr -d '[:space:]' || true)"
+            if [ -z "$STATE" ] || [[ "$STATE" == Z* ]]; then STOPPED=1; break; fi
+            sleep 1
+          done
+          if [ "$STOPPED" -ne 1 ]; then
+            echo 'Graceful stop timed out; sending TERM to disposable process'
+            kill -TERM "$SERVER_PID" 2>/dev/null || true
+            for i in $(seq 1 10); do
+              STATE="$(ps -o stat= -p "$SERVER_PID" 2>/dev/null | tr -d '[:space:]' || true)"
+              if [ -z "$STATE" ] || [[ "$STATE" == Z* ]]; then STOPPED=1; break; fi
+              sleep 1
+            done
+          fi
+          if wait "$SERVER_PID"; then WAIT_STATUS=0; else WAIT_STATUS=$?; fi
+          exec 3>&-
+          test "$STOPPED" -eq 1
+          test "$WAIT_STATUS" -eq 0
+          grep -Ei 'Stopping server|Saving players|Saving worlds|All dimensions are saved' server-console.log logs/latest.log || true
+          echo 'TX262_TX261_ENTRYPOINT_SMOKE=PASS'
+
+      - name: Preserve TX261 server diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tx262-tx261-server-smoke-logs
+          path: |
+            smoke-tx261/server-console.log
+            smoke-tx261/logs/latest.log
+            smoke-tx261/jar-contents.txt
+            smoke-tx261/jar-sha256.txt
+          if-no-files-found: warn
+          retention-days: 7
