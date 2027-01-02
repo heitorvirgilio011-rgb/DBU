@@ -23,4 +23,11 @@ Base: TX265 pure Java character core
 ## Critério de aceite
 CI TX266 verde; round-trip integral; corrupção rejeitada; stale write rejeitada; teste independente OMEGA; revisão de segurança/isolamento ARGUS.
 
-Status no momento do commit: implementação e testes adicionados; execução CI aguardando confirmação.
+## Evidência de execução CI
+- Run: 53298348021 — concluído com sucesso em 2027-01-02.
+- Job: 165058262781 (`store-tests`) — success.
+- Etapas `Compile isolated module` e `Run state and persistence tests`: concluídas.
+- O workflow executou ambos os programas de teste em Java 17; os comandos retornaram código zero.
+- URL: https://github.com/heitorvirgilio011-rgb/DBU/actions/runs/53298348021
+
+Status: **CI TX266 aprovado**. Revisões independentes OMEGA/ARGUS e revisão arquitetural CODEX/VAULT continuam pendentes.
