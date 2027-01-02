@@ -19,7 +19,7 @@ Definir uma representação autoral, versionada e validável para o estado míni
   "attributes": {
     "strength": 0,
     "defense": 0,
-    " ki": 0,
+    "kiPower": 0,
     "stamina": 0
   },
   "resources": {
@@ -35,7 +35,7 @@ Definir uma representação autoral, versionada e validável para o estado míni
 }
 ```
 
-Nota: o campo de atributo Ki deve ser implementado com o identificador canônico `kiPower` (sem espaço); o exemplo acima é ilustrativo e não deve ser usado como serialização executável.
+O exemplo usa o identificador canônico `kiPower` e representa o envelope lógico v1.
 
 ## Campos e invariantes
 
