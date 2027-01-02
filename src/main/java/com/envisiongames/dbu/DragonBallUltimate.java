@@ -1,6 +1,8 @@
 package com.envisiongames.dbu;
 
+import com.mojang.logging.LogUtils;
 import net.minecraftforge.fml.common.Mod;
+import org.slf4j.Logger;
 
 /**
  * Experimental, isolated DBU bootstrap.
@@ -9,8 +11,9 @@ import net.minecraftforge.fml.common.Mod;
 @Mod(DragonBallUltimate.MOD_ID)
 public final class DragonBallUltimate {
     public static final String MOD_ID = "dbu";
+    private static final Logger LOGGER = LogUtils.getLogger();
 
     public DragonBallUltimate() {
-        // Keep bootstrap side-effect free until server-authoritative contracts are approved.
+        LOGGER.info("DBU_BOOTSTRAP_LOADED modId={} version=0.1.0-alpha", MOD_ID);
     }
 }
